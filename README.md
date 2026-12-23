@@ -12,8 +12,10 @@ No accounts, no subscription, no cloud. Everything lives on your phone. The app 
 - **Two pace states**: speed (from 5K/10K) and endurance (from half/marathon) drive the pace of each session type.
 - **Calendar and Home**: weekly progress, race countdown, move or swap workouts, pick alternatives for a session, shorten a long run.
 - **Strength and mobility**: two short sessions a week placed around your running, filled from the equipment you have (bands, dumbbells, kettlebell, step, roller, or nothing), with an offline animation for every exercise.
-- **Garmin**: read your runs and laps from your phone, compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore).
+- **Garmin**: read your runs and laps from your phone (automatically when you open the app, at most once an hour, and before the weekly plan check), compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore).
 - **Missed workouts**: get a suggestion to reschedule or drop them.
+- **Notifications**: today's workout, a summary when a run is done, a missed workout with buttons to move or skip it, races, the weekly plan check, an expired Garmin sign-in and (off by default) tomorrow's workout. Each has its own switch.
+- **Best hour for a run**: the workout notification suggests when to go out, from the hourly weather, daylight and (if you allow it) busy times in your phone's calendar: light and dry hours in winter, cooler hours around sunset in the heat. You type in your town once; the app does not use GPS.
 - **Widgets**: next workouts, today's workout, race countdown.
 - **Backup**: Android Auto Backup of your plan and history (Garmin and Host server tokens are excluded), plus a JSON file you can save wherever you like. After restoring on a new phone the app asks you to sign in to Garmin again; the same message appears when Garmin stops accepting the saved sign-in (about once a year). See [docs/backup-restore-test.md](docs/backup-restore-test.md).
 - **Host server**: API and MCP server on your home network so an AI can use every feature of the app (see below).
@@ -127,6 +129,10 @@ More in [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/
 The source code is licensed under the [GNU General Public License v3.0](LICENSE). You may use, study, change and share it, and anyone who distributes a modified version must make its source available under the same license.
 
 The name "Running Rhythms" and the RR logo are not covered by that license. They identify this project, and I reserve them. If you publish a fork or a modified build, give it a different name and a different logo, and do not suggest that it is the original app or endorsed by it. The same approach is used by projects such as Nextcloud.
+
+## Weather data
+
+Forecasts and the town search come from [Open-Meteo](https://open-meteo.com/) (data licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), with no account or key. The app sends only the town name you search for and coordinates rounded to about 1 km. Calendar events stay on the phone: the app reads when you are busy, never the titles.
 
 ## Disclaimer
 

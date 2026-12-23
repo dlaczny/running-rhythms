@@ -22,6 +22,7 @@ Priority: **P1** core, **P2** clear improvement, **P3** extra. Size: S/M/L. Done
 | G16 | One-off workout with a distance/time goal | P3 | S |
 | G17 | Plan export to PDF, workout notes, shoes | P3 | S |
 | G18 | Weather adaptation (slower paces in heat) | P3 | M |
+| G20 | Suggested hour for a run from weather, daylight and the phone's calendar (done) | P2 | M |
 | G19 | Home screen widgets: next workouts, today, race countdown | P2 | S |
 | G20 | Strength and mobility sessions with equipment and animated exercises | P2 | M |
 

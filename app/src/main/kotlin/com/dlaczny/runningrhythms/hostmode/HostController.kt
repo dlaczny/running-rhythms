@@ -12,6 +12,8 @@ import com.dlaczny.runningrhythms.domain.Plan
 import com.dlaczny.runningrhythms.domain.Race
 import com.dlaczny.runningrhythms.domain.Athlete
 import com.dlaczny.runningrhythms.Replanner
+import com.dlaczny.runningrhythms.host.BestTimeInfo
+import com.dlaczny.runningrhythms.host.CalendarInfo
 import com.dlaczny.runningrhythms.host.ChangeInfo
 import com.dlaczny.runningrhythms.host.FutureGuard
 import com.dlaczny.runningrhythms.host.HostServer
@@ -34,6 +36,7 @@ class RepositoryAccess(
     private val repo: Repository, private val replanner: Replanner, private val sync: com.dlaczny.runningrhythms.ActivitySync,
     private val garminSignedIn: () -> Boolean = { false },
     private val appStatus: suspend () -> com.dlaczny.runningrhythms.host.AppStatusInfo = { com.dlaczny.runningrhythms.host.AppStatusInfo() },
+    private val bestTimes: com.dlaczny.runningrhythms.BestTimeFinder? = null,
 ) : PlanAccess {
     private val paceOffers = com.dlaczny.runningrhythms.PaceOffers(repo, replanner)
     override val lang: Lang get() = currentLang()
@@ -72,6 +75,13 @@ class RepositoryAccess(
     override suspend fun setOnboardingDone(done: Boolean) = repo.setOnboardingDone(done)
     override suspend fun notificationSettings() = repo.notificationSettings()
     override suspend fun saveNotificationSettings(settings: com.dlaczny.runningrhythms.domain.NotificationSettings) = repo.saveNotificationSettings(settings)
+    override suspend fun bestRunTime(date: String, durationSec: Double, notBefore: java.time.LocalDateTime?): BestTimeInfo {
+        val r = bestTimes?.find(date, durationSec, repo.notificationSettings().bestTime, notBefore) ?: return BestTimeInfo()
+        return BestTimeInfo(r.best, r.weatherMissing, r.calendarBlocked)
+    }
+    override suspend fun findPlaces(name: String) = bestTimes?.places(name).orEmpty()
+    override suspend fun calendarAllowed(): Boolean = bestTimes?.calendarAllowed() ?: false
+    override suspend fun calendars(): List<CalendarInfo> = bestTimes?.calendars().orEmpty().map { CalendarInfo(it.id, it.name, it.visible) }
     override suspend fun garminConnected(): Boolean = garminSignedIn()
     override suspend fun appStatus(): com.dlaczny.runningrhythms.host.AppStatusInfo = appStatus.invoke()
     override suspend fun createPlanByAi(profile: com.dlaczny.runningrhythms.domain.Profile, summary: String): String {
@@ -93,6 +103,7 @@ class HostController(
     context: Context, private val repo: Repository, private val replanner: Replanner, private val sync: com.dlaczny.runningrhythms.ActivitySync, private val version: String,
     private val garminSignedIn: () -> Boolean = { false },
     private val appStatus: suspend () -> com.dlaczny.runningrhythms.host.AppStatusInfo = { com.dlaczny.runningrhythms.host.AppStatusInfo() },
+    private val bestTimes: com.dlaczny.runningrhythms.BestTimeFinder? = null,
 ) {
     private val prefs = context.getSharedPreferences("host", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -118,7 +129,7 @@ class HostController(
     suspend fun start() = withContext(Dispatchers.IO) {
         if (server != null) return@withContext
         val s = HostServer(
-            PlanTools(RepositoryAccess(repo, replanner, sync, garminSignedIn, appStatus), FutureGuard { Dates.today() }, proposals),
+            PlanTools(RepositoryAccess(repo, replanner, sync, garminSignedIn, appStatus, bestTimes), FutureGuard { Dates.today() }, proposals),
             token(),
             version,
         )

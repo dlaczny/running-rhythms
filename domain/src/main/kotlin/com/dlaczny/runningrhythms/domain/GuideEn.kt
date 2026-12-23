@@ -92,9 +92,20 @@ internal val guideEn: List<GuideSection> = listOf(
         ),
     ),
     GuideSection(
+        "best-hour", "Best hour for a run", "When to go out: weather, daylight and your calendar.",
+        listOf(
+            "The workout notification suggests an hour. First I rule out busy times in your calendar and storms, then I look for a dry hour in daylight. In the heat I pick cooler hours, preferably around sunset.",
+            "• Start by entering your town: Settings → Best hour for a run. GPS is not needed.",
+            "• When early morning is clearly best, I tell you the evening before, at the time of the “Tomorrow's workout” notification, even when that one is off.",
+            "• The calendar is off by default and needs Android's permission. I read only the times of events, never their titles.",
+            "• Without internet I use the last forecast if it is less than 14 hours old. Forecasts come from Open-Meteo.com (CC BY 4.0).",
+        ),
+    ),
+    GuideSection(
         "garmin", "Garmin", "Runs, fitness and sending workouts to your watch.",
         listOf(
             "You log in once. The app does not store your password, only a login token, encrypted on your phone.",
+            "• New runs download by themselves when you open the app (at most once an hour), before the weekly plan check and, on workout days, in the background about every hour until 10 pm until your run arrives. The background check works while the “Workout done” notification is on. You can also use Sync in Settings.",
             "• From Garmin I pull your runs (distance, time, heart rate), the watch's race predictions, VO2max, personal records and heart rate zones.",
             "• From the runs of recent weeks the wizard works out your mileage, number of runs, longest run and best times. The watch's predictions are used automatically only when you have not run the race distance in the last 6 months, because they can be optimistic.",
             "• Personal records from your whole Garmin history show in the wizard and in Progress, but they do not feed into level and paces: only the last six months count.",

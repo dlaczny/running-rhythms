@@ -97,9 +97,27 @@ interface PlanAccess {
     /** Saves the reminder settings; the phone reschedules its reminders. */
     suspend fun saveNotificationSettings(settings: NotificationSettings) {}
 
+    /** The best hour for a run of [durationSec] on [date], from weather, daylight and free time. */
+    suspend fun bestRunTime(date: IsoDate, durationSec: Double, notBefore: java.time.LocalDateTime? = null): BestTimeInfo = BestTimeInfo()
+
+    /** Towns called [name], to choose where the runner runs. Throws when the search cannot be reached. */
+    suspend fun findPlaces(name: String): List<com.dlaczny.runningrhythms.domain.PlaceMatch> = emptyList()
+
+    /** Whether the runner let the app read the phone's calendars. Only the runner can do that. */
+    suspend fun calendarAllowed(): Boolean = false
+
+    /** The phone's calendars (names only, no events). */
+    suspend fun calendars(): List<CalendarInfo> = emptyList()
+
     /** The plan (or the days from [from] to [to]) as a PDF; null when this device cannot make one. */
     suspend fun planPdf(from: IsoDate? = null, to: IsoDate? = null): ByteArray? = null
 }
+
+/** A calendar on the phone. */
+data class CalendarInfo(val id: Long, val name: String, val visible: Boolean)
+
+/** The suggested hour, if any, and what could not be taken into account. */
+data class BestTimeInfo(val best: com.dlaczny.runningrhythms.domain.BestTime? = null, val weatherMissing: Boolean = false, val calendarBlocked: Boolean = false)
 
 /**
  * What get_app_status reports. [update] is "up_to_date", "available" or "unknown" (releases cannot be read,
@@ -108,6 +126,8 @@ interface PlanAccess {
 data class AppStatusInfo(
     val version: String = "",
     val garminSignInNeeded: Boolean = false,
+    /** When runs were last downloaded from Garmin, as an ISO instant; null when never. */
+    val lastSyncAt: String? = null,
     val update: String = "unknown",
     val latestVersion: String? = null,
     val releaseUrl: String? = null,

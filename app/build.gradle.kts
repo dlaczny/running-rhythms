@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.serialization.json)
     implementation(libs.glance.appwidget)
+    implementation(libs.work.runtime)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)

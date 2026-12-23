@@ -2,14 +2,20 @@ package com.dlaczny.runningrhythms
 
 import androidx.compose.ui.res.stringResource
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color as AColor
+import android.os.Build
 import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,11 +51,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.dlaczny.runningrhythms.hostmode.HostServerScreen
+import com.dlaczny.runningrhythms.notify.Reminders
 import com.dlaczny.runningrhythms.ui.AppModel
 import com.dlaczny.runningrhythms.ui.C
 import com.dlaczny.runningrhythms.ui.CalendarScreen
@@ -66,31 +76,57 @@ import com.dlaczny.runningrhythms.ui.HrZonesScreen
 import com.dlaczny.runningrhythms.ui.GuideScreen
 import com.dlaczny.runningrhythms.ui.RacesScreen
 import com.dlaczny.runningrhythms.ui.WorkoutScreen
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AColor.TRANSPARENT), navigationBarStyle = SystemBarStyle.dark(AColor.TRANSPARENT))
         val app = application as RrApp
-        setContent { RrTheme { App(app) } }
+        // Not when Android brings the app back from recents with the old intent.
+        if (savedInstanceState == null && intent?.flags?.and(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) openRequest.value = intent?.getStringExtra(EXTRA_OPEN)
+        setContent { RrTheme { App(app, openRequest) } }
+    }
+
+    /** What a tapped notification asks to show; null once shown. */
+    private val openRequest = MutableStateFlow<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN)?.let { openRequest.value = it }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (application as RrApp).inFront = true
     }
 
     /** The host server runs only while the app is in front. */
     override fun onStop() {
         super.onStop()
+        (application as RrApp).inFront = false
         if (!isChangingConfigurations) (application as RrApp).host.stop()
+    }
+
+    companion object {
+        /** Intent extra: [OPEN_WORKOUT] plus a workout id, or one of the other OPEN_ values. */
+        const val EXTRA_OPEN = "open"
+        const val OPEN_WORKOUT = "workout:"
+        const val OPEN_GARMIN = "garmin"
+        const val OPEN_RACES = "races"
+        const val OPEN_PROGRESS = "progress"
     }
 }
 
 private enum class Tab(@StringRes val label: Int) { TODAY(R.string.tab_today), CALENDAR(R.string.tab_calendar), PLAN(R.string.tab_plan), RACES(R.string.tab_races), PROGRESS(R.string.tab_progress) }
 
 /** Screens that open over the tabs. */
-private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, SHOES, SUPPORT, EXERCISES }
+private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, SHOES, SUPPORT, EXERCISES, BEST_TIME }
 
 @Composable
-private fun App(app: RrApp) {
+private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
     val scope = rememberCoroutineScope()
-    val model = remember { AppModel(app.repository, app.garminClient, app.garmin, scope) }
+    val model = remember { AppModel(app.repository, app.garminClient, app.garmin, app.activitySync, scope) }
     val plan by model.plan.collectAsState()
     val loaded by model.loaded.collectAsState()
     val activities by model.activities.collectAsState()
@@ -113,6 +149,9 @@ private fun App(app: RrApp) {
         if (v != null) model.checkForUpdate(v)
     }
 
+    // Every time the app comes to the front (at most once an hour): fetch new runs, so finished workouts get ticked off.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.autoSync() }
+
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var openWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
     var openSupportId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -121,6 +160,24 @@ private fun App(app: RrApp) {
     // A stack of screens over the tabs, such as settings → Garmin.
     var over by rememberSaveable { mutableStateOf(listOf<Over>()) }
     var calendarWeek by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val request by openRequest.collectAsState()
+    LaunchedEffect(request, loaded) {
+        val r = request ?: return@LaunchedEffect
+        if (!loaded) return@LaunchedEffect
+        openRequest.value = null
+        wizard = null
+        openWorkoutId = null
+        openSupportId = null
+        over = emptyList()
+        when {
+            r.startsWith(MainActivity.OPEN_WORKOUT) -> openWorkoutId = r.removePrefix(MainActivity.OPEN_WORKOUT)
+            r == MainActivity.OPEN_GARMIN -> over = listOf(Over.GARMIN)
+            r == MainActivity.OPEN_RACES -> tab = Tab.RACES
+            r == MainActivity.OPEN_PROGRESS -> tab = Tab.PROGRESS
+        }
+    }
+    AskForNotifications(ready = loaded && plan != null, model)
 
     LaunchedEffect(message) {
         message?.let {
@@ -200,13 +257,14 @@ private fun App(app: RrApp) {
                     top == Over.WEEKLY -> WeeklySummaryScreen(plan, activities, onOpen = { openWorkoutId = it.id }, onBack = back)
                     top == Over.SHOES -> com.dlaczny.runningrhythms.ui.ShoesScreen(model, back)
                     top == Over.GUIDE -> GuideScreen(back)
-                    top == Over.REMINDERS -> com.dlaczny.runningrhythms.ui.RemindersScreen(model, back)
+                    top == Over.REMINDERS -> com.dlaczny.runningrhythms.ui.RemindersScreen(model, back, onBestTime = { over = over + Over.BEST_TIME })
+                    top == Over.BEST_TIME -> com.dlaczny.runningrhythms.ui.BestTimeScreen(plan, model, app.bestTimes, back)
                     top == Over.HOST -> HostServerScreen(app.host, back)
                     top == Over.HR -> HrZonesScreen(athlete, garmin.signedIn, model, busy, back)
                     top == Over.GARMIN -> GarminScreen(garmin, activities, lastSync, model, busy, back)
                     top == Over.SETTINGS -> SettingsScreen(
                         plan, garmin, lastSync, model, busy, back,
-                        onGarmin = { over = over + Over.GARMIN }, onHost = { over = over + Over.HOST }, onReminders = { over = over + Over.REMINDERS }, onEditPlan = { wizard = "edit" }, onHrZones = { over = over + Over.HR }, onGuide = { over = over + Over.GUIDE }, onShoes = { over = over + Over.SHOES }, onSupport = { over = over + Over.SUPPORT },
+                        onGarmin = { over = over + Over.GARMIN }, onHost = { over = over + Over.HOST }, onReminders = { over = over + Over.REMINDERS }, onEditPlan = { wizard = "edit" }, onHrZones = { over = over + Over.HR }, onGuide = { over = over + Over.GUIDE }, onShoes = { over = over + Over.SHOES }, onSupport = { over = over + Over.SUPPORT }, onBestTime = { over = over + Over.BEST_TIME },
                     )
                     tab == Tab.TODAY -> HomeScreen(
                         plan, activities, garmin, busy, model,
@@ -220,6 +278,21 @@ private fun App(app: RrApp) {
                 }
             }
         }
+    }
+}
+
+/** Android 13+ shows notifications only after the runner agrees: asked once, when there is a plan to remind about. */
+@Composable
+private fun AskForNotifications(ready: Boolean, model: AppModel) {
+    val context = LocalContext.current
+    val settings by model.notifications.collectAsState()
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(ready) {
+        if (!ready || Build.VERSION.SDK_INT < 33 || !settings.anyEnabled || Reminders.allowed(context)) return@LaunchedEffect
+        val prefs = context.getSharedPreferences("notifications", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("asked", false)) return@LaunchedEffect
+        prefs.edit().putBoolean("asked", true).apply()
+        ask.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }
 

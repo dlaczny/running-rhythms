@@ -161,7 +161,7 @@ class PlanTools(
         read(
             "get_app_status",
             "State of the app itself: version, garminSignInNeeded (the saved Garmin sign-in is missing or expired, so runs cannot be synced until the runner signs in again in the app; " +
-                "only the runner can do that), and whether a newer release exists (update: up_to_date / available / unknown, latestVersion, releaseUrl). Read-only; the runner installs updates.",
+                "only the runner can do that), lastSyncAt (when runs were last downloaded from Garmin; the app does it itself when opened, at most once an hour, and in the background on workout days while doneEnabled is on; refresh_runs does it now), and whether a newer release exists (update: up_to_date / available / unknown, latestVersion, releaseUrl). Read-only; the runner installs updates.",
             schema(),
         ) { appStatus() },
         read(
@@ -458,23 +458,64 @@ class PlanTools(
         ) { getAthlete() },
         read(
             "get_notification_settings",
-            "The phone's reminders: a daily notification with today's workout (workoutEnabled, workoutTime) and a weekly plan-check notification " +
-                "(weeklyEnabled, weeklyDay 0=Mon…6=Sun, weeklyTime). Times are HH:mm on the phone's clock. Both are off until turned on. " +
+            "The phone's notifications, each with its own switch: today's workout (workoutEnabled, workoutTime), tomorrow's workout the evening before " +
+                "(tomorrowEnabled, tomorrowTime; the only one off by default), a summary once a run completes a workout (doneEnabled; on workout days the phone checks Garmin about hourly until 22:00), " +
+                "a missed workout the next day with buttons to move or skip it (missedEnabled, missedTime; needs Garmin), races 7 days before, 1 day before and on the day (raceEnabled, raceTime), " +
+                "an expired Garmin sign-in (garminEnabled) and the weekly plan check (weeklyEnabled, weeklyDay 0=Mon…6=Sun, weeklyTime). Times are HH:mm on the phone's clock. " +
+                "No workout reminders come while the runner is ill or away. " +
                 "Note: Android also needs the runner to allow notifications for the app once; only the runner can do that.",
             schema(),
         ) { notificationSettings() },
         write(
             "set_notification_settings",
-            "Turns the reminders on or off and sets their times. Pass only the fields to change. The workout reminder fires every day that has an open workout " +
-                "(not skipped, no run linked yet); the weekly one shows the plan check (on track / behind / ahead) on the chosen weekday.",
+            "Turns the phone's notifications on or off and sets their times. Pass only the fields to change. See get_notification_settings for what each one does.",
             schema(
-                "workout_enabled" to prop("boolean", "Daily reminder with today's workout"),
-                "workout_time" to prop("string", "Time of the daily reminder, HH:mm"),
+                "workout_enabled" to prop("boolean", "Reminder of today's workout"),
+                "workout_time" to prop("string", "Time of today's workout reminder, HH:mm"),
+                "tomorrow_enabled" to prop("boolean", "Reminder of tomorrow's workout, the evening before"),
+                "tomorrow_time" to prop("string", "Time of tomorrow's workout reminder, HH:mm"),
+                "done_enabled" to prop("boolean", "Summary once a run completes a planned workout"),
+                "missed_enabled" to prop("boolean", "Missed workout, the next day"),
+                "missed_time" to prop("string", "Time of the missed workout notification, HH:mm"),
+                "race_enabled" to prop("boolean", "Races: 7 days before, 1 day before and on the day"),
+                "race_time" to prop("string", "Time of the race notifications, HH:mm"),
+                "garmin_enabled" to prop("boolean", "Garmin needs a new sign-in"),
                 "weekly_enabled" to prop("boolean", "Weekly plan check notification"),
                 "weekly_day" to prop("integer", "Weekday of the weekly check, 0=Mon … 6=Sun"),
                 "weekly_time" to prop("string", "Time of the weekly check, HH:mm"),
             ),
         ) { setNotificationSettings(it) },
+        read(
+            "get_best_run_time",
+            "The best hour for the run on a day (today or up to two days ahead; default: the next planned workout within that time), from the hourly weather, daylight and busy times in the phone's calendars. " +
+                "It rules out storms, then avoids rain, prefers daylight, and on hot days prefers the cooler hours around sunset. The same text is in the workout notification. " +
+                "The calendar is used only as busy or free: titles are never read.",
+            schema("date" to prop("string", "YYYY-MM-DD, today to two days ahead")),
+        ) { bestRunTime(it) },
+        read(
+            "get_best_time_settings",
+            "Settings of the suggested run hour: enabled, place (town; without it there is no weather or daylight), weather, daylight, calendar, calendarIds (null = all calendars visible on the phone), " +
+                "from/to (hours the run must fit in, every day), heatFromC (feels-like °C from which cooler hours win), marginMin (free minutes kept before and after when the calendar is used), " +
+                "and the phone's calendars to choose from. calendarAllowed says whether the runner gave Android's calendar permission; only the runner can do that, on the app's best-hour screen.",
+            schema(),
+        ) { bestTimeSettings() },
+        write(
+            "set_best_time_settings",
+            "Changes how the app suggests the hour for a run. Pass only the fields to change.",
+            schema(
+                "enabled" to prop("boolean", "Suggest an hour at all"),
+                "place" to prop("string", "Town where the runner runs, e.g. \"Kraków\"; an empty text removes it. If several match, the answer lists them: call again with place_index."),
+                "place_index" to prop("integer", "Which of the listed towns, from 0"),
+                "weather" to prop("boolean", "Use the weather"),
+                "daylight" to prop("boolean", "Prefer daylight"),
+                "calendar" to prop("boolean", "Avoid busy times in the phone's calendars"),
+                "calendar_ids" to intArrayProp("Calendars to look at (ids from get_best_time_settings); an empty list means all visible ones"),
+                "from" to prop("string", "Earliest start, HH:mm"),
+                "to" to prop("string", "Latest finish, HH:mm"),
+                "heat_from_c" to prop("integer", "Feels-like °C from which cooler hours win, 10–45"),
+                "margin_min" to prop("integer", "Free minutes before and after the run, 0–120"),
+            ),
+        ) { setBestTimeSettings(it) },
         write(
             "update_settings",
             "Changes the training settings and recalculates the plan from today right away (like regenerate_plan). Pass only the fields to change. " +
@@ -537,6 +578,7 @@ class PlanTools(
         return buildJsonObject {
             put("version", a.version)
             put("garminSignInNeeded", a.garminSignInNeeded)
+            a.lastSyncAt?.let { put("lastSyncAt", it) }
             put("update", a.update)
             a.latestVersion?.let { put("latestVersion", it) }
             a.releaseUrl?.let { put("releaseUrl", it) }
@@ -776,6 +818,11 @@ class PlanTools(
     /** Written out field by field: the JSON config leaves defaults out, and the AI needs to see every value. */
     private fun notifJson(n: com.dlaczny.runningrhythms.domain.NotificationSettings) = buildJsonObject {
         put("workoutEnabled", n.workoutEnabled); put("workoutTime", n.workoutTime)
+        put("tomorrowEnabled", n.tomorrowEnabled); put("tomorrowTime", n.tomorrowTime)
+        put("doneEnabled", n.doneEnabled)
+        put("missedEnabled", n.missedEnabled); put("missedTime", n.missedTime)
+        put("raceEnabled", n.raceEnabled); put("raceTime", n.raceTime)
+        put("garminEnabled", n.garminEnabled)
         put("weeklyEnabled", n.weeklyEnabled); put("weeklyDay", n.weeklyDay); put("weeklyTime", n.weeklyTime)
     }
 
@@ -787,6 +834,14 @@ class PlanTools(
         var n = old
         flag("workout_enabled")?.let { n = n.copy(workoutEnabled = it) }
         flag("weekly_enabled")?.let { n = n.copy(weeklyEnabled = it) }
+        flag("tomorrow_enabled")?.let { n = n.copy(tomorrowEnabled = it) }
+        flag("done_enabled")?.let { n = n.copy(doneEnabled = it) }
+        flag("missed_enabled")?.let { n = n.copy(missedEnabled = it) }
+        flag("race_enabled")?.let { n = n.copy(raceEnabled = it) }
+        flag("garmin_enabled")?.let { n = n.copy(garminEnabled = it) }
+        args.opt("tomorrow_time")?.let { n = n.copy(tomorrowTime = it) }
+        args.opt("missed_time")?.let { n = n.copy(missedTime = it) }
+        args.opt("race_time")?.let { n = n.copy(raceTime = it) }
         args.opt("workout_time")?.let { n = n.copy(workoutTime = it) }
         args.opt("weekly_time")?.let { n = n.copy(weeklyTime = it) }
         args["weekly_day"]?.takeIf { it !is JsonNull }?.let { el -> n = n.copy(weeklyDay = el.intOrNullSafe() ?: throw ToolException("weekly_day: 0–6")) }
@@ -796,7 +851,110 @@ class PlanTools(
         buildJsonObject {
             put("ok", true)
             put("settings", notifJson(n))
-            put("note", "Android shows reminders only if the runner has allowed notifications for the app (they are asked when turning reminders on in Settings → Reminders).")
+            put("note", "Android shows notifications only if the runner has allowed them for the app (the app asks once; later it is under Settings → Notifications).")
+        }
+    }
+
+    private suspend fun bestRunTime(args: JsonObject): JsonElement {
+        val today = guard.today()
+        val last = Dates.addDays(today, 2)
+        val plan = access.plan()
+        fun open(day: String) = plan?.workouts?.firstOrNull { it.date == day && it.skipped == null && it.completedActivityId == null }
+        val day = args.opt("date")?.let { checkDate(it, "date") }
+            ?: (0..2).map { Dates.addDays(today, it) }.firstOrNull { open(it) != null }
+            ?: throw ToolException("No workout planned from $today to $last. Pass date to ask about a day anyway.")
+        if (day < today || day > last) throw ToolException("The forecast reaches from $today to $last.")
+        val s = access.notificationSettings().bestTime
+        if (!s.enabled) throw ToolException("Suggestions are off. Turn them on with set_best_time_settings (enabled: true).")
+        if (!s.active) throw ToolException("Nothing to go by yet: set a place or turn the calendar on with set_best_time_settings.")
+        val w = open(day)
+        val now = java.time.LocalDateTime.now().takeIf { it.toLocalDate().toString() == day }
+        val r = access.bestRunTime(day, w?.estDurationSec ?: 3600.0, now)
+        return buildJsonObject {
+            put("date", day)
+            put("workout", w?.title)
+            put("minutes", ((w?.estDurationSec ?: 3600.0) / 60).toInt())
+            val b = r.best
+            if (b == null) put("note", "No suggestion: no data for that day, or no time left in the allowed hours.")
+            else {
+                put("start", b.start?.toLocalTime()?.toString()); put("end", b.end?.toLocalTime()?.toString())
+                put("feelsC", b.feelsC); put("rainChance", b.rainChance); put("storm", b.storm); put("dark", b.dark)
+                put("sunrise", b.sunrise?.toLocalTime()?.toString()); put("sunset", b.sunset?.toLocalTime()?.toString())
+                put("text", com.dlaczny.runningrhythms.domain.BestTimes.text(b, access.lang))
+            }
+            put("weatherMissing", r.weatherMissing)
+            put("calendarBlocked", r.calendarBlocked)
+        }
+    }
+
+    private suspend fun bestTimeSettings(): JsonElement = bestTimeJson(access.notificationSettings().bestTime)
+
+    private suspend fun bestTimeJson(s: com.dlaczny.runningrhythms.domain.BestTimeSettings): JsonObject {
+        val calendars = access.calendars()
+        val allowed = access.calendarAllowed()
+        return buildJsonObject {
+            put("enabled", s.enabled)
+            put("place", s.place?.name)
+            put("weather", s.weather); put("daylight", s.daylight); put("calendar", s.calendar)
+            put("calendarAllowed", allowed)
+            put("calendarIds", s.calendarIds?.let { ids -> buildJsonArray { ids.forEach { add(JsonPrimitive(it)) } } } ?: JsonNull)
+            put("calendars", buildJsonArray { for (c in calendars) add(buildJsonObject { put("id", c.id); put("name", c.name); put("visible", c.visible) }) })
+            put("from", s.from); put("to", s.to)
+            put("heatFromC", s.heatFromC); put("marginMin", s.marginMin)
+        }
+    }
+
+    private suspend fun setBestTimeSettings(args: JsonObject): JsonElement {
+        fun flag(key: String): Boolean? = args[key]?.takeIf { it !is JsonNull }?.let {
+            (it as? JsonPrimitive)?.booleanOrNull ?: throw ToolException("$key: true or false")
+        }
+        fun whole(key: String): Int? = args[key]?.takeIf { it !is JsonNull }?.let { it.intOrNullSafe() ?: throw ToolException("$key: a whole number") }
+        // The town is looked up before taking the lock: it goes over the internet.
+        val index = whole("place_index")
+        val town = args.opt("place")?.trim()
+        if (index != null && town.isNullOrEmpty()) throw ToolException("place_index needs place too.")
+        val place = if (town.isNullOrEmpty()) null else {
+            val found = try { access.findPlaces(town) } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                throw ToolException("Could not search for the town: the phone cannot reach the weather service. Try again later.")
+            }
+            when {
+                found.isEmpty() -> throw ToolException("No town called \"$town\" was found.")
+                index != null -> found.getOrNull(index)?.place ?: throw ToolException("place_index: 0–${found.lastIndex}")
+                found.size == 1 -> found.single().place
+                else -> throw ToolException("Several towns match; call again with place_index: " + found.withIndex().joinToString("; ") { (i, p) -> "$i = ${p.label}" })
+            }
+        }
+        val ids = args["calendar_ids"]?.takeIf { it !is JsonNull }?.let { el ->
+            (el as? kotlinx.serialization.json.JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: throw ToolException("calendar_ids: a list of ids") }
+                ?: throw ToolException("calendar_ids: a list of ids")
+        }
+        if (!ids.isNullOrEmpty()) {
+            val known = access.calendars().map { it.id }
+            ids.firstOrNull { it !in known }?.let { throw ToolException("No calendar with id $it on the phone (see get_best_time_settings).") }
+        }
+        return writeLock.withLock {
+            val all = access.notificationSettings()
+            var s = all.bestTime
+            flag("enabled")?.let { s = s.copy(enabled = it) }
+            if (town != null) s = s.copy(place = place)
+            flag("weather")?.let { s = s.copy(weather = it) }
+            flag("daylight")?.let { s = s.copy(daylight = it) }
+            flag("calendar")?.let { s = s.copy(calendar = it) }
+            ids?.let { s = s.copy(calendarIds = it.ifEmpty { null }) }
+            args.opt("from")?.let { s = s.copy(from = it) }
+            args.opt("to")?.let { s = s.copy(to = it) }
+            whole("heat_from_c")?.let { s = s.copy(heatFromC = it) }
+            whole("margin_min")?.let { s = s.copy(marginMin = it) }
+            s.problem()?.let { throw ToolException(it) }
+            if (s == all.bestTime) throw ToolException("Nothing changes.")
+            access.saveNotificationSettings(all.copy(bestTime = s))
+            val shown = bestTimeJson(s)
+            buildJsonObject {
+                put("ok", true)
+                put("settings", shown)
+                if (s.calendar && !access.calendarAllowed()) put("note", "The runner still has to allow the calendar on the phone: Settings → Best hour for a run.")
+            }
         }
     }
 

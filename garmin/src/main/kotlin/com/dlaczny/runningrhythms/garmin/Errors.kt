@@ -15,3 +15,6 @@ class GarminSignInExpired(message: String = "Your Garmin sign-in has expired. Si
 /** Garmin is limiting requests. Try again after [retryAfterSec] seconds when known. */
 class GarminRateLimited(val retryAfterSec: Long?) :
     GarminException("Garmin is limiting requests right now. Try again in a few minutes.", 429)
+
+/** Garmin could not be reached at all: no network, or the connection broke. */
+class GarminNoConnection(message: String) : GarminException(message)

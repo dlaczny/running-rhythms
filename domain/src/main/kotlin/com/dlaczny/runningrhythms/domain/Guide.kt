@@ -105,9 +105,20 @@ object Guide {
             ),
         ),
         GuideSection(
+            "best-hour", "Najlepsza godzina na bieg", "Kiedy wyjść: pogoda, światło i Twój kalendarz.",
+            listOf(
+                "W powiadomieniu o treningu podpowiadam godzinę. Najpierw odrzucam pory zajęte w kalendarzu i burze, potem szukam godziny suchej i jasnej. W upał wybieram chłodniejsze godziny, najchętniej około zachodu słońca.",
+                "• Zacznij od wpisania miejscowości: Ustawienia → Najlepsza godzina na bieg. GPS nie jest potrzebny.",
+                "• Gdy zdecydowanie najlepiej biec wcześnie rano, piszę o tym poprzedniego wieczoru, o godzinie powiadomienia „Trening jutro”, nawet gdy jest ono wyłączone.",
+                "• Kalendarz jest domyślnie wyłączony i wymaga zgody Androida. Czytam tylko godziny wydarzeń, nigdy tytuły.",
+                "• Bez internetu używam ostatniej prognozy, jeśli ma mniej niż 14 godzin. Prognozy pochodzą z Open-Meteo.com (CC BY 4.0).",
+            ),
+        ),
+        GuideSection(
             "garmin", "Garmin", "Biegi, forma i wysyłanie treningów na zegarek.",
             listOf(
                 "Logujesz się raz. Hasła aplikacja nie zapisuje, tylko token logowania, zaszyfrowany na telefonie.",
+                "• Nowe biegi pobierają się same po otwarciu aplikacji (najwyżej raz na godzinę), przed cotygodniową oceną planu, a w dni treningowe także w tle, mniej więcej co godzinę do 22:00, aż pojawi się bieg. Sprawdzanie w tle działa, gdy powiadomienie „Trening zaliczony” jest włączone. Możesz też użyć „Synchronizuj” w Ustawieniach.",
                 "• Z Garmina pobieram biegi (dystans, czas, tętno), prognozy czasów zegarka, VO2max, rekordy życiowe i strefy tętna.",
                 "• Z biegów z ostatnich tygodni kreator liczy Twój kilometraż, liczbę biegów, najdłuższy bieg i najlepsze czasy. Prognozy zegarka wchodzą same tylko wtedy, gdy w ostatnich 6 miesiącach nie było biegu na dystansie startu, bo bywają optymistyczne.",
                 "• Rekordy życiowe z całej historii Garmina widać w kreatorze i w Postępie, ale do poziomu i temp nie wchodzą: liczy się tylko ostatnie pół roku.",
