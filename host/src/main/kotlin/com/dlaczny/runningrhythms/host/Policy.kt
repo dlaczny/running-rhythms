@@ -15,6 +15,7 @@ object AiPolicy {
         AiArea("Future workouts and weeks", AiAccess.EDIT),
         AiArea("Races, goals, first plan and plan regeneration", AiAccess.EDIT),
         AiArea("Training settings: days, level, current result, time off", AiAccess.EDIT),
+        AiArea("Strength & mobility: sessions, exercises, equipment", AiAccess.EDIT),
         AiArea("Completed runs and history", AiAccess.READ_ONLY),
         AiArea("Garmin connection", AiAccess.READ_ONLY),
     )

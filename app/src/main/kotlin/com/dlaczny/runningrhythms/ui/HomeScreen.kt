@@ -42,7 +42,7 @@ import com.dlaczny.runningrhythms.domain.Workout
 @Composable
 fun HomeScreen(
     plan: Plan?, activities: List<Activity>, garmin: GarminState, busy: String?, model: AppModel,
-    onNewPlan: () -> Unit, onOpen: (Workout) -> Unit, onSettings: () -> Unit, onGarmin: () -> Unit, onRaces: () -> Unit = {}, onGuide: () -> Unit = {}, onCalendar: () -> Unit = {},
+    onNewPlan: () -> Unit, onOpen: (Workout) -> Unit, onSettings: () -> Unit, onGarmin: () -> Unit, onRaces: () -> Unit = {}, onGuide: () -> Unit = {}, onCalendar: () -> Unit = {}, onSupport: (com.dlaczny.runningrhythms.domain.SupportSession) -> Unit = {},
 ) {
     if (plan == null) { Welcome(garmin, onNewPlan, onGuide, onSettings); return }
     val today = Dates.today()
@@ -87,15 +87,18 @@ fun HomeScreen(
             }
         }
         val todays = plan.workouts.filter { it.date == today && it.skipped == null }
+        val support = plan.supportSessions.orEmpty().filter { it.date == today }
         val next = plan.workouts.firstOrNull { it.date > today && it.skipped == null && it.completedActivityId == null }
         if (todays.isNotEmpty()) {
             todays.forEach { w -> HeroCard(w, activities, stringResource(R.string.home_today_lc), onOpen) }
+            support.forEach { s -> SupportCard(s) { onSupport(s) } }
         } else {
             if (plan.weeks.isNotEmpty() && plan.weeks.first().start > today) {
                 RrCard { Body(stringResource(R.string.home_plan_starts, fmtDayDot(plan.workouts.first().date))) }
-            } else {
+            } else if (support.isEmpty()) {
                 RrCard { Body(stringResource(R.string.home_rest_day)); Muted(stringResource(R.string.home_rest_hint)) }
             }
+            support.forEach { s -> SupportCard(s) { onSupport(s) } }
             next?.let { HeroCard(it, activities, fmtDayDot(it.date), onOpen) }
         }
 
