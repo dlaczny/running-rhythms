@@ -27,7 +27,7 @@ import com.dlaczny.runningrhythms.domain.Plan
 @Composable
 fun SettingsScreen(
     plan: Plan?, garmin: GarminState, lastSync: String?, model: AppModel, busy: String?,
-    onBack: () -> Unit, onGarmin: () -> Unit, onHost: () -> Unit, onReminders: () -> Unit, onEditPlan: () -> Unit, onHrZones: () -> Unit, onGuide: () -> Unit, onShoes: () -> Unit = {}, onSupport: () -> Unit = {},
+    onBack: () -> Unit, onGarmin: () -> Unit, onHost: () -> Unit, onReminders: () -> Unit, onEditPlan: () -> Unit, onHrZones: () -> Unit, onGuide: () -> Unit, onShoes: () -> Unit = {}, onSupport: () -> Unit = {}, onBestTime: () -> Unit = {},
 ) {
     val athlete by model.athlete.collectAsState()
     val notif by model.notifications.collectAsState()
@@ -51,7 +51,7 @@ fun SettingsScreen(
                 }
             },
             { ListRow(stringResource(R.string.host_title), stringResource(R.string.set_host_sub), onClick = onHost) },
-            { ListRow(stringResource(R.string.rem_title), if (notif.workoutEnabled || notif.weeklyEnabled) stringResource(R.string.rem_sub_on, if (notif.workoutEnabled) notif.workoutTime else "–", if (notif.weeklyEnabled) DAY_TAG[notif.weeklyDay] + " " + notif.weeklyTime else "–") else stringResource(R.string.rem_sub_off), onClick = onReminders) },
+            { ListRow(stringResource(R.string.rem_title), if (notif.anyEnabled) stringResource(R.string.rem_sub_on, listOf(notif.workoutEnabled, notif.tomorrowEnabled, notif.doneEnabled, notif.missedEnabled, notif.raceEnabled, notif.weeklyEnabled, notif.garminEnabled).count { it }) else stringResource(R.string.rem_sub_off), onClick = onReminders) },
             { ListRow(stringResource(R.string.set_backup), stringResource(R.string.set_backup_sub)) { } },
         ))
         Label(stringResource(R.string.set_training))
@@ -63,6 +63,7 @@ fun SettingsScreen(
                 val s = p.profile.support?.takeIf { it.enabled }
                 ListRow(stringResource(R.string.support_title), s?.let { stringResource(R.string.support_on_sub, it.strengthPerWeek, it.mobilityPerWeek, it.minutes) } ?: stringResource(R.string.support_off_sub), onClick = onSupport)
             } },
+            { ListRow(stringResource(R.string.bt_title), bestTimeSub(notif.bestTime), onClick = onBestTime) },
             { ListRow(stringResource(R.string.shoes_title), stringResource(R.string.shoes_sub), onClick = onShoes) },
             { ListRow(stringResource(R.string.hr_title), athlete?.heartRate?.maxHr?.let { stringResource(R.string.set_hr_from_garmin, it) } ?: stringResource(R.string.set_hr_fetch), onClick = onHrZones) },
         ))

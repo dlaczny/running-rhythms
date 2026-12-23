@@ -3,6 +3,7 @@ package com.dlaczny.runningrhythms.data
 import androidx.room.withTransaction
 import com.dlaczny.runningrhythms.domain.Activity
 import com.dlaczny.runningrhythms.domain.Athlete
+import com.dlaczny.runningrhythms.domain.LegacyNotificationSettings
 import com.dlaczny.runningrhythms.domain.NotificationSettings
 import com.dlaczny.runningrhythms.domain.ChangeAuthor
 import com.dlaczny.runningrhythms.domain.IsoDate
@@ -183,10 +184,12 @@ class Repository(private val db: RrDatabase, private val now: () -> Instant = In
     var onNotificationSettingsChanged: (() -> Unit)? = null
 
     suspend fun notificationSettings(): NotificationSettings =
-        settings.get(NOTIFICATIONS)?.let { runCatching { RrJson.decodeFromString(NotificationSettings.serializer(), it) }.getOrNull() } ?: NotificationSettings()
+        settings.get(NOTIFICATIONS)?.let { runCatching { RrJson.decodeFromString(NotificationSettings.serializer(), it) }.getOrNull() }
+            ?: settings.get(NOTIFICATIONS_LEGACY)?.let { runCatching { RrJson.decodeFromString(LegacyNotificationSettings.serializer(), it).upgrade() }.getOrNull() }
+            ?: NotificationSettings()
 
     suspend fun saveNotificationSettings(s: NotificationSettings) {
-        settings.put(SettingRow(NOTIFICATIONS, RrJson.encodeToString(NotificationSettings.serializer(), s)))
+        settings.put(SettingRow(NOTIFICATIONS, NotificationJson.encodeToString(NotificationSettings.serializer(), s)))
         onNotificationSettingsChanged?.invoke()
     }
 
@@ -230,7 +233,9 @@ class Repository(private val db: RrDatabase, private val now: () -> Instant = In
         const val ATHLETE = "garminAthlete"
         const val RACES = "races"
         const val ONBOARDING = "onboarding"
-        const val NOTIFICATIONS = "notifications"
+        const val NOTIFICATIONS = "notificationSettings"
+        /** Up to 1.0.0: two reminders, off by default. */
+        const val NOTIFICATIONS_LEGACY = "notifications"
         const val SHOES = "shoes"
         const val INSIGHTS = "paceInsights"
     }

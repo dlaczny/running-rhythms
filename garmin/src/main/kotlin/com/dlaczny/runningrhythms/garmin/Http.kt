@@ -65,7 +65,7 @@ internal class Session(base: OkHttpClient) {
                 return Res(r.code, text, r.request.url.toString(), r.headers)
             }
         } catch (e: IOException) {
-            throw GarminException("No connection to Garmin: ${e.javaClass.simpleName}")
+            throw GarminNoConnection("No connection to Garmin: ${e.javaClass.simpleName}")
         }
     }
 }

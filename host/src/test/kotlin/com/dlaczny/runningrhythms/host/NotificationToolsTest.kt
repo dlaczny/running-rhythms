@@ -1,13 +1,12 @@
 package com.dlaczny.runningrhythms.host
 
+import com.dlaczny.runningrhythms.domain.NotificationSettings
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -18,20 +17,30 @@ class NotificationToolsTest {
     private fun call(name: String, args: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap()) = runBlocking { tools.call(name, JsonObject(args)) }
 
     @Test
-    fun `reminders are off by default and the AI can turn them on`() {
-        assertFalse(access.notif.workoutEnabled)
-        assertEquals("false", call("get_notification_settings").jsonObject["workoutEnabled"]!!.jsonPrimitive.content)
-        call("set_notification_settings", mapOf("workout_enabled" to JsonPrimitive(true), "workout_time" to JsonPrimitive("06:30"), "weekly_enabled" to JsonPrimitive(true), "weekly_day" to JsonPrimitive(6)))
-        assertTrue(access.notif.workoutEnabled)
-        assertEquals("06:30", access.notif.workoutTime)
-        assertTrue(access.notif.weeklyEnabled)
-        assertEquals(6, access.notif.weeklyDay)
+    fun `all but the evening reminder are on by default and the AI can change each one`() {
+        val shown = call("get_notification_settings").jsonObject.mapValues { it.value.jsonPrimitive.content }
+        assertEquals(13, shown.size)
+        assertEquals(setOf("tomorrowEnabled"), shown.filterValues { it == "false" }.keys)
+        call(
+            "set_notification_settings",
+            listOf("workout", "done", "missed", "race", "weekly", "garmin").associate { "${it}_enabled" to JsonPrimitive(false) } +
+                mapOf("tomorrow_enabled" to JsonPrimitive(true), "weekly_day" to JsonPrimitive(6)) +
+                listOf("workout", "tomorrow", "missed", "race", "weekly").associate { "${it}_time" to JsonPrimitive("06:30") },
+        )
+        assertEquals(
+            NotificationSettings(
+                workoutEnabled = false, workoutTime = "06:30", tomorrowEnabled = true, tomorrowTime = "06:30", doneEnabled = false,
+                missedEnabled = false, missedTime = "06:30", raceEnabled = false, raceTime = "06:30",
+                weeklyEnabled = false, weeklyDay = 6, weeklyTime = "06:30", garminEnabled = false,
+            ),
+            access.notif,
+        )
     }
 
     @Test
     fun `bad values and no-op changes are refused`() {
         assertThrows<ToolException> { call("set_notification_settings", mapOf("workout_time" to JsonPrimitive("25:00"))) }
         assertThrows<ToolException> { call("set_notification_settings", mapOf("weekly_day" to JsonPrimitive(9))) }
-        assertThrows<ToolException> { call("set_notification_settings", mapOf("workout_enabled" to JsonPrimitive(false))) }
+        assertThrows<ToolException> { call("set_notification_settings", mapOf("workout_enabled" to JsonPrimitive(true))) }
     }
 }

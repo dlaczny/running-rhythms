@@ -1,0 +1,101 @@
+package com.dlaczny.runningrhythms.notify
+
+import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.dlaczny.runningrhythms.RrApp
+import com.dlaczny.runningrhythms.SyncOutcome
+import com.dlaczny.runningrhythms.domain.Dates
+import com.dlaczny.runningrhythms.domain.Notifications
+import java.time.Duration
+import java.time.LocalDateTime
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+/** Work in the background has minutes, not the few seconds an alarm gets. */
+private const val SYNC_TIMEOUT_MS = 5 * 60_000L
+
+/** About every hour: while today's workout has no run yet, looks for it on Garmin and announces it. */
+class RunCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val app = applicationContext as RrApp
+        val plan = app.repository.plan()
+        // A little under an hour, so a check that comes slightly early still downloads.
+        if (plan != null && Notifications.shouldCheckForRun(plan, LocalDateTime.now())) Reminders.syncAndAnnounce(app, Duration.ofMinutes(45), SYNC_TIMEOUT_MS)
+        return Result.success()
+    }
+
+    companion object {
+        private const val NAME = "run-check"
+
+        fun schedule(context: Context, on: Boolean) {
+            val wm = WorkManager.getInstance(context)
+            if (!on) { wm.cancelUniqueWork(NAME); return }
+            wm.enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<RunCheckWorker>(1, TimeUnit.HOURS).setConstraints(online).build())
+        }
+    }
+}
+
+/** Makes sure yesterday's workout really has no run on Garmin, then says so. Without a successful download it stays silent. */
+class MissedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val app = applicationContext as RrApp
+        // Retries end with the day: tomorrow has its own check.
+        if (inputData.getString(DAY) != Dates.today()) return Result.success()
+        return when (val outcome = Reminders.syncAndAnnounce(app, Duration.ofMinutes(5), SYNC_TIMEOUT_MS)) {
+            is SyncOutcome.Synced, SyncOutcome.Fresh -> { Reminders.missed(app); Result.success() }
+            SyncOutcome.NotConnected -> Result.success()
+            is SyncOutcome.Failed -> if (outcome.reason == SyncOutcome.Reason.SIGN_IN) Result.success() else Result.retry()
+        }
+    }
+
+    companion object {
+        private const val DAY = "day"
+
+        fun enqueue(context: Context) {
+            val request = OneTimeWorkRequestBuilder<MissedWorker>().setConstraints(online)
+                .setInputData(workDataOf(DAY to Dates.today())).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES).build()
+            WorkManager.getInstance(context).enqueueUniqueWork("missed", ExistingWorkPolicy.REPLACE, request)
+        }
+    }
+}
+
+/** After a workout on the Garmin calendar changed its day from a notification: puts it on the new day there too. */
+class GarminDateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val app = applicationContext as RrApp
+        val id = inputData.getString(ID) ?: return@withContext Result.success()
+        val w = app.repository.plan()?.workouts?.firstOrNull { it.id == id }
+        val link = w?.garmin
+        if (w == null || link == null || w.completedActivityId != null || link.scheduledDate == w.date || !app.garminClient.signedIn) return@withContext Result.success()
+        val new = try {
+            // Moved back to a day that has passed: nothing left to run there.
+            if (w.date < Dates.today()) { app.garmin.remove(link.workoutId); null } else app.garmin.push(w)
+        } catch (_: Exception) {
+            return@withContext if (runAttemptCount < 5) Result.retry() else Result.failure()
+        }
+        app.repository.plan()?.workouts?.firstOrNull { it.id == id }?.let { app.repository.saveWorkouts(listOf(it.copy(garmin = new))) }
+        Result.success()
+    }
+
+    companion object {
+        private const val ID = "id"
+
+        fun enqueue(context: Context, workoutId: String) {
+            val request = OneTimeWorkRequestBuilder<GarminDateWorker>().setConstraints(online).setInputData(workDataOf(ID to workoutId)).build()
+            WorkManager.getInstance(context).enqueueUniqueWork("garmin-date-$workoutId", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
+    }
+}
