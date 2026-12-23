@@ -27,7 +27,7 @@ import com.dlaczny.runningrhythms.domain.Plan
 @Composable
 fun SettingsScreen(
     plan: Plan?, garmin: GarminState, lastSync: String?, model: AppModel, busy: String?,
-    onBack: () -> Unit, onGarmin: () -> Unit, onHost: () -> Unit, onReminders: () -> Unit, onEditPlan: () -> Unit, onHrZones: () -> Unit, onGuide: () -> Unit, onShoes: () -> Unit = {},
+    onBack: () -> Unit, onGarmin: () -> Unit, onHost: () -> Unit, onReminders: () -> Unit, onEditPlan: () -> Unit, onHrZones: () -> Unit, onGuide: () -> Unit, onShoes: () -> Unit = {}, onSupport: () -> Unit = {},
 ) {
     val athlete by model.athlete.collectAsState()
     val notif by model.notifications.collectAsState()
@@ -59,6 +59,10 @@ fun SettingsScreen(
             plan?.let { p -> { ListRow(stringResource(R.string.set_current_result), stringResource(R.string.set_current_sub, fmtKm(p.profile.recentRace.distanceKm), Durations.formatDuration(p.profile.recentRace.timeSec)), onClick = onEditPlan) } },
             plan?.let { p -> { ListRow(stringResource(R.string.set_run_days), p.profile.runDays.joinToString(" ") { DAY_TAG[it] } + (p.profile.altRunDays?.let { a -> " / " + a.joinToString(" ") { DAY_TAG[it] } } ?: "") + " · " + stringResource(R.string.set_long_day, DAY_TAG[p.profile.longRunDay]), onClick = onEditPlan) } },
             if (garmin.signedIn) ({ ListRow(stringResource(R.string.set_push_week), stringResource(R.string.set_push_week_sub), onClick = { model.pushUpcoming(7) }) }) else null,
+            plan?.let { p -> {
+                val s = p.profile.support?.takeIf { it.enabled }
+                ListRow(stringResource(R.string.support_title), s?.let { stringResource(R.string.support_on_sub, it.strengthPerWeek, it.mobilityPerWeek, it.minutes) } ?: stringResource(R.string.support_off_sub), onClick = onSupport)
+            } },
             { ListRow(stringResource(R.string.shoes_title), stringResource(R.string.shoes_sub), onClick = onShoes) },
             { ListRow(stringResource(R.string.hr_title), athlete?.heartRate?.maxHr?.let { stringResource(R.string.set_hr_from_garmin, it) } ?: stringResource(R.string.set_hr_fetch), onClick = onHrZones) },
         ))

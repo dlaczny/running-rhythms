@@ -87,7 +87,7 @@ object Replan {
         val notes = old?.workouts.orEmpty().filter { !it.note.isNullOrBlank() }.associate { it.date to it.note }
         val added = gen.workouts.filter { it.date >= resume && it.date !in keptDates && it.date !in manualDates }
             .map { w -> if (w.note == null && notes[w.date] != null) w.copy(note = notes[w.date]) else w }
-        val merged = gen.copy(workouts = (kept + manual + added).sortedBy { it.date }, sickDays = old?.sickDays, recovery = old?.recovery)
+        val merged = gen.copy(workouts = (kept + manual + added).sortedBy { it.date }, sickDays = old?.sickDays, recovery = old?.recovery, supportSessions = Strength.merge(old, gen.supportSessions, resume))
         return ReplanResult(Recovery.apply(merged, today, lang).plan, outside, manual)
     }
 }

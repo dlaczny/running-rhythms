@@ -42,7 +42,7 @@ import com.dlaczny.runningrhythms.domain.Workout
 /** The plan week by week (or a month at a glance), with moving and skipping workouts. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalendarScreen(plan: Plan?, model: AppModel, busy: String?, startWeek: IsoDate?, onOpen: (Workout) -> Unit, onNewPlan: () -> Unit) {
+fun CalendarScreen(plan: Plan?, model: AppModel, busy: String?, startWeek: IsoDate?, onOpen: (Workout) -> Unit, onNewPlan: () -> Unit, onSupport: (com.dlaczny.runningrhythms.domain.SupportSession) -> Unit = {}) {
     if (plan == null) { NoPlan(onNewPlan); return }
     val today = Dates.today()
     val first = plan.weeks.first().start
@@ -77,6 +77,7 @@ fun CalendarScreen(plan: Plan?, model: AppModel, busy: String?, startWeek: IsoDa
                 val ws = plan.workouts.filter { it.date == date }
                 if (ws.isEmpty()) DayRow(date, today, null) {}
                 ws.forEach { w -> DayRow(date, today, w) { sheet = w.id } }
+                plan.supportSessions.orEmpty().filter { it.date == date }.forEach { s -> SupportCard(s, Modifier.padding(start = 46.dp), compact = true) { onSupport(s) } }
             }
             Muted(stringResource(R.string.cal_hint))
         }
@@ -173,7 +174,10 @@ private fun MonthGrid(plan: Plan, around: IsoDate, today: IsoDate, onPick: (IsoD
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text("${Dates.parse(d).dayOfMonth}", fontSize = 13.sp, color = if (!inMonth) C.Dim else if (d == today) C.Lime else C.Text)
-                    ws.firstOrNull()?.let { w -> Dot(if (w.completedActivityId != null) typeColor(w.type) else if (w.skipped != null) C.Dim else typeColor(w.type).copy(alpha = 0.5f), 8.dp) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        ws.firstOrNull()?.let { w -> Dot(if (w.completedActivityId != null) typeColor(w.type) else if (w.skipped != null) C.Dim else typeColor(w.type).copy(alpha = 0.5f), 8.dp) }
+                        plan.supportSessions.orEmpty().firstOrNull { it.date == d }?.let { Dot(C.Blue.copy(alpha = if (it.done) 1f else 0.5f), 8.dp) }
+                    }
                 }
                 day = Dates.addDays(day, 1)
             }

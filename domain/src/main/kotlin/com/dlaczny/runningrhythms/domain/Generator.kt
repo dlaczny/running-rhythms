@@ -1093,7 +1093,9 @@ object Generator {
             }
         }
 
-        return Plan(opts.now().toString(), profile, paces, weeks, workouts.sortedBy { it.date })
+        val sorted = workouts.sortedBy { it.date }
+        val support = Strength.build(profile, weeks, sorted, opts.lang, opts.newId, opts.resumeFrom ?: profile.startDate)
+        return Plan(opts.now().toString(), profile, paces, weeks, sorted, supportSessions = support)
     }
 
     /** Recomputes distance and duration after a workout's steps were edited. */

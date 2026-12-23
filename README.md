@@ -11,6 +11,7 @@ No accounts, no subscription, no cloud. Everything lives on your phone. The app 
 - **Plan generator**: pick your races (5K to marathon, priorities, goal times), training days, level and current fitness; the app builds a periodised plan (base, build, peak, taper, recovery) with intervals, tempo, hills, long runs and deload weeks.
 - **Two pace states**: speed (from 5K/10K) and endurance (from half/marathon) drive the pace of each session type.
 - **Calendar and Home**: weekly progress, race countdown, move or swap workouts, pick alternatives for a session, shorten a long run.
+- **Strength and mobility**: two short sessions a week placed around your running, filled from the equipment you have (bands, dumbbells, kettlebell, step, roller, or nothing), with an offline animation for every exercise.
 - **Garmin**: read your runs and laps from your phone, compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore).
 - **Missed workouts**: get a suggestion to reschedule or drop them.
 - **Widgets**: next workouts, today's workout, race countdown.
