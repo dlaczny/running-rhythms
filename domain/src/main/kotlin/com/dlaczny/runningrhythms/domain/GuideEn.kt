@@ -103,6 +103,15 @@ internal val guideEn: List<GuideSection> = listOf(
         ),
     ),
     GuideSection(
+        "support", "Strength and mobility", "Short sessions beside your running, matched to your equipment.",
+        listOf(
+            "Two sessions a week, about 20 minutes each: strength and mobility. They go on days where they do not get in the way of hard workouts and the long run. You can turn them off in Settings.",
+            "• Mark what you have at home (bands, dumbbells, kettlebell, step, roller) and the exercises follow. Without equipment everything uses your body weight.",
+            "• Every exercise has an animation, cues and a button that searches for a video on YouTube. The animations work offline.",
+            "• Swap an exercise that does not suit you for another one from the same group. Changed and completed sessions are kept when the plan is recalculated.",
+        ),
+    ),
+    GuideSection(
         "ai", "AI and Host server", "AI can read and change the plan when you turn the server on.",
         listOf(
             "The Host server runs only while its screen is open, on your Wi-Fi network, with a secret token. It gives AI (e.g. Claude on your computer) access through MCP and an API.",

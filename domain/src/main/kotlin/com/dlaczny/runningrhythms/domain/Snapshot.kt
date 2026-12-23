@@ -49,6 +49,7 @@ object PlanDiff {
             field(tr(lang, "Longest run", "Najdłuższy bieg"), pb.longestRecentRunKm, pa.longestRecentRunKm)
             if (pb.recentRace != pa.recentRace) { val inW = tr(lang, " in ", " w "); out += tr(lang, "Current result: ", "Aktualny wynik: ") + "${pb.recentRace.distanceKm} km$inW${Durations.formatDuration(pb.recentRace.timeSec)} → ${pa.recentRace.distanceKm} km$inW${Durations.formatDuration(pa.recentRace.timeSec)}" }
             if (pb.timeOff.orEmpty() != pa.timeOff.orEmpty()) { val none = tr(lang, "none", "brak"); out += tr(lang, "Time off: ", "Urlopy/przerwy: ") + "${pb.timeOff.orEmpty().joinToString { "${it.from}–${it.to}" }.ifEmpty { none }} → ${pa.timeOff.orEmpty().joinToString { "${it.from}–${it.to}" }.ifEmpty { none }}" }
+            field(tr(lang, "Strength & mobility", "Siła i mobilność"), support(pb.support, lang), support(pa.support, lang))
         } else if (pb == null && pa != null) out += tr(lang, "Plan created", "Plan utworzony")
         else if (pb != null && pa == null) out += tr(lang, "Plan deleted", "Plan usunięty")
 
@@ -69,6 +70,36 @@ object PlanDiff {
         }
         out += workoutLines.take(max)
         if (workoutLines.size > max) out += tr(lang, "…and ${workoutLines.size - max} more workout changes", "…i ${workoutLines.size - max} innych zmian treningów")
+
+        // Single sessions only when the settings stayed: new settings lay out all of them again.
+        if (pb != null && pa != null && pb.support == pa.support) {
+            val sb = before.plan.supportSessions.orEmpty().associateBy { it.id }
+            val sa = after.plan.supportSessions.orEmpty().associateBy { it.id }
+            val lines = (sb.keys + sa.keys).mapNotNull { id -> sessionLine(sb[id], sa[id], lang)?.let { ((sa[id] ?: sb[id])!!.date) to it } }.sortedBy { it.first }.map { it.second }
+            // A regenerated plan gives every session a new id; listing them all says nothing.
+            if (lines.size <= MAX_SESSION_LINES) out += lines
+        }
         return out
+    }
+
+    private const val MAX_SESSION_LINES = 10
+
+    private fun support(s: SupportSettings?, lang: Lang): String = if (s?.enabled != true) tr(lang, "off", "wyłączone") else buildString {
+        append(tr(lang, "${s.strengthPerWeek} × strength, ${s.mobilityPerWeek} × mobility, ${s.minutes} min", "${s.strengthPerWeek} × siła, ${s.mobilityPerWeek} × mobilność, ${s.minutes} min"))
+        s.days?.let { append(", " + days(it, lang)) }
+        append(tr(lang, ", equipment: ", ", sprzęt: ") + s.equipment.joinToString { it.label(lang) }.ifEmpty { tr(lang, "none", "brak") })
+    }
+
+    private fun sessionLine(a: SupportSession?, b: SupportSession?, lang: Lang): String? {
+        fun list(s: SupportSession) = s.exercises.joinToString { "${it.name(lang)} ${it.detail}" }
+        return when {
+            a == b -> null
+            a == null -> "${b!!.date}: " + tr(lang, "new session ", "nowa sesja ") + b.title
+            b == null -> "${a.date}: " + tr(lang, "removed session ", "usunięta sesja ") + a.title
+            a.done != b.done -> "${b.date}: ${b.title} " + if (b.done) tr(lang, "done", "zrobiona") else tr(lang, "not done", "niezrobiona")
+            a.date != b.date -> "${b.title}: ${a.date} → ${b.date}"
+            a.exercises != b.exercises -> "${b.date}: ${b.title}: ${list(a)} → ${list(b)}"
+            else -> "${b.date}: ${a.title} (${a.minutes} min) → ${b.title} (${b.minutes} min)"
+        }
     }
 }

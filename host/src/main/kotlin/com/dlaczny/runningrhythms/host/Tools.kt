@@ -529,7 +529,7 @@ class PlanTools(
             "Restores the plan and races to the state before the chosen log entry. Undoes that entry and all later ones. The undo is itself an entry, so it can be reversed.",
             schema("id" to prop("integer", "Entry id from list_changes"), required = listOf("id")),
         ) { undoChange(it) },
-    )
+    ) + SupportTools(access, guard, writeLock, newId).tools
 
     private val byName = tools.associateBy { it.name }
 

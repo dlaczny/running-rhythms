@@ -116,6 +116,15 @@ object Guide {
             ),
         ),
         GuideSection(
+            "support", "Siła i mobilność", "Krótkie sesje obok biegania, dobrane do Twojego sprzętu.",
+            listOf(
+                "Dwie sesje w tygodniu, po około 20 minut: siła i mobilność. Trafiają na dni, w których nie przeszkadzają w akcentach i długim biegu. Możesz je wyłączyć w Ustawieniach.",
+                "• Zaznacz, co masz w domu (gumy, hantle, kettlebell, stopień, wałek), a ćwiczenia dobiorą się do sprzętu. Bez sprzętu wszystko robisz z masą ciała.",
+                "• Każde ćwiczenie ma animację, wskazówki i przycisk, który szuka filmu na YouTube. Animacje działają bez internetu.",
+                "• Ćwiczenie, które Ci nie pasuje, wymienisz na inne z tej samej grupy. Zmienione i wykonane sesje zostają przy przeliczeniu planu.",
+            ),
+        ),
+        GuideSection(
             "ai", "AI i Host serwer", "AI może czytać i zmieniać plan, gdy włączysz serwer.",
             listOf(
                 "Host serwer działa tylko wtedy, gdy jego ekran jest otwarty, w Twojej sieci Wi-Fi, z tajnym tokenem. Daje AI (np. Claude na komputerze) dostęp przez MCP i API.",
