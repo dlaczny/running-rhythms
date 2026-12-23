@@ -6,28 +6,70 @@ import java.time.LocalTime
 import kotlinx.serialization.Serializable
 
 /**
- * When the phone reminds the runner: today's workout (every day that has one) and the weekly
- * plan check (on [weeklyDay], 0 = Monday … 6 = Sunday). Times are "HH:mm" on the phone's clock.
- * Both are off until the runner (or the AI) turns them on.
+ * Which notifications the phone sends, and when. Times are "HH:mm" on the phone's clock,
+ * [weeklyDay] is 0 = Monday … 6 = Sunday. Everything but the evening-before reminder is on by default.
  */
 @Serializable
 data class NotificationSettings(
+    /** Today's workout, on days that have one. */
+    val workoutEnabled: Boolean = true,
+    val workoutTime: String = "07:00",
+    /** Tomorrow's workout, the evening before. */
+    val tomorrowEnabled: Boolean = false,
+    val tomorrowTime: String = "20:00",
+    /** A summary when a synced run completes a planned workout. */
+    val doneEnabled: Boolean = true,
+    /** Yesterday's workout has no run: move it or skip it. */
+    val missedEnabled: Boolean = true,
+    val missedTime: String = "09:00",
+    /** A race in seven days, tomorrow and today. */
+    val raceEnabled: Boolean = true,
+    val raceTime: String = "07:00",
+    /** The weekly plan check. */
+    val weeklyEnabled: Boolean = true,
+    val weeklyDay: Int = 0,
+    val weeklyTime: String = "08:00",
+    /** Garmin wants a new sign-in, so runs no longer arrive. */
+    val garminEnabled: Boolean = true,
+) {
+    val anyEnabled: Boolean
+        get() = workoutEnabled || tomorrowEnabled || doneEnabled || missedEnabled || raceEnabled || weeklyEnabled || garminEnabled
+
+    /** Null when the settings are valid, otherwise what is wrong. */
+    fun problem(): String? {
+        for ((name, time) in listOf("workout" to workoutTime, "tomorrow" to tomorrowTime, "missed" to missedTime, "race" to raceTime, "weekly" to weeklyTime)) {
+            if (Notifications.parseTime(time) == null) return "$name time must be HH:mm (00:00–23:59)"
+        }
+        return if (weeklyDay !in 0..6) "weekly day must be 0 (Monday) to 6 (Sunday)" else null
+    }
+}
+
+/**
+ * The settings as versions up to 1.0.0 stored them: two reminders, both off unless turned on, and
+ * default values left out of the JSON. Read once to carry the runner's own choices over.
+ */
+@Serializable
+data class LegacyNotificationSettings(
     val workoutEnabled: Boolean = false,
     val workoutTime: String = "07:00",
     val weeklyEnabled: Boolean = false,
     val weeklyDay: Int = 0,
     val weeklyTime: String = "08:00",
 ) {
-    /** Null when the settings are valid, otherwise what is wrong. */
-    fun problem(): String? = when {
-        Notifications.parseTime(workoutTime) == null -> "workout time must be HH:mm (00:00–23:59)"
-        Notifications.parseTime(weeklyTime) == null -> "weekly time must be HH:mm (00:00–23:59)"
-        weeklyDay !in 0..6 -> "weekly day must be 0 (Monday) to 6 (Sunday)"
-        else -> null
-    }
+    fun upgrade() = NotificationSettings(
+        workoutEnabled = workoutEnabled, workoutTime = workoutTime,
+        weeklyEnabled = weeklyEnabled, weeklyDay = weeklyDay, weeklyTime = weeklyTime,
+    )
 }
 
+/** A race the runner is told about today, [daysLeft] days ahead (7, 1 or 0). */
+data class RaceNotice(val race: Race, val daysLeft: Int)
+
 object Notifications {
+    /** Hours of the day in which the phone looks for a finished run in the background. */
+    private val CHECK_HOURS = 6..21
+    private val RACE_DAYS = listOf(0, 1, 7)
+
     /** "07:30" -> 07:30; null for anything that is not a valid time of day. */
     fun parseTime(s: String): LocalTime? {
         val m = Regex("""(\d{1,2}):(\d{2})""").matchEntire(s.trim()) ?: return null
@@ -36,10 +78,10 @@ object Notifications {
         return if (h in 0..23 && min in 0..59) LocalTime.of(h, min) else null
     }
 
-    /** The next moment (strictly after [now]) the daily workout reminder is due; null when it is off. */
-    fun nextWorkout(s: NotificationSettings, now: LocalDateTime): LocalDateTime? {
-        if (!s.workoutEnabled) return null
-        val t = parseTime(s.workoutTime) ?: return null
+    /** The next moment (strictly after [now]) a daily notification at [time] is due; null when it is off. */
+    fun nextDaily(enabled: Boolean, time: String, now: LocalDateTime): LocalDateTime? {
+        if (!enabled) return null
+        val t = parseTime(time) ?: return null
         val today = LocalDateTime.of(now.toLocalDate(), t)
         return if (today.isAfter(now)) today else today.plusDays(1)
     }
@@ -55,7 +97,43 @@ object Notifications {
         return at
     }
 
-    /** The workout the reminder is about: today's first one that is still open (not skipped, no run linked), or null. */
-    fun todaysOpenWorkout(plan: Plan, today: IsoDate): Workout? =
-        plan.workouts.firstOrNull { it.date == today && it.skipped == null && it.completedActivityId == null }
+    /** True while the runner is ill or away: no workout reminders on such a day. */
+    fun paused(plan: Plan, date: IsoDate): Boolean =
+        plan.sickDays.orEmpty().contains(date) ||
+            plan.recovery.orEmpty().any { date >= it.from && date <= it.illnessEnd } ||
+            plan.profile.timeOff.orEmpty().any { date >= it.from && date <= it.to }
+
+    private fun Workout.open() = skipped == null && completedActivityId == null
+
+    /**
+     * The workout to remind about on [date]: the first one still open (not skipped, no run linked), or
+     * null. A race day is left to the race notification when that one is on ([racesAnnounced]).
+     */
+    fun workoutToRemind(plan: Plan, date: IsoDate, racesAnnounced: Boolean): Workout? =
+        if (paused(plan, date)) null
+        else plan.workouts.firstOrNull { it.date == date && it.open() && !(racesAnnounced && it.raceId != null) }
+
+    /** Yesterday's workout with no run, or null. Only trustworthy right after a successful sync. */
+    fun missedYesterday(plan: Plan, today: IsoDate): Workout? {
+        val yesterday = Dates.addDays(today, -1)
+        if (paused(plan, today) || paused(plan, yesterday)) return null
+        return Reschedule.missed(plan, today, lookbackDays = 1).firstOrNull()
+    }
+
+    /** Races to announce [today]: seven days ahead, the day before and on the day. Nearest first. */
+    fun raceNotices(races: List<Race>, today: IsoDate): List<RaceNotice> =
+        races.map { RaceNotice(it, Dates.daysBetween(today, it.date)) }.filter { it.daysLeft in RACE_DAYS }.sortedBy { it.daysLeft }
+
+    /** Whether to look for a finished run now: in the daytime, while today's workout has none. */
+    fun shouldCheckForRun(plan: Plan, now: LocalDateTime): Boolean {
+        val today = now.toLocalDate().toString()
+        return now.hour in CHECK_HOURS && plan.workouts.any { it.date == today && it.open() }
+    }
+
+    /** Workouts that got their run between [before] and [after], from the last two days only. */
+    fun newlyDone(before: Plan, after: Plan, today: IsoDate): List<Workout> {
+        val open = before.workouts.filter { it.completedActivityId == null }.map { it.id }.toSet()
+        val since = Dates.addDays(today, -1)
+        return after.workouts.filter { it.id in open && it.completedActivityId != null && it.date >= since }
+    }
 }

@@ -13,6 +13,7 @@ No accounts, no subscription, no cloud. Everything lives on your phone. The app 
 - **Calendar and Home**: weekly progress, race countdown, move or swap workouts, pick alternatives for a session, shorten a long run.
 - **Garmin**: read your runs and laps from your phone (automatically when you open the app, at most once an hour, and before the weekly plan check), compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore).
 - **Missed workouts**: get a suggestion to reschedule or drop them.
+- **Notifications**: today's workout, a summary when a run is done, a missed workout with buttons to move or skip it, races, the weekly plan check, an expired Garmin sign-in and (off by default) tomorrow's workout. Each has its own switch.
 - **Widgets**: next workouts, today's workout, race countdown.
 - **Backup**: Android Auto Backup of your plan and history (Garmin and Host server tokens are excluded), plus a JSON file you can save wherever you like. After restoring on a new phone the app asks you to sign in to Garmin again; the same message appears when Garmin stops accepting the saved sign-in (about once a year). See [docs/backup-restore-test.md](docs/backup-restore-test.md).
 - **Host server**: API and MCP server on your home network so an AI can use every feature of the app (see below).

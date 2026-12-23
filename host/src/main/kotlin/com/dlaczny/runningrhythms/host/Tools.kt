@@ -161,7 +161,7 @@ class PlanTools(
         read(
             "get_app_status",
             "State of the app itself: version, garminSignInNeeded (the saved Garmin sign-in is missing or expired, so runs cannot be synced until the runner signs in again in the app; " +
-                "only the runner can do that), lastSyncAt (when runs were last downloaded from Garmin; the app does it itself when opened, at most once an hour, and refresh_runs does it now), and whether a newer release exists (update: up_to_date / available / unknown, latestVersion, releaseUrl). Read-only; the runner installs updates.",
+                "only the runner can do that), lastSyncAt (when runs were last downloaded from Garmin; the app does it itself when opened, at most once an hour, and in the background on workout days while doneEnabled is on; refresh_runs does it now), and whether a newer release exists (update: up_to_date / available / unknown, latestVersion, releaseUrl). Read-only; the runner installs updates.",
             schema(),
         ) { appStatus() },
         read(
@@ -458,18 +458,28 @@ class PlanTools(
         ) { getAthlete() },
         read(
             "get_notification_settings",
-            "The phone's reminders: a daily notification with today's workout (workoutEnabled, workoutTime) and a weekly plan-check notification " +
-                "(weeklyEnabled, weeklyDay 0=Mon…6=Sun, weeklyTime). Times are HH:mm on the phone's clock. Both are off until turned on. " +
+            "The phone's notifications, each with its own switch: today's workout (workoutEnabled, workoutTime), tomorrow's workout the evening before " +
+                "(tomorrowEnabled, tomorrowTime; the only one off by default), a summary once a run completes a workout (doneEnabled; on workout days the phone checks Garmin about hourly until 22:00), " +
+                "a missed workout the next day with buttons to move or skip it (missedEnabled, missedTime; needs Garmin), races 7 days before, 1 day before and on the day (raceEnabled, raceTime), " +
+                "an expired Garmin sign-in (garminEnabled) and the weekly plan check (weeklyEnabled, weeklyDay 0=Mon…6=Sun, weeklyTime). Times are HH:mm on the phone's clock. " +
+                "No workout reminders come while the runner is ill or away. " +
                 "Note: Android also needs the runner to allow notifications for the app once; only the runner can do that.",
             schema(),
         ) { notificationSettings() },
         write(
             "set_notification_settings",
-            "Turns the reminders on or off and sets their times. Pass only the fields to change. The workout reminder fires every day that has an open workout " +
-                "(not skipped, no run linked yet); the weekly one shows the plan check (on track / behind / ahead) on the chosen weekday.",
+            "Turns the phone's notifications on or off and sets their times. Pass only the fields to change. See get_notification_settings for what each one does.",
             schema(
-                "workout_enabled" to prop("boolean", "Daily reminder with today's workout"),
-                "workout_time" to prop("string", "Time of the daily reminder, HH:mm"),
+                "workout_enabled" to prop("boolean", "Reminder of today's workout"),
+                "workout_time" to prop("string", "Time of today's workout reminder, HH:mm"),
+                "tomorrow_enabled" to prop("boolean", "Reminder of tomorrow's workout, the evening before"),
+                "tomorrow_time" to prop("string", "Time of tomorrow's workout reminder, HH:mm"),
+                "done_enabled" to prop("boolean", "Summary once a run completes a planned workout"),
+                "missed_enabled" to prop("boolean", "Missed workout, the next day"),
+                "missed_time" to prop("string", "Time of the missed workout notification, HH:mm"),
+                "race_enabled" to prop("boolean", "Races: 7 days before, 1 day before and on the day"),
+                "race_time" to prop("string", "Time of the race notifications, HH:mm"),
+                "garmin_enabled" to prop("boolean", "Garmin needs a new sign-in"),
                 "weekly_enabled" to prop("boolean", "Weekly plan check notification"),
                 "weekly_day" to prop("integer", "Weekday of the weekly check, 0=Mon … 6=Sun"),
                 "weekly_time" to prop("string", "Time of the weekly check, HH:mm"),
@@ -777,6 +787,11 @@ class PlanTools(
     /** Written out field by field: the JSON config leaves defaults out, and the AI needs to see every value. */
     private fun notifJson(n: com.dlaczny.runningrhythms.domain.NotificationSettings) = buildJsonObject {
         put("workoutEnabled", n.workoutEnabled); put("workoutTime", n.workoutTime)
+        put("tomorrowEnabled", n.tomorrowEnabled); put("tomorrowTime", n.tomorrowTime)
+        put("doneEnabled", n.doneEnabled)
+        put("missedEnabled", n.missedEnabled); put("missedTime", n.missedTime)
+        put("raceEnabled", n.raceEnabled); put("raceTime", n.raceTime)
+        put("garminEnabled", n.garminEnabled)
         put("weeklyEnabled", n.weeklyEnabled); put("weeklyDay", n.weeklyDay); put("weeklyTime", n.weeklyTime)
     }
 
@@ -788,6 +803,14 @@ class PlanTools(
         var n = old
         flag("workout_enabled")?.let { n = n.copy(workoutEnabled = it) }
         flag("weekly_enabled")?.let { n = n.copy(weeklyEnabled = it) }
+        flag("tomorrow_enabled")?.let { n = n.copy(tomorrowEnabled = it) }
+        flag("done_enabled")?.let { n = n.copy(doneEnabled = it) }
+        flag("missed_enabled")?.let { n = n.copy(missedEnabled = it) }
+        flag("race_enabled")?.let { n = n.copy(raceEnabled = it) }
+        flag("garmin_enabled")?.let { n = n.copy(garminEnabled = it) }
+        args.opt("tomorrow_time")?.let { n = n.copy(tomorrowTime = it) }
+        args.opt("missed_time")?.let { n = n.copy(missedTime = it) }
+        args.opt("race_time")?.let { n = n.copy(raceTime = it) }
         args.opt("workout_time")?.let { n = n.copy(workoutTime = it) }
         args.opt("weekly_time")?.let { n = n.copy(weeklyTime = it) }
         args["weekly_day"]?.takeIf { it !is JsonNull }?.let { el -> n = n.copy(weeklyDay = el.intOrNullSafe() ?: throw ToolException("weekly_day: 0–6")) }
@@ -797,7 +820,7 @@ class PlanTools(
         buildJsonObject {
             put("ok", true)
             put("settings", notifJson(n))
-            put("note", "Android shows reminders only if the runner has allowed notifications for the app (they are asked when turning reminders on in Settings → Reminders).")
+            put("note", "Android shows notifications only if the runner has allowed them for the app (the app asks once; later it is under Settings → Notifications).")
         }
     }
 

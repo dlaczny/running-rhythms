@@ -12,6 +12,9 @@ import kotlinx.coroutines.launch
 
 /** Holds the app's single database, repository and Garmin connection. */
 class RrApp : Application() {
+    /** Whether the app's screen is showing. */
+    @Volatile var inFront = false
+
     override fun onCreate() {
         super.onCreate()
         Txt.init(this)
@@ -46,7 +49,14 @@ class RrApp : Application() {
     val garminClient: GarminClient by lazy {
         GarminClient(KeystoreTokenStore(this)).also { c ->
             // Garmin rejected the saved sign-in: remember it (also across restarts) so the app can ask for a new one.
-            c.onSignInLost = { ioScope.launch { repository.setGarminLink(com.dlaczny.runningrhythms.domain.GarminSignInState.EXPIRED) } }
+            c.onSignInLost = {
+                ioScope.launch {
+                    val known = repository.garminLink() == com.dlaczny.runningrhythms.domain.GarminSignInState.EXPIRED
+                    repository.setGarminLink(com.dlaczny.runningrhythms.domain.GarminSignInState.EXPIRED)
+                    // Once per lost sign-in, and not over the open app, which shows it itself.
+                    if (!known && !inFront) runCatching { com.dlaczny.runningrhythms.notify.Reminders.signInLost(this@RrApp) }
+                }
+            }
         }
     }
     val garmin: GarminService by lazy { GarminService(garminClient) }

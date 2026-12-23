@@ -17,6 +17,9 @@ val RrJson = Json {
     ignoreUnknownKeys = true
 }
 
+/** For notification settings: every value is written, so a later change of a default never flips the runner's choice. */
+internal val NotificationJson = Json(RrJson) { encodeDefaults = true }
+
 /** The plan's fields that are neither weeks nor workouts. */
 @Serializable
 internal data class PlanHead(val profile: Profile, val paces: Paces, val sickDays: List<IsoDate>? = null, val recovery: List<com.dlaczny.runningrhythms.domain.RecoveryPeriod>? = null)
