@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
 private enum class Tab(@StringRes val label: Int) { TODAY(R.string.tab_today), CALENDAR(R.string.tab_calendar), PLAN(R.string.tab_plan), RACES(R.string.tab_races), PROGRESS(R.string.tab_progress) }
 
 /** Screens that open over the tabs. */
-private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, SHOES }
+private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, SHOES, SUPPORT, EXERCISES }
 
 @Composable
 private fun App(app: RrApp) {
@@ -120,6 +120,7 @@ private fun App(app: RrApp) {
 
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var openWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openSupportId by rememberSaveable { mutableStateOf<String?>(null) }
     // null: closed; "new": a fresh plan; "edit": starting from the current plan's answers.
     var wizard by rememberSaveable { mutableStateOf<String?>(null) }
     // A stack of screens over the tabs, such as settings → Garmin.
@@ -136,11 +137,12 @@ private fun App(app: RrApp) {
         when {
             wizard != null -> wizard = null
             openWorkoutId != null -> openWorkoutId = null
+            openSupportId != null -> openSupportId = null
             over.isNotEmpty() -> over = over.dropLast(1)
             else -> tab = Tab.TODAY
         }
     }
-    BackHandler(enabled = openWorkoutId != null || wizard != null || over.isNotEmpty() || tab != Tab.TODAY, onBack = back)
+    BackHandler(enabled = openWorkoutId != null || openSupportId != null || wizard != null || over.isNotEmpty() || tab != Tab.TODAY, onBack = back)
 
     if (askManual) AlertDialog(
         onDismissRequest = { askManual = false },
@@ -158,7 +160,7 @@ private fun App(app: RrApp) {
 
     // A first start with no plan: welcome screens before anything else (the AI creating a plan ends them too).
     val welcome = loaded && plan == null && !welcomeDone && wizard == null && over.isEmpty()
-    val showTabs = wizard == null && openWorkoutId == null && over.isEmpty()
+    val showTabs = wizard == null && openWorkoutId == null && openSupportId == null && over.isEmpty()
     Scaffold(
         containerColor = C.Bg,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -176,6 +178,9 @@ private fun App(app: RrApp) {
                 return@Column
             }
             val open = openWorkoutId?.let { id -> plan?.workouts?.firstOrNull { it.id == id } }
+            val session = openSupportId?.let { id -> plan?.supportSessions?.firstOrNull { it.id == id } }
+            // A replan may have replaced the open session.
+            LaunchedEffect(openSupportId, session == null) { if (session == null) openSupportId = null }
             val top = over.lastOrNull()
             Box(Modifier.weight(1f).then(if (!showTabs || plan == null) Modifier.navigationBarsPadding() else Modifier)) {
                 when {
@@ -194,6 +199,9 @@ private fun App(app: RrApp) {
                         onCancel = { wizard = null },
                     )
                     open != null -> WorkoutScreen(open, activities.firstOrNull { it.id == open.completedActivityId }, garmin, model, busy, back)
+                    session != null -> com.dlaczny.runningrhythms.ui.SupportSessionScreen(session, plan!!, model, busy, back)
+                    top == Over.SUPPORT -> com.dlaczny.runningrhythms.ui.SupportSettingsScreen(plan, model, onLibrary = { over = over + Over.EXERCISES }, onBack = back)
+                    top == Over.EXERCISES -> com.dlaczny.runningrhythms.ui.ExerciseLibraryScreen(plan, back)
                     top == Over.WEEKLY -> WeeklySummaryScreen(plan, activities, onOpen = { openWorkoutId = it.id }, onBack = back)
                     top == Over.SHOES -> com.dlaczny.runningrhythms.ui.ShoesScreen(model, back)
                     top == Over.GUIDE -> GuideScreen(back)
@@ -203,14 +211,14 @@ private fun App(app: RrApp) {
                     top == Over.GARMIN -> GarminScreen(garmin, activities, lastSync, model, busy, back)
                     top == Over.SETTINGS -> SettingsScreen(
                         plan, garmin, lastSync, model, busy, back,
-                        onGarmin = { over = over + Over.GARMIN }, onHost = { over = over + Over.HOST }, onReminders = { over = over + Over.REMINDERS }, onEditPlan = { wizard = "edit" }, onHrZones = { over = over + Over.HR }, onGuide = { over = over + Over.GUIDE }, onShoes = { over = over + Over.SHOES },
+                        onGarmin = { over = over + Over.GARMIN }, onHost = { over = over + Over.HOST }, onReminders = { over = over + Over.REMINDERS }, onEditPlan = { wizard = "edit" }, onHrZones = { over = over + Over.HR }, onGuide = { over = over + Over.GUIDE }, onShoes = { over = over + Over.SHOES }, onSupport = { over = over + Over.SUPPORT },
                     )
                     tab == Tab.TODAY -> HomeScreen(
                         plan, activities, garmin, busy, model,
                         onNewPlan = { wizard = "new" }, onOpen = { openWorkoutId = it.id },
-                        onSettings = { over = listOf(Over.SETTINGS) }, onGarmin = { over = listOf(Over.GARMIN) }, onRaces = { tab = Tab.RACES }, onGuide = { over = listOf(Over.GUIDE) }, onCalendar = { tab = Tab.CALENDAR },
+                        onSettings = { over = listOf(Over.SETTINGS) }, onGarmin = { over = listOf(Over.GARMIN) }, onRaces = { tab = Tab.RACES }, onGuide = { over = listOf(Over.GUIDE) }, onCalendar = { tab = Tab.CALENDAR }, onSupport = { openSupportId = it.id },
                     )
-                    tab == Tab.CALENDAR -> CalendarScreen(plan, model, busy, calendarWeek, onOpen = { openWorkoutId = it.id }, onNewPlan = { wizard = "new" })
+                    tab == Tab.CALENDAR -> CalendarScreen(plan, model, busy, calendarWeek, onOpen = { openWorkoutId = it.id }, onNewPlan = { wizard = "new" }, onSupport = { openSupportId = it.id })
                     tab == Tab.RACES -> RacesScreen(plan, races, activities, athlete, model, busy)
                     tab == Tab.PLAN -> PlanScreen(plan, model, onWeek = { calendarWeek = it; tab = Tab.CALENDAR }, onEdit = { wizard = "edit" }, onNew = { wizard = "new" }, onIllness = { model.reportIllness(it) }, onEndIllness = { model.endIllness(it) }, onTimeOff = { i, r -> model.changeTimeOff(i, r) })
                     else -> ProgressScreen(plan, activities, model.athlete.collectAsState().value, onOpen = { openWorkoutId = it.id }, onWeekly = { over = listOf(Over.WEEKLY) }, onReplanFromActual = { model.regenerateFromActual(it) }, insights = model.insights.collectAsState().value, onAcceptPace = { model.acceptPaceOffer(it) }, onDeclinePace = { o, r -> model.declinePaceOffer(o, r) })

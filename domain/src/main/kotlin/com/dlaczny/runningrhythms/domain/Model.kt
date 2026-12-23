@@ -61,6 +61,8 @@ data class Profile(
      * week through the plan; when absent (older plans), every pace comes from [recentRace].
      */
     val paceState: PaceState? = null,
+    /** Strength & mobility settings; null = no such sessions. */
+    val support: SupportSettings? = null,
 )
 
 @Serializable
@@ -192,6 +194,8 @@ data class Plan(
     val sickDays: List<IsoDate>? = null,
     /** Recorded illness/return periods; a replan applies them again. */
     val recovery: List<RecoveryPeriod>? = null,
+    /** Strength and mobility sessions (not workouts: no distance, not in mileage or the plan check). */
+    val supportSessions: List<SupportSession>? = null,
 )
 
 /** A completed run, normalised from Garmin's activity summary. */

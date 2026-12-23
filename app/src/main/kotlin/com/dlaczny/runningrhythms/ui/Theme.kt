@@ -25,6 +25,8 @@ object C {
     val Green = Color(0xFF4CC38A)
     val Orange = Color(0xFFF2A541)
     val Red = Color(0xFFF2777A)
+    /** Strength & mobility, next to the runs. */
+    val Blue = Color(0xFF5AA9F2)
     val Purple = Color(0xFF9B7BF0)
     val GreenText = Color(0xFF7FE0AE)
 }

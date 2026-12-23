@@ -6,6 +6,7 @@ import com.dlaczny.runningrhythms.domain.Paces
 import com.dlaczny.runningrhythms.domain.Plan
 import com.dlaczny.runningrhythms.domain.PlanWeek
 import com.dlaczny.runningrhythms.domain.Profile
+import com.dlaczny.runningrhythms.domain.SupportSession
 import com.dlaczny.runningrhythms.domain.Workout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -19,14 +20,14 @@ val RrJson = Json {
 
 /** The plan's fields that are neither weeks nor workouts. */
 @Serializable
-internal data class PlanHead(val profile: Profile, val paces: Paces, val sickDays: List<IsoDate>? = null, val recovery: List<com.dlaczny.runningrhythms.domain.RecoveryPeriod>? = null)
+internal data class PlanHead(val profile: Profile, val paces: Paces, val sickDays: List<IsoDate>? = null, val recovery: List<com.dlaczny.runningrhythms.domain.RecoveryPeriod>? = null, val supportSessions: List<SupportSession>? = null)
 
 /** Converts between domain objects and database rows. Pure, so it is tested on the JVM. */
 object Rows {
     data class PlanRows(val plan: PlanRow, val weeks: List<WeekRow>, val workouts: List<WorkoutRow>)
 
     fun fromPlan(plan: Plan): PlanRows = PlanRows(
-        PlanRow(createdAt = plan.createdAt, json = RrJson.encodeToString(PlanHead.serializer(), PlanHead(plan.profile, plan.paces, plan.sickDays, plan.recovery))),
+        PlanRow(createdAt = plan.createdAt, json = RrJson.encodeToString(PlanHead.serializer(), PlanHead(plan.profile, plan.paces, plan.sickDays, plan.recovery, plan.supportSessions))),
         plan.weeks.map { week(it) },
         plan.workouts.map { workout(it) },
     )
@@ -41,6 +42,7 @@ object Rows {
             workouts = workouts.map { workout(it) },
             sickDays = head.sickDays,
             recovery = head.recovery,
+            supportSessions = head.supportSessions,
         )
     }
 

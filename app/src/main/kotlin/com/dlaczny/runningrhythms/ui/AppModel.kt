@@ -16,6 +16,12 @@ import com.dlaczny.runningrhythms.domain.Alternatives
 import com.dlaczny.runningrhythms.domain.Dates
 import com.dlaczny.runningrhythms.domain.Fitness
 import com.dlaczny.runningrhythms.domain.FitnessEstimate
+import com.dlaczny.runningrhythms.domain.Exercise
+import com.dlaczny.runningrhythms.domain.Exercises
+import com.dlaczny.runningrhythms.domain.Strength
+import com.dlaczny.runningrhythms.domain.SupportSession
+import com.dlaczny.runningrhythms.domain.SupportSettings
+import kotlinx.coroutines.sync.withLock
 import com.dlaczny.runningrhythms.domain.GenerateOptions
 import com.dlaczny.runningrhythms.domain.Generator
 import com.dlaczny.runningrhythms.domain.Matching
@@ -200,7 +206,11 @@ class AppModel(
 
     /** Builds a new plan from the wizard. Workouts the old plan put on the Garmin calendar are removed first. */
     fun createPlan(profile: Profile, raceList: List<Race> = profile.races, onDone: () -> Unit) = run(Txt.s(R.string.busy_creating_plan)) {
-        val withPaces = profile.copy(paceState = profile.paceState ?: PaceStates.fromRecentRace(profile.recentRace))
+        val withPaces = profile.copy(
+            paceState = profile.paceState ?: PaceStates.fromRecentRace(profile.recentRace),
+            // The wizard does not ask about strength & mobility, so a new plan keeps the old choice.
+            support = profile.support ?: repo.plan()?.profile?.support,
+        )
         val plan = Generator.generatePlan(withPaces, GenerateOptions(lang = currentLang()))
         var failed = 0
         val old = repo.plan()
@@ -280,6 +290,47 @@ class AppModel(
         val plan = repo.plan() ?: return@run null
         repo.savePlan(com.dlaczny.runningrhythms.domain.Recovery.end(plan, id, Dates.today()), ChangeAuthor.USER, Txt.s(R.string.log_illness_end))
         Txt.s(R.string.msg_illness_ended)
+    }
+
+    private val supportLock = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * Saves the strength & mobility settings and lays out the sessions from today again; runs stay as they
+     * are. Quick taps queue up, so none is lost.
+     */
+    fun setSupport(settings: SupportSettings) {
+        scope.launch(Dispatchers.IO) {
+            supportLock.withLock {
+                try {
+                    val plan = repo.plan() ?: return@withLock
+                    val profile = plan.profile.copy(support = settings)
+                    val today = Dates.today()
+                    val sessions = Strength.build(profile, plan.weeks, plan.workouts, currentLang(), { java.util.UUID.randomUUID().toString() }, today)
+                    repo.savePlan(plan.copy(profile = profile, supportSessions = Strength.merge(plan, sessions, today)))
+                } catch (e: Exception) {
+                    _message.value = describe(e)
+                }
+            }
+        }
+    }
+
+    private suspend fun editSession(id: String, change: (SupportSession) -> SupportSession) {
+        val plan = repo.plan() ?: return
+        repo.savePlan(plan.copy(supportSessions = plan.supportSessions.orEmpty().map { if (it.id == id) change(it) else it }))
+    }
+
+    fun toggleSupportDone(id: String) = run(Txt.s(R.string.busy_saving)) {
+        editSession(id) { it.copy(done = !it.done) }
+        null
+    }
+
+    /** Puts [exerciseId] in place of the exercise at [index]; a replan then keeps the session. */
+    fun swapExercise(id: String, index: Int, exerciseId: String) = run(Txt.s(R.string.busy_saving)) {
+        val def = Exercises.find(exerciseId) ?: return@run null
+        editSession(id) { s ->
+            s.copy(exercises = s.exercises.mapIndexed { i, e -> if (i == index) Exercise(def.name(currentLang()), def.dose(currentLang()), def.id) else e }, manual = true)
+        }
+        null
     }
 
     fun setSkipped(w: Workout, skipped: Boolean) = run(Txt.s(R.string.busy_saving)) {
