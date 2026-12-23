@@ -168,6 +168,7 @@ private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
         openRequest.value = null
         wizard = null
         openWorkoutId = null
+        openSupportId = null
         over = emptyList()
         when {
             r.startsWith(MainActivity.OPEN_WORKOUT) -> openWorkoutId = r.removePrefix(MainActivity.OPEN_WORKOUT)
