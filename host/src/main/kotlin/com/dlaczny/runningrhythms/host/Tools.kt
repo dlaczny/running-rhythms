@@ -161,7 +161,7 @@ class PlanTools(
         read(
             "get_app_status",
             "State of the app itself: version, garminSignInNeeded (the saved Garmin sign-in is missing or expired, so runs cannot be synced until the runner signs in again in the app; " +
-                "only the runner can do that), and whether a newer release exists (update: up_to_date / available / unknown, latestVersion, releaseUrl). Read-only; the runner installs updates.",
+                "only the runner can do that), lastSyncAt (when runs were last downloaded from Garmin; the app does it itself when opened, at most once an hour, and refresh_runs does it now), and whether a newer release exists (update: up_to_date / available / unknown, latestVersion, releaseUrl). Read-only; the runner installs updates.",
             schema(),
         ) { appStatus() },
         read(
@@ -537,6 +537,7 @@ class PlanTools(
         return buildJsonObject {
             put("version", a.version)
             put("garminSignInNeeded", a.garminSignInNeeded)
+            a.lastSyncAt?.let { put("lastSyncAt", it) }
             put("update", a.update)
             a.latestVersion?.let { put("latestVersion", it) }
             a.releaseUrl?.let { put("releaseUrl", it) }

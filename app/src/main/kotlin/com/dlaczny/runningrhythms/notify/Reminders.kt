@@ -10,6 +10,7 @@ import android.content.Intent
 import com.dlaczny.runningrhythms.MainActivity
 import com.dlaczny.runningrhythms.R
 import com.dlaczny.runningrhythms.RrApp
+import com.dlaczny.runningrhythms.SyncOutcome
 import com.dlaczny.runningrhythms.Txt
 import com.dlaczny.runningrhythms.currentLang
 import com.dlaczny.runningrhythms.domain.Dates
@@ -86,6 +87,7 @@ object Reminders {
                 }
             }
             ACTION_WEEKLY -> {
+                val stale = app.syncInBackground() is SyncOutcome.Failed
                 channel(app, CH_WEEKLY, Txt.s(R.string.notif_channel_weekly))
                 val plan = repo.plan()
                 if (plan != null) {
@@ -93,7 +95,7 @@ object Reminders {
                     // Too few finished weeks: nothing to say yet, so no notification.
                     if (check.status != "not_enough_data") {
                         val head = when (check.status) { "behind" -> R.string.pc_behind; "ahead" -> R.string.pc_ahead; else -> R.string.pc_on_track }
-                        post(app, CH_WEEKLY, ID_WEEKLY, Txt.s(R.string.notif_weekly_title, Txt.s(head)), check.text)
+                        post(app, CH_WEEKLY, ID_WEEKLY, Txt.s(R.string.notif_weekly_title, Txt.s(head)), if (stale) check.text + "\n" + Txt.s(R.string.notif_weekly_stale) else check.text)
                     }
                 }
             }

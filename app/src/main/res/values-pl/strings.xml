@@ -240,6 +240,7 @@
     <string name="notif_channel_weekly">Cotygodniowa ocena planu</string>
     <string name="notif_workout_title">Dziś: %1$s</string>
     <string name="notif_weekly_title">Ocena planu: %1$s</string>
+    <string name="notif_weekly_stale">Nie udało się pobrać najnowszych biegów z Garmina, więc ostatnich treningów może tu brakować.</string>
     <string name="set_backup">Kopia zapasowa</string>
     <string name="set_backup_sub">Google Drive · wkrótce</string>
     <string name="set_training">Trening</string>

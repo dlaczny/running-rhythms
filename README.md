@@ -11,7 +11,7 @@ No accounts, no subscription, no cloud. Everything lives on your phone. The app 
 - **Plan generator**: pick your races (5K to marathon, priorities, goal times), training days, level and current fitness; the app builds a periodised plan (base, build, peak, taper, recovery) with intervals, tempo, hills, long runs and deload weeks.
 - **Two pace states**: speed (from 5K/10K) and endurance (from half/marathon) drive the pace of each session type.
 - **Calendar and Home**: weekly progress, race countdown, move or swap workouts, pick alternatives for a session, shorten a long run.
-- **Garmin**: read your runs and laps from your phone, compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore).
+- **Garmin**: read your runs and laps from your phone (automatically when you open the app, at most once an hour, and before the weekly plan check), compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore).
 - **Missed workouts**: get a suggestion to reschedule or drop them.
 - **Widgets**: next workouts, today's workout, race countdown.
 - **Backup**: Android Auto Backup of your plan and history (Garmin and Host server tokens are excluded), plus a JSON file you can save wherever you like. After restoring on a new phone the app asks you to sign in to Garmin again; the same message appears when Garmin stops accepting the saved sign-in (about once a year). See [docs/backup-restore-test.md](docs/backup-restore-test.md).

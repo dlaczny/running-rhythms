@@ -240,6 +240,7 @@
     <string name="notif_channel_weekly">Weekly plan check</string>
     <string name="notif_workout_title">Today: %1$s</string>
     <string name="notif_weekly_title">Plan check: %1$s</string>
+    <string name="notif_weekly_stale">Could not download the latest runs from Garmin, so recent workouts may be missing here.</string>
     <string name="set_backup">Backup</string>
     <string name="set_backup_sub">Google Drive · coming soon</string>
     <string name="set_training">Training</string>

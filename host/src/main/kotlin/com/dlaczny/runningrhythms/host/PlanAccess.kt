@@ -108,6 +108,8 @@ interface PlanAccess {
 data class AppStatusInfo(
     val version: String = "",
     val garminSignInNeeded: Boolean = false,
+    /** When runs were last downloaded from Garmin, as an ISO instant; null when never. */
+    val lastSyncAt: String? = null,
     val update: String = "unknown",
     val latestVersion: String? = null,
     val releaseUrl: String? = null,

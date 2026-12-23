@@ -49,6 +49,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.dlaczny.runningrhythms.hostmode.HostServerScreen
 import com.dlaczny.runningrhythms.ui.AppModel
 import com.dlaczny.runningrhythms.ui.C
@@ -90,7 +92,7 @@ private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, 
 @Composable
 private fun App(app: RrApp) {
     val scope = rememberCoroutineScope()
-    val model = remember { AppModel(app.repository, app.garminClient, app.garmin, scope) }
+    val model = remember { AppModel(app.repository, app.garminClient, app.garmin, app.activitySync, scope) }
     val plan by model.plan.collectAsState()
     val loaded by model.loaded.collectAsState()
     val activities by model.activities.collectAsState()
@@ -112,6 +114,9 @@ private fun App(app: RrApp) {
         val v = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()
         if (v != null) model.checkForUpdate(v)
     }
+
+    // Every time the app comes to the front (at most once an hour): fetch new runs, so finished workouts get ticked off.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.autoSync() }
 
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var openWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }

@@ -9,6 +9,7 @@ import com.dlaczny.runningrhythms.domain.GarminSignInState
 import com.dlaczny.runningrhythms.domain.UpdateResult
 
 import com.dlaczny.runningrhythms.ActivitySync
+import com.dlaczny.runningrhythms.SyncOutcome
 import com.dlaczny.runningrhythms.data.Repository
 import com.dlaczny.runningrhythms.domain.Activity
 import com.dlaczny.runningrhythms.domain.Alternatives
@@ -27,6 +28,7 @@ import com.dlaczny.runningrhythms.domain.Replan
 import com.dlaczny.runningrhythms.domain.ChangeAuthor
 import com.dlaczny.runningrhythms.domain.Durations
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.dlaczny.runningrhythms.domain.Athlete
 import com.dlaczny.runningrhythms.garmin.GarminAthlete
@@ -59,6 +61,7 @@ class AppModel(
     private val repo: Repository,
     private val client: GarminClient,
     private val garmin: GarminService,
+    private val activitySync: ActivitySync,
     private val scope: CoroutineScope,
 ) {
     val plan: StateFlow<Plan?> = repo.observePlan().stateIn(scope, SharingStarted.Eagerly, null)
@@ -320,9 +323,27 @@ class AppModel(
         Txt.s(R.string.msg_signed_out)
     }
 
+    /**
+     * The app came to the front: downloads runs quietly, at most once an hour. Buttons stay usable meanwhile;
+     * saving waits until nothing else is changing the plan. Only newly linked workouts are announced, failures are not.
+     */
+    fun autoSync() {
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                if (!client.signedIn) return@withContext null
+                (activitySync.syncIfDue { _busy.first { it == null } } as? SyncOutcome.Synced)?.result?.also {
+                    runCatching { athleteReader.fetch() }.getOrNull()?.let { repo.saveAthlete(it); _athlete.value = it }
+                }
+            }
+            _lastSync.value = withContext(Dispatchers.IO) { repo.lastSyncAt() }
+            if (result != null && result.linked > 0) _message.value = result.message
+            refreshGarmin()
+        }
+    }
+
     /** Downloads the last six months of runs and links them to planned workouts. */
     fun syncRuns() = run(Txt.s(R.string.busy_syncing)) {
-        val result = ActivitySync(repo, garmin).sync()
+        val result = activitySync.sync()
         runCatching { athleteReader.fetch() }.getOrNull()?.let { repo.saveAthlete(it); _athlete.value = it }
         _lastSync.value = java.time.Instant.now().toString()
         result.message

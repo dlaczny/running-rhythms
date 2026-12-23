@@ -95,6 +95,7 @@ internal val guideEn: List<GuideSection> = listOf(
         "garmin", "Garmin", "Runs, fitness and sending workouts to your watch.",
         listOf(
             "You log in once. The app does not store your password, only a login token, encrypted on your phone.",
+            "• New runs download by themselves when you open the app (at most once an hour) and before the weekly plan check. You can also use Sync in Settings.",
             "• From Garmin I pull your runs (distance, time, heart rate), the watch's race predictions, VO2max, personal records and heart rate zones.",
             "• From the runs of recent weeks the wizard works out your mileage, number of runs, longest run and best times. The watch's predictions are used automatically only when you have not run the race distance in the last 6 months, because they can be optimistic.",
             "• Personal records from your whole Garmin history show in the wizard and in Progress, but they do not feed into level and paces: only the last six months count.",

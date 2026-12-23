@@ -108,6 +108,7 @@ object Guide {
             "garmin", "Garmin", "Biegi, forma i wysyłanie treningów na zegarek.",
             listOf(
                 "Logujesz się raz. Hasła aplikacja nie zapisuje, tylko token logowania, zaszyfrowany na telefonie.",
+                "• Nowe biegi pobierają się same po otwarciu aplikacji (najwyżej raz na godzinę) i przed cotygodniową oceną planu. Możesz też użyć „Synchronizuj” w Ustawieniach.",
                 "• Z Garmina pobieram biegi (dystans, czas, tętno), prognozy czasów zegarka, VO2max, rekordy życiowe i strefy tętna.",
                 "• Z biegów z ostatnich tygodni kreator liczy Twój kilometraż, liczbę biegów, najdłuższy bieg i najlepsze czasy. Prognozy zegarka wchodzą same tylko wtedy, gdy w ostatnich 6 miesiącach nie było biegu na dystansie startu, bo bywają optymistyczne.",
                 "• Rekordy życiowe z całej historii Garmina widać w kreatorze i w Postępie, ale do poziomu i temp nie wchodzą: liczy się tylko ostatnie pół roku.",
