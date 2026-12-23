@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/wp_bg_today">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_today_label" android:textColor="#F59A98" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/sample_intervals" android:textColor="#F2F4F5" android:textSize="18sp" android:textStyle="bold" android:maxLines="2"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/sample_intervals_sub" android:textColor="#A3ABB4" android:textSize="12sp" android:textStyle="normal" android:maxLines="1" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_status_on_watch" android:textColor="#7FE0AE" android:textSize="11sp" android:textStyle="normal" android:maxLines="1" android:layout_marginTop="4dp"/>
+</LinearLayout>

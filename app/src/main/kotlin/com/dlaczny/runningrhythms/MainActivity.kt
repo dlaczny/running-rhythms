@@ -1,0 +1,256 @@
+package com.dlaczny.runningrhythms
+
+import androidx.compose.ui.res.stringResource
+
+import android.graphics.Color as AColor
+import android.os.Bundle
+import androidx.annotation.StringRes
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dlaczny.runningrhythms.hostmode.HostServerScreen
+import com.dlaczny.runningrhythms.ui.AppModel
+import com.dlaczny.runningrhythms.ui.C
+import com.dlaczny.runningrhythms.ui.CalendarScreen
+import com.dlaczny.runningrhythms.ui.GarminScreen
+import com.dlaczny.runningrhythms.ui.OnboardingScreen
+import com.dlaczny.runningrhythms.ui.HomeScreen
+import com.dlaczny.runningrhythms.ui.PlanScreen
+import com.dlaczny.runningrhythms.ui.ProgressScreen
+import com.dlaczny.runningrhythms.ui.RrTheme
+import com.dlaczny.runningrhythms.ui.SettingsScreen
+import com.dlaczny.runningrhythms.ui.WizardScreen
+import com.dlaczny.runningrhythms.ui.WeeklySummaryScreen
+import com.dlaczny.runningrhythms.ui.HrZonesScreen
+import com.dlaczny.runningrhythms.ui.GuideScreen
+import com.dlaczny.runningrhythms.ui.RacesScreen
+import com.dlaczny.runningrhythms.ui.WorkoutScreen
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AColor.TRANSPARENT), navigationBarStyle = SystemBarStyle.dark(AColor.TRANSPARENT))
+        val app = application as RrApp
+        setContent { RrTheme { App(app) } }
+    }
+
+    /** The host server runs only while the app is in front. */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) (application as RrApp).host.stop()
+    }
+}
+
+private enum class Tab(@StringRes val label: Int) { TODAY(R.string.tab_today), CALENDAR(R.string.tab_calendar), PLAN(R.string.tab_plan), RACES(R.string.tab_races), PROGRESS(R.string.tab_progress) }
+
+/** Screens that open over the tabs. */
+private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, SHOES }
+
+@Composable
+private fun App(app: RrApp) {
+    val scope = rememberCoroutineScope()
+    val model = remember { AppModel(app.repository, app.garminClient, app.garmin, scope) }
+    val plan by model.plan.collectAsState()
+    val loaded by model.loaded.collectAsState()
+    val activities by model.activities.collectAsState()
+    val garmin by model.garminState.collectAsState()
+    val busy by model.busy.collectAsState()
+    val message by model.message.collectAsState()
+    val lastSync by model.lastSync.collectAsState()
+    val outdated by model.planOutdated.collectAsState()
+    val manual by model.manualChanges.collectAsState()
+    var askManual by rememberSaveable { mutableStateOf(false) }
+    val welcomeDone by model.welcomeDone.collectAsState()
+    // Kept here, not in the welcome screen, so coming back from the AI server screen lands on the same page.
+    var welcomePage by rememberSaveable { mutableStateOf(0) }
+    val races by model.races.collectAsState()
+    val athlete by model.athlete.collectAsState()
+    val snackbar = remember { SnackbarHostState() }
+    // Once a day at most, quietly: is there a newer release on GitHub?
+    LaunchedEffect(Unit) {
+        val v = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()
+        if (v != null) model.checkForUpdate(v)
+    }
+
+    var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
+    var openWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
+    // null: closed; "new": a fresh plan; "edit": starting from the current plan's answers.
+    var wizard by rememberSaveable { mutableStateOf<String?>(null) }
+    // A stack of screens over the tabs, such as settings → Garmin.
+    var over by rememberSaveable { mutableStateOf(listOf<Over>()) }
+    var calendarWeek by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(message) {
+        message?.let {
+            snackbar.showSnackbar(it)
+            model.clearMessage()
+        }
+    }
+    val back: () -> Unit = {
+        when {
+            wizard != null -> wizard = null
+            openWorkoutId != null -> openWorkoutId = null
+            over.isNotEmpty() -> over = over.dropLast(1)
+            else -> tab = Tab.TODAY
+        }
+    }
+    BackHandler(enabled = openWorkoutId != null || wizard != null || over.isNotEmpty() || tab != Tab.TODAY, onBack = back)
+
+    if (askManual) AlertDialog(
+        onDismissRequest = { askManual = false },
+        containerColor = C.Card2,
+        title = { Text(stringResource(R.string.main_manual_title), color = C.Text) },
+        text = { Text(stringResource(R.string.main_manual_body, manual.size), color = C.Text) },
+        confirmButton = { TextButton(onClick = { askManual = false; model.regenerate(true) }) { Text(stringResource(R.string.main_keep), color = C.Lime) } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { askManual = false }) { Text(stringResource(R.string.common_cancel), color = C.Muted) }
+                TextButton(onClick = { askManual = false; model.regenerate(false) }) { Text(stringResource(R.string.main_overwrite), color = C.Muted) }
+            }
+        },
+    )
+
+    // A first start with no plan: welcome screens before anything else (the AI creating a plan ends them too).
+    val welcome = loaded && plan == null && !welcomeDone && wizard == null && over.isEmpty()
+    val showTabs = wizard == null && openWorkoutId == null && over.isEmpty()
+    Scaffold(
+        containerColor = C.Bg,
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (showTabs && plan != null) Column {
+                if (outdated) OutdatedBar(busy) { if (manual.isEmpty()) model.regenerate() else askManual = true }
+                TabBar(tab) { tab = it; calendarWeek = null }
+            }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().background(C.Bg).padding(bottom = padding.calculateBottomPadding()).statusBarsPadding()) {
+            if (busy != null) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp), color = C.Lime, trackColor = C.Bg)
+            if (!loaded) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.Lime) }
+                return@Column
+            }
+            val open = openWorkoutId?.let { id -> plan?.workouts?.firstOrNull { it.id == id } }
+            val top = over.lastOrNull()
+            Box(Modifier.weight(1f).then(if (!showTabs || plan == null) Modifier.navigationBarsPadding() else Modifier)) {
+                when {
+                    welcome -> OnboardingScreen(
+                        garmin, model, busy, welcomePage, { welcomePage = it },
+                        onStart = { model.finishWelcome(); wizard = "first" }, onSkip = { model.finishWelcome() }, onAi = { over = over + Over.HOST },
+                    )
+                    wizard != null -> WizardScreen(
+                        model,
+                        skipConnect = wizard == "first",
+                        initial = if (wizard == "edit") plan?.profile else null,
+                        races = races,
+                        garmin = garmin,
+                        busy = busy,
+                        onDone = { wizard = null; tab = Tab.TODAY },
+                        onCancel = { wizard = null },
+                    )
+                    open != null -> WorkoutScreen(open, activities.firstOrNull { it.id == open.completedActivityId }, garmin, model, busy, back)
+                    top == Over.WEEKLY -> WeeklySummaryScreen(plan, activities, onOpen = { openWorkoutId = it.id }, onBack = back)
+                    top == Over.SHOES -> com.dlaczny.runningrhythms.ui.ShoesScreen(model, back)
+                    top == Over.GUIDE -> GuideScreen(back)
+                    top == Over.REMINDERS -> com.dlaczny.runningrhythms.ui.RemindersScreen(model, back)
+                    top == Over.HOST -> HostServerScreen(app.host, back)
+                    top == Over.HR -> HrZonesScreen(athlete, garmin.signedIn, model, busy, back)
+                    top == Over.GARMIN -> GarminScreen(garmin, activities, lastSync, model, busy, back)
+                    top == Over.SETTINGS -> SettingsScreen(
+                        plan, garmin, lastSync, model, busy, back,
+                        onGarmin = { over = over + Over.GARMIN }, onHost = { over = over + Over.HOST }, onReminders = { over = over + Over.REMINDERS }, onEditPlan = { wizard = "edit" }, onHrZones = { over = over + Over.HR }, onGuide = { over = over + Over.GUIDE }, onShoes = { over = over + Over.SHOES },
+                    )
+                    tab == Tab.TODAY -> HomeScreen(
+                        plan, activities, garmin, busy, model,
+                        onNewPlan = { wizard = "new" }, onOpen = { openWorkoutId = it.id },
+                        onSettings = { over = listOf(Over.SETTINGS) }, onGarmin = { over = listOf(Over.GARMIN) }, onRaces = { tab = Tab.RACES }, onGuide = { over = listOf(Over.GUIDE) }, onCalendar = { tab = Tab.CALENDAR },
+                    )
+                    tab == Tab.CALENDAR -> CalendarScreen(plan, model, busy, calendarWeek, onOpen = { openWorkoutId = it.id }, onNewPlan = { wizard = "new" })
+                    tab == Tab.RACES -> RacesScreen(plan, races, activities, athlete, model, busy)
+                    tab == Tab.PLAN -> PlanScreen(plan, model, onWeek = { calendarWeek = it; tab = Tab.CALENDAR }, onEdit = { wizard = "edit" }, onNew = { wizard = "new" }, onIllness = { model.reportIllness(it) }, onEndIllness = { model.endIllness(it) }, onTimeOff = { i, r -> model.changeTimeOff(i, r) })
+                    else -> ProgressScreen(plan, activities, model.athlete.collectAsState().value, onOpen = { openWorkoutId = it.id }, onWeekly = { over = listOf(Over.WEEKLY) }, onReplanFromActual = { model.regenerateFromActual(it) }, insights = model.insights.collectAsState().value, onAcceptPace = { model.acceptPaceOffer(it) }, onDeclinePace = { o, r -> model.declinePaceOffer(o, r) })
+                }
+            }
+        }
+    }
+}
+
+/** The bottom bar from the mockups: five labels with a lime bar over the current one. */
+@Composable
+private fun TabBar(current: Tab, onSelect: (Tab) -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Color(0xFF111417))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(C.Line))
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Tab.entries.forEach { t ->
+                val on = t == current
+                Column(
+                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Tab) { onSelect(t) },
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                ) {
+                    Box(Modifier.width(28.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (on) C.Lime else Color.Transparent))
+                    Text(stringResource(t.label), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (on) C.Lime else C.Muted)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Shown over the tabs while the race list and the plan disagree: the plan has to be rebuilt before
+ * it can be trusted again, so this stays until it is.
+ */
+@Composable
+private fun OutdatedBar(busy: String?, onRegenerate: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Color(0xFF2B3316)).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.main_races_changed), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Lime)
+            Text(stringResource(R.string.main_plan_outdated), fontSize = 13.sp, color = C.Text)
+        }
+        Box(
+            Modifier.clip(RoundedCornerShape(12.dp)).background(if (busy == null) C.Lime else C.Card2).clickable(enabled = busy == null, onClick = onRegenerate).padding(horizontal = 14.dp, vertical = 10.dp),
+        ) { Text(busy ?: stringResource(R.string.main_regenerate), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (busy == null) C.Bg else C.Muted) }
+    }
+}

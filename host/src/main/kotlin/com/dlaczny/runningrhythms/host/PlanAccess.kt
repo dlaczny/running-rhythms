@@ -1,0 +1,115 @@
+package com.dlaczny.runningrhythms.host
+
+import com.dlaczny.runningrhythms.domain.Activity
+import com.dlaczny.runningrhythms.domain.Plan
+import com.dlaczny.runningrhythms.domain.Race
+import com.dlaczny.runningrhythms.domain.Profile
+import com.dlaczny.runningrhythms.domain.Athlete
+import com.dlaczny.runningrhythms.domain.IsoDate
+import com.dlaczny.runningrhythms.domain.Lang
+import com.dlaczny.runningrhythms.domain.NotificationSettings
+
+/** One entry of the change log, as the AI and the screen see it. */
+data class ChangeInfo(val id: Long, val at: String, val author: String, val summary: String, val undone: Boolean, val diff: List<String> = emptyList())
+
+/**
+ * What the host server needs from the phone's storage. The app implements it on top of its
+ * repository; tests use an in-memory copy.
+ */
+interface PlanAccess {
+    /** The language generated plan text (guide, comparisons, alternatives, regenerated plans) is written in. */
+    val lang: Lang get() = Lang.EN
+
+    suspend fun plan(): Plan?
+
+    suspend fun activities(): List<Activity>
+
+    /** Saves [plan] right away and logs it as an AI change, with the previous plan kept for undo. */
+    suspend fun saveByAi(plan: Plan, summary: String)
+
+    /** The latest [limit] log entries, newest first; with [withDiff], what each one changed. */
+    suspend fun changes(limit: Int, withDiff: Boolean = false): List<ChangeInfo>
+
+    /** Brings back the plan and races as they were before change [id], undoing it and every later change. */
+    suspend fun undo(id: Long)
+
+    /** The race list the plan is built from, past and future. */
+    suspend fun races(): List<Race>
+
+    /** Saves the race list and logs it as an AI change. The plan stays as it is until regenerated. */
+    suspend fun saveRacesByAi(races: List<Race>, summary: String)
+
+    /** The runner's shoes, the AI's recommendations for them and which runs were done in which shoe. */
+    suspend fun shoes(): com.dlaczny.runningrhythms.domain.ShoeData
+
+    /** Saves the shoe data and logs [summary] as an AI change, keeping the shoes as they were so the change can be undone. */
+    suspend fun saveShoesByAi(data: com.dlaczny.runningrhythms.domain.ShoeData, summary: String)
+
+    /** Rebuilds the plan from the race list from today on, as an AI change. Returns what happened. */
+    suspend fun regenerateByAi(summary: String, keepManual: Boolean = true): String
+
+    /** Rebuilds the plan from today as if the runner currently ran [weeklyKm] a week (instead of continuing the planned volume), as an AI change. */
+    suspend fun regenerateFromActualByAi(summary: String, weeklyKm: Double, keepManual: Boolean = true): String
+
+    /** Saves new training settings and rebuilds the plan from today with them, as an AI change. */
+    suspend fun updateProfileByAi(profile: Profile, summary: String): String
+
+    /** What Pace Insights remembers: where monitoring restarted and the offers accepted or declined. */
+    suspend fun insightsState(): com.dlaczny.runningrhythms.domain.InsightsState = com.dlaczny.runningrhythms.domain.InsightsState()
+
+    /**
+     * Applies an accepted pace [offer]: the base time of its source moves, the plan is rebuilt from today with the new paces
+     * (as an AI change that can be undone) and monitoring restarts. Returns what happened.
+     */
+    suspend fun acceptPaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.PaceOffer, summary: String): String =
+        throw UnsupportedOperationException("Pace offers are not supported here.")
+
+    /** Records that [offer] was declined for [reason] and restarts monitoring of its source. */
+    suspend fun declinePaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.PaceOffer, reason: String): Unit =
+        throw UnsupportedOperationException("Pace offers are not supported here.")
+
+    /** What the Garmin account says about the runner: predictions, VO2max, records, heart rate. */
+    suspend fun athlete(): Athlete?
+
+    /** Downloads runs and laps from Garmin and links them to planned workouts. Returns what happened. */
+    suspend fun syncRuns(): String
+
+    /** Whether the runner finished or skipped the welcome screens (always true when a plan was there before). */
+    suspend fun onboardingDone(): Boolean
+
+    suspend fun setOnboardingDone(done: Boolean)
+
+    /** Whether the runner is signed in to Garmin in the app. Only the runner can change that. */
+    suspend fun garminConnected(): Boolean
+
+    /** The app's own state: version, whether the runner must sign in to Garmin again, and whether a newer release exists. */
+    suspend fun appStatus(): AppStatusInfo = AppStatusInfo()
+
+    /**
+     * Builds the first plan from [profile] (its races are the race list) and saves it as an AI
+     * change. Only used when there is no plan yet; returns what happened.
+     */
+    suspend fun createPlanByAi(profile: Profile, summary: String): String
+
+    /** When the phone sends reminders (today's workout, weekly plan check). */
+    suspend fun notificationSettings(): NotificationSettings = NotificationSettings()
+
+    /** Saves the reminder settings; the phone reschedules its reminders. */
+    suspend fun saveNotificationSettings(settings: NotificationSettings) {}
+
+    /** The plan (or the days from [from] to [to]) as a PDF; null when this device cannot make one. */
+    suspend fun planPdf(from: IsoDate? = null, to: IsoDate? = null): ByteArray? = null
+}
+
+/**
+ * What get_app_status reports. [update] is "up_to_date", "available" or "unknown" (releases cannot be read,
+ * for example while the repository is private); [updateNote] says why.
+ */
+data class AppStatusInfo(
+    val version: String = "",
+    val garminSignInNeeded: Boolean = false,
+    val update: String = "unknown",
+    val latestVersion: String? = null,
+    val releaseUrl: String? = null,
+    val updateNote: String? = null,
+)

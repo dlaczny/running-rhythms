@@ -1,0 +1,1408 @@
+{
+ "today": "2026-12-20",
+ "activities": [
+  {
+   "id": 1,
+   "name": "Run 0",
+   "startLocal": "2026-12-20 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 270,
+    "5000": 1400
+   }
+  },
+  {
+   "id": 2,
+   "name": "Run 2",
+   "startLocal": "2026-12-18 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 272,
+    "5000": 1426
+   }
+  },
+  {
+   "id": 3,
+   "name": "Run 4",
+   "startLocal": "2026-12-16 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 274,
+    "5000": 1452
+   }
+  },
+  {
+   "id": 4,
+   "name": "Run 6",
+   "startLocal": "2026-12-14 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 276,
+    "5000": 1478
+   }
+  },
+  {
+   "id": 5,
+   "name": "Run 8",
+   "startLocal": "2026-12-12 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 278,
+    "5000": 1504
+   }
+  },
+  {
+   "id": 6,
+   "name": "Run 10",
+   "startLocal": "2026-12-10 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 280,
+    "5000": 1410,
+    "10000": 3060
+   }
+  },
+  {
+   "id": 7,
+   "name": "Run 12",
+   "startLocal": "2026-12-08 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 282,
+    "5000": 1436,
+    "10000": 3082
+   }
+  },
+  {
+   "id": 8,
+   "name": "Run 14",
+   "startLocal": "2026-12-06 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 284,
+    "5000": 1462,
+    "10000": 3104
+   }
+  },
+  {
+   "id": 9,
+   "name": "Run 16",
+   "startLocal": "2026-12-04 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 286,
+    "5000": 1488,
+    "10000": 3126
+   }
+  },
+  {
+   "id": 10,
+   "name": "Run 18",
+   "startLocal": "2026-12-02 07:30:00",
+   "type": "running",
+   "distanceM": 14000,
+   "durationSec": 4620,
+   "bestEfforts": {
+    "1000": 288,
+    "5000": 1514,
+    "10000": 3148
+   }
+  },
+  {
+   "id": 11,
+   "name": "Run 20",
+   "startLocal": "2026-11-30 07:30:00",
+   "type": "running",
+   "distanceM": 15000,
+   "durationSec": 4950,
+   "bestEfforts": {
+    "1000": 290,
+    "5000": 1420,
+    "10000": 2970
+   }
+  },
+  {
+   "id": 12,
+   "name": "Run 22",
+   "startLocal": "2026-11-28 07:30:00",
+   "type": "running",
+   "distanceM": 16000,
+   "durationSec": 5280,
+   "bestEfforts": {
+    "1000": 292,
+    "5000": 1446,
+    "10000": 2992,
+    "21098": 6522
+   }
+  },
+  {
+   "id": 13,
+   "name": "Run 24",
+   "startLocal": "2026-11-26 07:30:00",
+   "type": "running",
+   "distanceM": 17000,
+   "durationSec": 5610,
+   "bestEfforts": {
+    "1000": 294,
+    "5000": 1472,
+    "10000": 3014,
+    "21098": 6524
+   }
+  },
+  {
+   "id": 14,
+   "name": "Run 26",
+   "startLocal": "2026-11-24 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 296,
+    "5000": 1498
+   }
+  },
+  {
+   "id": 15,
+   "name": "Run 28",
+   "startLocal": "2026-11-22 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 298,
+    "5000": 1404
+   }
+  },
+  {
+   "id": 16,
+   "name": "Run 30",
+   "startLocal": "2026-11-20 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 270,
+    "5000": 1430
+   }
+  },
+  {
+   "id": 17,
+   "name": "Run 32",
+   "startLocal": "2026-11-18 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 272,
+    "5000": 1456
+   }
+  },
+  {
+   "id": 18,
+   "name": "Run 34",
+   "startLocal": "2026-11-16 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 274,
+    "5000": 1482
+   }
+  },
+  {
+   "id": 19,
+   "name": "Run 36",
+   "startLocal": "2026-11-14 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 276,
+    "5000": 1508,
+    "10000": 3146
+   }
+  },
+  {
+   "id": 20,
+   "name": "Run 38",
+   "startLocal": "2026-11-12 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 278,
+    "5000": 1414,
+    "10000": 2968
+   }
+  },
+  {
+   "id": 21,
+   "name": "Run 40",
+   "startLocal": "2026-11-10 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 280,
+    "5000": 1440,
+    "10000": 2990
+   }
+  },
+  {
+   "id": 22,
+   "name": "Run 42",
+   "startLocal": "2026-11-08 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 282,
+    "5000": 1466,
+    "10000": 3012
+   }
+  },
+  {
+   "id": 23,
+   "name": "Run 44",
+   "startLocal": "2026-11-06 07:30:00",
+   "type": "running",
+   "distanceM": 14000,
+   "durationSec": 4620,
+   "bestEfforts": {
+    "1000": 284,
+    "5000": 1492,
+    "10000": 3034
+   }
+  },
+  {
+   "id": 24,
+   "name": "Run 46",
+   "startLocal": "2026-11-04 07:30:00",
+   "type": "running",
+   "distanceM": 15000,
+   "durationSec": 4950,
+   "bestEfforts": {
+    "1000": 286,
+    "5000": 1518,
+    "10000": 3056
+   }
+  },
+  {
+   "id": 25,
+   "name": "Run 48",
+   "startLocal": "2026-11-02 07:30:00",
+   "type": "running",
+   "distanceM": 16000,
+   "durationSec": 5280,
+   "bestEfforts": {
+    "1000": 288,
+    "5000": 1424,
+    "10000": 3078,
+    "21098": 6548
+   }
+  },
+  {
+   "id": 26,
+   "name": "Run 50",
+   "startLocal": "2026-10-31 07:30:00",
+   "type": "running",
+   "distanceM": 17000,
+   "durationSec": 5610,
+   "bestEfforts": {
+    "1000": 290,
+    "5000": 1450,
+    "10000": 3100,
+    "21098": 6550
+   }
+  },
+  {
+   "id": 27,
+   "name": "Run 52",
+   "startLocal": "2026-10-29 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 292,
+    "5000": 1476
+   }
+  },
+  {
+   "id": 28,
+   "name": "Run 54",
+   "startLocal": "2026-10-27 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 294,
+    "5000": 1502
+   }
+  },
+  {
+   "id": 29,
+   "name": "Run 56",
+   "startLocal": "2026-10-25 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 296,
+    "5000": 1408
+   }
+  },
+  {
+   "id": 30,
+   "name": "Run 58",
+   "startLocal": "2026-10-23 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 298,
+    "5000": 1434
+   }
+  },
+  {
+   "id": 31,
+   "name": "Run 60",
+   "startLocal": "2026-10-21 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 270,
+    "5000": 1460
+   }
+  },
+  {
+   "id": 32,
+   "name": "Run 62",
+   "startLocal": "2026-10-19 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 272,
+    "5000": 1486,
+    "10000": 3032
+   }
+  },
+  {
+   "id": 33,
+   "name": "Run 64",
+   "startLocal": "2026-10-17 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 274,
+    "5000": 1512,
+    "10000": 3054
+   }
+  },
+  {
+   "id": 34,
+   "name": "Run 66",
+   "startLocal": "2026-10-15 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 276,
+    "5000": 1418,
+    "10000": 3076
+   }
+  },
+  {
+   "id": 35,
+   "name": "Run 68",
+   "startLocal": "2026-10-13 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 278,
+    "5000": 1444,
+    "10000": 3098
+   }
+  },
+  {
+   "id": 36,
+   "name": "Run 70",
+   "startLocal": "2026-10-11 07:30:00",
+   "type": "running",
+   "distanceM": 14000,
+   "durationSec": 4620,
+   "bestEfforts": {
+    "1000": 280,
+    "5000": 1470,
+    "10000": 3120
+   }
+  },
+  {
+   "id": 37,
+   "name": "Run 72",
+   "startLocal": "2026-10-09 07:30:00",
+   "type": "running",
+   "distanceM": 15000,
+   "durationSec": 4950,
+   "bestEfforts": {
+    "1000": 282,
+    "5000": 1496,
+    "10000": 3142
+   }
+  },
+  {
+   "id": 38,
+   "name": "Run 74",
+   "startLocal": "2026-10-07 07:30:00",
+   "type": "running",
+   "distanceM": 16000,
+   "durationSec": 5280,
+   "bestEfforts": {
+    "1000": 284,
+    "5000": 1402,
+    "10000": 2964,
+    "21098": 6574
+   }
+  },
+  {
+   "id": 39,
+   "name": "Run 76",
+   "startLocal": "2026-10-05 07:30:00",
+   "type": "running",
+   "distanceM": 17000,
+   "durationSec": 5610,
+   "bestEfforts": {
+    "1000": 286,
+    "5000": 1428,
+    "10000": 2986,
+    "21098": 6576
+   }
+  },
+  {
+   "id": 40,
+   "name": "Run 78",
+   "startLocal": "2026-10-03 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 288,
+    "5000": 1454
+   }
+  },
+  {
+   "id": 41,
+   "name": "Run 80",
+   "startLocal": "2026-10-01 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 290,
+    "5000": 1480
+   }
+  },
+  {
+   "id": 42,
+   "name": "Run 82",
+   "startLocal": "2026-09-29 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 292,
+    "5000": 1506
+   }
+  },
+  {
+   "id": 43,
+   "name": "Run 84",
+   "startLocal": "2026-09-27 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 294,
+    "5000": 1412
+   }
+  },
+  {
+   "id": 44,
+   "name": "Run 86",
+   "startLocal": "2026-09-25 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 296,
+    "5000": 1438
+   }
+  },
+  {
+   "id": 45,
+   "name": "Run 88",
+   "startLocal": "2026-09-23 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 298,
+    "5000": 1464,
+    "10000": 3118
+   }
+  },
+  {
+   "id": 46,
+   "name": "Run 90",
+   "startLocal": "2026-09-21 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 270,
+    "5000": 1490,
+    "10000": 3140
+   }
+  },
+  {
+   "id": 47,
+   "name": "Run 92",
+   "startLocal": "2026-09-19 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 272,
+    "5000": 1516,
+    "10000": 2962
+   }
+  },
+  {
+   "id": 48,
+   "name": "Run 94",
+   "startLocal": "2026-09-17 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 274,
+    "5000": 1422,
+    "10000": 2984
+   }
+  },
+  {
+   "id": 49,
+   "name": "Run 96",
+   "startLocal": "2026-09-15 07:30:00",
+   "type": "running",
+   "distanceM": 14000,
+   "durationSec": 4620,
+   "bestEfforts": {
+    "1000": 276,
+    "5000": 1448,
+    "10000": 3006
+   }
+  },
+  {
+   "id": 50,
+   "name": "Run 98",
+   "startLocal": "2026-09-13 07:30:00",
+   "type": "running",
+   "distanceM": 15000,
+   "durationSec": 4950,
+   "bestEfforts": {
+    "1000": 278,
+    "5000": 1474,
+    "10000": 3028
+   }
+  },
+  {
+   "id": 51,
+   "name": "Run 100",
+   "startLocal": "2026-09-11 07:30:00",
+   "type": "running",
+   "distanceM": 16000,
+   "durationSec": 5280,
+   "bestEfforts": {
+    "1000": 280,
+    "5000": 1500,
+    "10000": 3050,
+    "21098": 6600
+   }
+  },
+  {
+   "id": 52,
+   "name": "Run 102",
+   "startLocal": "2026-09-09 07:30:00",
+   "type": "running",
+   "distanceM": 17000,
+   "durationSec": 5610,
+   "bestEfforts": {
+    "1000": 282,
+    "5000": 1406,
+    "10000": 3072,
+    "21098": 6602
+   }
+  },
+  {
+   "id": 53,
+   "name": "Run 104",
+   "startLocal": "2026-09-07 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 284,
+    "5000": 1432
+   }
+  },
+  {
+   "id": 54,
+   "name": "Run 106",
+   "startLocal": "2026-09-05 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 286,
+    "5000": 1458
+   }
+  },
+  {
+   "id": 55,
+   "name": "Run 108",
+   "startLocal": "2026-09-03 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 288,
+    "5000": 1484
+   }
+  },
+  {
+   "id": 56,
+   "name": "Run 110",
+   "startLocal": "2026-09-01 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 290,
+    "5000": 1510
+   }
+  },
+  {
+   "id": 57,
+   "name": "Run 112",
+   "startLocal": "2026-08-30 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 292,
+    "5000": 1416
+   }
+  },
+  {
+   "id": 58,
+   "name": "Run 114",
+   "startLocal": "2026-08-28 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 294,
+    "5000": 1442,
+    "10000": 3004
+   }
+  },
+  {
+   "id": 59,
+   "name": "Run 116",
+   "startLocal": "2026-08-26 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 296,
+    "5000": 1468,
+    "10000": 3026
+   }
+  },
+  {
+   "id": 60,
+   "name": "Run 118",
+   "startLocal": "2026-08-24 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 298,
+    "5000": 1494,
+    "10000": 3048
+   }
+  },
+  {
+   "id": 61,
+   "name": "Run 120",
+   "startLocal": "2026-08-22 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 270,
+    "5000": 1400,
+    "10000": 3070
+   }
+  },
+  {
+   "id": 62,
+   "name": "Run 122",
+   "startLocal": "2026-08-20 07:30:00",
+   "type": "running",
+   "distanceM": 14000,
+   "durationSec": 4620,
+   "bestEfforts": {
+    "1000": 272,
+    "5000": 1426,
+    "10000": 3092
+   }
+  },
+  {
+   "id": 63,
+   "name": "Run 124",
+   "startLocal": "2026-08-18 07:30:00",
+   "type": "running",
+   "distanceM": 15000,
+   "durationSec": 4950,
+   "bestEfforts": {
+    "1000": 274,
+    "5000": 1452,
+    "10000": 3114
+   }
+  },
+  {
+   "id": 64,
+   "name": "Run 126",
+   "startLocal": "2026-08-16 07:30:00",
+   "type": "running",
+   "distanceM": 16000,
+   "durationSec": 5280,
+   "bestEfforts": {
+    "1000": 276,
+    "5000": 1478,
+    "10000": 3136,
+    "21098": 6626
+   }
+  },
+  {
+   "id": 65,
+   "name": "Run 128",
+   "startLocal": "2026-08-14 07:30:00",
+   "type": "running",
+   "distanceM": 17000,
+   "durationSec": 5610,
+   "bestEfforts": {
+    "1000": 278,
+    "5000": 1504,
+    "10000": 2958,
+    "21098": 6628
+   }
+  },
+  {
+   "id": 66,
+   "name": "Run 130",
+   "startLocal": "2026-08-12 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 280,
+    "5000": 1410
+   }
+  },
+  {
+   "id": 67,
+   "name": "Run 132",
+   "startLocal": "2026-08-10 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 282,
+    "5000": 1436
+   }
+  },
+  {
+   "id": 68,
+   "name": "Run 134",
+   "startLocal": "2026-08-08 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 284,
+    "5000": 1462
+   }
+  },
+  {
+   "id": 69,
+   "name": "Run 136",
+   "startLocal": "2026-08-06 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 286,
+    "5000": 1488
+   }
+  },
+  {
+   "id": 70,
+   "name": "Run 138",
+   "startLocal": "2026-08-04 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 288,
+    "5000": 1514
+   }
+  },
+  {
+   "id": 71,
+   "name": "Run 140",
+   "startLocal": "2026-08-02 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 290,
+    "5000": 1420,
+    "10000": 3090
+   }
+  },
+  {
+   "id": 72,
+   "name": "Run 142",
+   "startLocal": "2026-07-31 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 292,
+    "5000": 1446,
+    "10000": 3112
+   }
+  },
+  {
+   "id": 73,
+   "name": "Run 144",
+   "startLocal": "2026-07-29 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 294,
+    "5000": 1472,
+    "10000": 3134
+   }
+  },
+  {
+   "id": 74,
+   "name": "Run 146",
+   "startLocal": "2026-07-27 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 296,
+    "5000": 1498,
+    "10000": 2956
+   }
+  },
+  {
+   "id": 75,
+   "name": "Run 148",
+   "startLocal": "2026-07-25 07:30:00",
+   "type": "running",
+   "distanceM": 14000,
+   "durationSec": 4620,
+   "bestEfforts": {
+    "1000": 298,
+    "5000": 1404,
+    "10000": 2978
+   }
+  },
+  {
+   "id": 76,
+   "name": "Run 150",
+   "startLocal": "2026-07-23 07:30:00",
+   "type": "running",
+   "distanceM": 15000,
+   "durationSec": 4950,
+   "bestEfforts": {
+    "1000": 270,
+    "5000": 1430,
+    "10000": 3000
+   }
+  },
+  {
+   "id": 77,
+   "name": "Run 152",
+   "startLocal": "2026-07-21 07:30:00",
+   "type": "running",
+   "distanceM": 16000,
+   "durationSec": 5280,
+   "bestEfforts": {
+    "1000": 272,
+    "5000": 1456,
+    "10000": 3022,
+    "21098": 6652
+   }
+  },
+  {
+   "id": 78,
+   "name": "Run 154",
+   "startLocal": "2026-07-19 07:30:00",
+   "type": "running",
+   "distanceM": 17000,
+   "durationSec": 5610,
+   "bestEfforts": {
+    "1000": 274,
+    "5000": 1482,
+    "10000": 3044,
+    "21098": 6654
+   }
+  },
+  {
+   "id": 79,
+   "name": "Run 156",
+   "startLocal": "2026-07-17 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 276,
+    "5000": 1508
+   }
+  },
+  {
+   "id": 80,
+   "name": "Run 158",
+   "startLocal": "2026-07-15 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 278,
+    "5000": 1414
+   }
+  },
+  {
+   "id": 81,
+   "name": "Run 160",
+   "startLocal": "2026-07-13 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 280,
+    "5000": 1440
+   }
+  },
+  {
+   "id": 82,
+   "name": "Run 162",
+   "startLocal": "2026-07-11 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 282,
+    "5000": 1466
+   }
+  },
+  {
+   "id": 83,
+   "name": "Run 164",
+   "startLocal": "2026-07-09 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 284,
+    "5000": 1492
+   }
+  },
+  {
+   "id": 84,
+   "name": "Run 166",
+   "startLocal": "2026-07-07 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 286,
+    "5000": 1518,
+    "10000": 2976
+   }
+  },
+  {
+   "id": 85,
+   "name": "Run 168",
+   "startLocal": "2026-07-05 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 288,
+    "5000": 1424,
+    "10000": 2998
+   }
+  },
+  {
+   "id": 86,
+   "name": "Run 170",
+   "startLocal": "2026-07-03 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 290,
+    "5000": 1450,
+    "10000": 3020
+   }
+  },
+  {
+   "id": 87,
+   "name": "Run 172",
+   "startLocal": "2026-07-01 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 292,
+    "5000": 1476,
+    "10000": 3042
+   }
+  },
+  {
+   "id": 88,
+   "name": "Run 174",
+   "startLocal": "2026-06-29 07:30:00",
+   "type": "running",
+   "distanceM": 14000,
+   "durationSec": 4620,
+   "bestEfforts": {
+    "1000": 294,
+    "5000": 1502,
+    "10000": 3064
+   }
+  },
+  {
+   "id": 89,
+   "name": "Run 176",
+   "startLocal": "2026-06-27 07:30:00",
+   "type": "running",
+   "distanceM": 15000,
+   "durationSec": 4950,
+   "bestEfforts": {
+    "1000": 296,
+    "5000": 1408,
+    "10000": 3086
+   }
+  },
+  {
+   "id": 90,
+   "name": "Run 178",
+   "startLocal": "2026-06-25 07:30:00",
+   "type": "running",
+   "distanceM": 16000,
+   "durationSec": 5280,
+   "bestEfforts": {
+    "1000": 298,
+    "5000": 1434,
+    "10000": 3108,
+    "21098": 6678
+   }
+  },
+  {
+   "id": 91,
+   "name": "Run 180",
+   "startLocal": "2026-06-23 07:30:00",
+   "type": "running",
+   "distanceM": 17000,
+   "durationSec": 5610,
+   "bestEfforts": {
+    "1000": 270,
+    "5000": 1460,
+    "10000": 3130,
+    "21098": 6680
+   }
+  },
+  {
+   "id": 92,
+   "name": "Run 182",
+   "startLocal": "2026-06-21 07:30:00",
+   "type": "running",
+   "distanceM": 5000,
+   "durationSec": 1650,
+   "bestEfforts": {
+    "1000": 272,
+    "5000": 1486
+   }
+  },
+  {
+   "id": 93,
+   "name": "Run 184",
+   "startLocal": "2026-06-19 07:30:00",
+   "type": "running",
+   "distanceM": 6000,
+   "durationSec": 1980,
+   "bestEfforts": {
+    "1000": 274,
+    "5000": 1512
+   }
+  },
+  {
+   "id": 94,
+   "name": "Run 186",
+   "startLocal": "2026-06-17 07:30:00",
+   "type": "running",
+   "distanceM": 7000,
+   "durationSec": 2310,
+   "bestEfforts": {
+    "1000": 276,
+    "5000": 1418
+   }
+  },
+  {
+   "id": 95,
+   "name": "Run 188",
+   "startLocal": "2026-06-15 07:30:00",
+   "type": "running",
+   "distanceM": 8000,
+   "durationSec": 2640,
+   "bestEfforts": {
+    "1000": 278,
+    "5000": 1444
+   }
+  },
+  {
+   "id": 96,
+   "name": "Run 190",
+   "startLocal": "2026-06-13 07:30:00",
+   "type": "running",
+   "distanceM": 9000,
+   "durationSec": 2970,
+   "bestEfforts": {
+    "1000": 280,
+    "5000": 1470
+   }
+  },
+  {
+   "id": 97,
+   "name": "Run 192",
+   "startLocal": "2026-06-11 07:30:00",
+   "type": "running",
+   "distanceM": 10000,
+   "durationSec": 3300,
+   "bestEfforts": {
+    "1000": 282,
+    "5000": 1496,
+    "10000": 3062
+   }
+  },
+  {
+   "id": 98,
+   "name": "Run 194",
+   "startLocal": "2026-06-09 07:30:00",
+   "type": "running",
+   "distanceM": 11000,
+   "durationSec": 3630,
+   "bestEfforts": {
+    "1000": 284,
+    "5000": 1402,
+    "10000": 3084
+   }
+  },
+  {
+   "id": 99,
+   "name": "Run 196",
+   "startLocal": "2026-06-07 07:30:00",
+   "type": "running",
+   "distanceM": 12000,
+   "durationSec": 3960,
+   "bestEfforts": {
+    "1000": 286,
+    "5000": 1428,
+    "10000": 3106
+   }
+  },
+  {
+   "id": 100,
+   "name": "Run 198",
+   "startLocal": "2026-06-05 07:30:00",
+   "type": "running",
+   "distanceM": 13000,
+   "durationSec": 4290,
+   "bestEfforts": {
+    "1000": 288,
+    "5000": 1454,
+    "10000": 3128
+   }
+  }
+ ],
+ "estimate": {
+  "runs": 92,
+  "efforts": [
+   {
+    "distanceM": 5000,
+    "timeSec": 1400,
+    "date": "2026-12-20",
+    "activityName": "Run 0",
+    "vdot": 41.56291279884213
+   },
+   {
+    "distanceM": 10000,
+    "timeSec": 2956,
+    "date": "2026-07-27",
+    "activityName": "Run 146",
+    "vdot": 40.71081449125879
+   },
+   {
+    "distanceM": 21098,
+    "timeSec": 6522,
+    "date": "2026-11-28",
+    "activityName": "Run 22",
+    "vdot": 40.948678533266396
+   }
+  ],
+  "best": {
+   "distanceM": 5000,
+   "timeSec": 1400,
+   "date": "2026-12-20",
+   "activityName": "Run 0",
+   "vdot": 41.56291279884213
+  },
+  "weeklyKm": [
+   {
+    "start": "2026-10-19",
+    "km": 34,
+    "runs": 4
+   },
+   {
+    "start": "2026-10-26",
+    "km": 28,
+    "runs": 3
+   },
+   {
+    "start": "2026-11-02",
+    "km": 58,
+    "runs": 4
+   },
+   {
+    "start": "2026-11-09",
+    "km": 33,
+    "runs": 3
+   },
+   {
+    "start": "2026-11-16",
+    "km": 30,
+    "runs": 4
+   },
+   {
+    "start": "2026-11-23",
+    "km": 38,
+    "runs": 3
+   },
+   {
+    "start": "2026-11-30",
+    "km": 54,
+    "runs": 4
+   },
+   {
+    "start": "2026-12-07",
+    "km": 30,
+    "runs": 3
+   }
+  ],
+  "currentWeeklyKm": 38,
+  "runsPerWeek": 3.5,
+  "longestRecentRunKm": 17,
+  "suggestedLevel": "intermediate"
+ },
+ "empty": {
+  "runs": 0,
+  "efforts": [],
+  "weeklyKm": [
+   {
+    "start": "2026-10-19",
+    "km": 0,
+    "runs": 0
+   },
+   {
+    "start": "2026-10-26",
+    "km": 0,
+    "runs": 0
+   },
+   {
+    "start": "2026-11-02",
+    "km": 0,
+    "runs": 0
+   },
+   {
+    "start": "2026-11-09",
+    "km": 0,
+    "runs": 0
+   },
+   {
+    "start": "2026-11-16",
+    "km": 0,
+    "runs": 0
+   },
+   {
+    "start": "2026-11-23",
+    "km": 0,
+    "runs": 0
+   },
+   {
+    "start": "2026-11-30",
+    "km": 0,
+    "runs": 0
+   },
+   {
+    "start": "2026-12-07",
+    "km": 0,
+    "runs": 0
+   }
+  ],
+  "currentWeeklyKm": 0,
+  "runsPerWeek": 0,
+  "longestRecentRunKm": 0,
+  "suggestedLevel": "beginner"
+ }
+}

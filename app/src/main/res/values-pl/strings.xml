@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Running Rhythms</string>
+    <string name="common_back">Wstecz</string>
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_skip">Pomiń</string>
+    <string name="common_restore">Przywróć</string>
+    <string name="common_undo">Cofnij</string>
+    <string name="common_save">Zapisz</string>
+    <string name="common_add">+ Dodaj</string>
+    <string name="common_done">Gotowe</string>
+    <string name="common_less">Mniej</string>
+    <string name="common_more">Więcej</string>
+    <string name="common_push_7">Wyślij najbliższe 7 dni na zegarek</string>
+    <string name="common_recent_runs">Ostatnie biegi</string>
+    <string name="common_distance">Dystans</string>
+    <string name="common_approx">ok. %1$s</string>
+    <string name="common_goal_lc">cel %1$s</string>
+    <string name="tab_today">Dziś</string>
+    <string name="tab_calendar">Kalendarz</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_races">Starty</string>
+    <string name="tab_progress">Postęp</string>
+    <string name="settings_title">Ustawienia</string>
+    <string name="fmt_date">%1$s %2$d %3$s</string>
+    <string name="fmt_long_date">%1$s, %2$d %3$s</string>
+    <string name="fmt_week_range_same">%1$d–%2$d %3$s</string>
+    <string name="fmt_week_range_diff">%1$d %2$s – %3$d %4$s</string>
+    <string name="fmt_day_dot">%1$s %2$s</string>
+    <string name="race_5k">5 km</string>
+    <string name="race_10k">10 km</string>
+    <string name="race_half">Półmaraton</string>
+    <string name="race_marathon">Maraton</string>
+    <string name="race_km_half">21,1 km</string>
+    <string name="race_km_marathon">42,2 km</string>
+    <string name="phase_recovery">Regeneracja</string>
+    <string name="phase_base">Baza</string>
+    <string name="phase_build">Budowa</string>
+    <string name="phase_peak">Szczyt</string>
+    <string name="phase_taper">Taper</string>
+    <string name="level_beginner">Początkujący</string>
+    <string name="level_intermediate">Biegam regularnie</string>
+    <string name="level_advanced">Zaawansowany</string>
+    <string name="type_easy">Spokojny</string>
+    <string name="type_long">Długi</string>
+    <string name="type_tempo">Tempo</string>
+    <string name="type_intervals">Interwały</string>
+    <string name="type_hills">Podbiegi</string>
+    <string name="type_progression">Progresja</string>
+    <string name="type_time_trial">Test czasowy</string>
+    <string name="type_fartlek">Fartlek</string>
+    <string name="type_race">Start</string>
+    <string name="type_custom">Własny</string>
+    <string name="sync_laps_suffix">, pobrano okrążenia dla %1$d</string>
+    <string name="replan_need_plan">Najpierw utwórz plan.</string>
+    <string name="replan_done">Plan przeliczony do %1$s.</string>
+    <string name="replan_kept">Zachowano ręczne zmiany treningów: %1$d.</string>
+    <string name="replan_overwritten">Nadpisano ręczne zmiany treningów: %1$d.</string>
+    <string name="replan_swapped">Podmieniono %1$d treningów w Garminie.</string>
+    <string name="replan_failed">Nie udało się usunąć %1$d starych treningów z Garmina.</string>
+    <string name="replan_outside">Starty za daleko, by wejść do planu: %1$d.</string>
+    <string name="widget_upcoming_desc">Trzy najbliższe treningi i postęp tygodnia</string>
+    <string name="widget_today_desc">Dzisiejszy trening</string>
+    <string name="widget_countdown_desc">Odliczanie do najbliższego startu</string>
+    <string name="widget_label_upcoming">Najbliższe treningi</string>
+    <string name="widget_label_today">Dzisiejszy trening</string>
+    <string name="widget_label_countdown">Do startu</string>
+    <string name="widget_upcoming_title">Następne treningi</string>
+    <string name="widget_today_label">DZIŚ</string>
+    <string name="widget_countdown_label">DO STARTU</string>
+    <string name="widget_dow_today">Dziś</string>
+    <string name="widget_no_plan_long">Brak planu. Otwórz aplikację i utwórz plan.</string>
+    <string name="widget_no_workouts">Brak zaplanowanych treningów.</string>
+    <string name="widget_no_plan">Brak planu</string>
+    <string name="widget_rest">Wolne</string>
+    <string name="widget_recovery">Regeneracja</string>
+    <string name="widget_no_race">Brak startu</string>
+    <string name="widget_race_day">to dziś · %1$s</string>
+    <string name="widget_status_done">Zrobione</string>
+    <string name="widget_status_on_watch">Na zegarku</string>
+    <string name="sample_intervals">8 × 400 m</string>
+    <string name="sample_intervals_sub">7,5 km · 4:15/km</string>
+    <string name="sample_easy">Spokojny bieg</string>
+    <string name="sample_easy_sub">8 km · 5:35–5:55/km</string>
+    <string name="sample_tempo">Tempo 3 × 2 km</string>
+    <string name="sample_tempo_sub">9 km · 4:38/km</string>
+    <string name="sample_week_progress">14 / 38 km</string>
+    <string name="sample_countdown_sub">dni · HM 11.04</string>
+    <string name="sample_dow_thu">Czw</string>
+    <string name="sample_dow_sat">Sob</string>
+    <string name="main_manual_title">Ręczne zmiany treningów</string>
+    <string name="main_manual_body">Masz ręcznie zmienione treningi (%1$d). Przeliczając plan, mogę je zachować na ich dniach albo nadpisać nowymi.</string>
+    <string name="main_keep">Zachowaj</string>
+    <string name="main_overwrite">Nadpisz</string>
+    <string name="main_races_changed">Starty się zmieniły</string>
+    <string name="main_plan_outdated">Plan jest nieaktualny, przegeneruj go.</string>
+    <string name="main_regenerate">Przegeneruj</string>
+    <string name="ui_hours">godziny</string>
+    <string name="ui_minutes">minuty</string>
+    <string name="ui_seconds">sekundy</string>
+    <string name="ui_h_short">godz</string>
+    <string name="ui_min_short">min</string>
+    <string name="ui_s_short">s</string>
+    <string name="badge_done">✓ zrobiony</string>
+    <string name="badge_skipped">pominięty</string>
+    <string name="badge_on_watch">na zegarku</string>
+    <string name="home_week_of">Tydzień %1$d z %2$d</string>
+    <string name="races_whats_next">Co dalej?</string>
+    <string name="home_no_races">Nie masz kolejnych startów. W zakładce Starty dodaj bieg albo weź cel na poprawę wyniku.</string>
+    <string name="home_missed">Ominięty trening</string>
+    <string name="home_move_to">Przenieś na %1$s</string>
+    <string name="home_today_lc">dziś</string>
+    <string name="home_plan_starts">Plan zaczyna się %1$s.</string>
+    <string name="home_rest_day">Dziś odpoczynek</string>
+    <string name="home_rest_hint">Regeneracja to też trening.</string>
+    <string name="home_last_run">Ostatni bieg</string>
+    <string name="home_to_race">Do startu</string>
+    <string name="home_race_today">dziś!</string>
+    <string name="home_after_race">po starcie</string>
+    <string name="home_race_now">%1$s dziś</string>
+    <string name="home_at_race">W dniu startu, po planie: ok. %1$s</string>
+    <string name="home_goal_only">Cel: %1$s</string>
+    <string name="home_note_marathon">„Dziś” to czas, który pobiegłbyś teraz. Szacunek na dzień startu zakłada, że zrobisz plan. W maratonie liczę też kilometraż (wzór Tandy), więc przy małej objętości szacunek jest wolniejszy niż z samej formy.</string>
+    <string name="home_note">„Dziś” to czas, który pobiegłbyś teraz. Szacunek na dzień startu zakłada, że zrobisz plan.</string>
+    <string name="home_done_detail">Zrobione · %1$s w %2$s</string>
+    <string name="home_on_watch_gc">Na zegarku (Garmin Connect)</string>
+    <string name="home_not_on_watch">%1$s · jeszcze nie na zegarku</string>
+    <string name="home_next">Następne</string>
+    <string name="home_whole_week">Cały tydzień</string>
+    <string name="home_this_week">Ten tydzień · %1$s z %2$s km</string>
+    <string name="home_lets_go">Zaczynamy</string>
+    <string name="guide_title">Jak działa aplikacja</string>
+    <string name="home_garmin_connected">Garmin jest połączony.</string>
+    <string name="home_connect_first">Garmin jest opcjonalny. Kliknij „Zaczynamy” i odpowiedz na kilka pytań.</string>
+    <string name="home_tagline">Twój plan.\nTwoje tempo.</string>
+    <string name="home_pitch">Plan pod wyścig, treningi prosto na zegarek i uczciwa ocena tempa po każdym biegu. Dane zostają u Ciebie.</string>
+    <string name="home_feat1">Działa offline, bez konta</string>
+    <string name="home_feat2">Treningi z tempem na Garmina</string>
+    <string name="home_feat3">Plan dopasowuje się do wyników</string>
+    <string name="cal_week">Tydzień</string>
+    <string name="cal_month">Miesiąc</string>
+    <string name="cal_prev_week">Poprzedni tydzień</string>
+    <string name="cal_next_week">Następny tydzień</string>
+    <string name="cal_prev_month">Poprzedni miesiąc</string>
+    <string name="cal_next_month">Następny miesiąc</string>
+    <string name="cal_week_title">Tydzień %1$d · %2$s</string>
+    <string name="cal_lighter">(lżejszy)</string>
+    <string name="cal_hint">Dotknij treningu, żeby go otworzyć, przenieść albo pominąć.</string>
+    <string name="cal_open">Otwórz szczegóły</string>
+    <string name="cal_move">Przenieś na inny dzień</string>
+    <string name="cal_which_day">Na który dzień? Trening z tego dnia zamieni się miejscami.</string>
+    <string name="cal_shorten">Skróć długi bieg</string>
+    <string name="cal_replace">Zastąp trening</string>
+    <string name="cal_restore">Przywróć trening</string>
+    <string name="cal_skip">Pomiń ten trening</string>
+    <string name="cal_rest">Odpoczynek</string>
+    <string name="cal_no_plan">Nie masz jeszcze planu</string>
+    <string name="cal_no_plan_hint">Ułóż plan pod swój start, a tu zobaczysz go dzień po dniu.</string>
+    <string name="cal_make_plan">Ułóż plan</string>
+    <string name="plan_adjust">Dostosuj</string>
+    <string name="plan_week_of">Tydzień %1$d z %2$d · %3$s</string>
+    <string name="plan_starts">Start %1$s</string>
+    <string name="plan_goal_pace">cel %1$s · %2$s</string>
+    <string name="plan_no_goal">bez celu czasowego</string>
+    <string name="plan_done">Wykonane: %1$d z %2$d treningów</string>
+    <string name="plan_on_the_way">Po drodze: %1$s · %2$s</string>
+    <string name="plan_weeks">Tygodnie</string>
+    <string name="plan_week_abbr">Tydz.</string>
+    <string name="plan_tag_deload">odciążenie</string>
+    <string name="plan_tag_done">za Tobą</string>
+    <string name="plan_tag_now">teraz</string>
+    <string name="plan_new">Nowy plan od zera</string>
+    <string name="kind_warmup">Rozgrzewka</string>
+    <string name="kind_cooldown">Schłodzenie</string>
+    <string name="kind_run">Bieg</string>
+    <string name="kind_recovery">Trucht</string>
+    <string name="kind_rest">Przerwa</string>
+    <string name="step_until_lap">do Lap</string>
+    <string name="wk_send">Wyślij na zegarek</string>
+    <string name="wk_resend">Wyślij ponownie</string>
+    <string name="wk_send_again">Wyślij jeszcze raz</string>
+    <string name="wk_time">Czas</string>
+    <string name="wk_pace">Tempo</string>
+    <string name="log_swap_prefix">Zastąpiono trening %1$s </string>
+    <string name="wk_shorten">Skróć</string>
+    <string name="wk_replace">Zastąp</string>
+    <string name="wk_done">Zrobione ✓</string>
+    <string name="wk_activity">%1$s: %2$s w %3$s</string>
+    <string name="wk_hr">tętno %1$d</string>
+    <string name="wk_compare">Porównanie z planem</string>
+    <string name="wk_plan_pace">plan %1$s</string>
+    <string name="wk_faster">%1$d s/km szybciej</string>
+    <string name="wk_slower">%1$d s/km wolniej</string>
+    <string name="wk_steps">Kroki</string>
+    <string name="wk_why">Po co ten trening</string>
+    <string name="wk_connect_hint">Połącz Garmina w ustawieniach, żeby wysłać ten trening na zegarek.</string>
+    <string name="wk_stale">W Garminie jest na %1$s, a w planie na %2$s. Wyślij ponownie.</string>
+    <string name="wk_on_watch">Na zegarku: w kalendarzu Garmin Connect na %1$s. Na zegarku: Treningi → Kalendarz.</string>
+    <string name="wk_remove">Usuń z Garmina</string>
+    <string name="wk_will_go">Trening trafi do kalendarza Garmin Connect z krokami i tempem. Na zegarku znajdziesz go w Treningi → Kalendarz.</string>
+    <string name="wk_is_skipped">Ten trening jest pominięty.</string>
+    <string name="wk_no_run">Nie znalazłem biegu z tego dnia. Zsynchronizuj Garmina, jeśli biegałeś.</string>
+    <string name="sum_warmup">%1$s rozgrzewki</string>
+    <string name="sum_cooldown">%1$s schłodzenia</string>
+    <string name="sum_recovery">%1$s truchtu</string>
+    <string name="sum_rest">%1$s przerwy</string>
+    <string name="sum_warmup_plain">rozgrzewka</string>
+    <string name="sum_cooldown_plain">schłodzenie</string>
+    <string name="sum_recovery_plain">trucht</string>
+    <string name="sum_run_at">%1$s w %2$s</string>
+    <string name="swap_shorten_title">Skróć: %1$s</string>
+    <string name="swap_replace_title">Zastąp: %1$s</string>
+    <string name="swap_now">Teraz: %1$s, ok. %2$s.</string>
+    <string name="swap_none">Brak zamienników.</string>
+    <string name="swap_long_hint">Długi bieg nie ma zamienników. Możesz go skrócić albo przenieść na inny dzień (Kalendarz → dotknij treningu).</string>
+    <string name="swap_btn_shorten">Skróć bieg</string>
+    <string name="swap_btn_replace">Zastąp trening</string>
+    <string name="swap_note">Zmiana dotyczy tylko tego dnia, trafia do dziennika zmian i można ją cofnąć.</string>
+    <string name="guide_intro">Na jakiej zasadzie aplikacja układa plan i liczy tempa. Dotknij sekcji, żeby ją rozwinąć.</string>
+    <string name="set_connections">Połączenia</string>
+    <string name="set_not_connected">Niepołączony</string>
+    <string name="set_connected_sync">Połączony · sync %1$s</string>
+    <string name="set_connected">Połączony</string>
+    <string name="set_sync">Synchronizuj</string>
+    <string name="host_title">Host serwer dla AI</string>
+    <string name="set_host_sub">Na żądanie, w domowym Wi-Fi</string>
+    <string name="rem_title">Przypomnienia</string>
+    <string name="rem_sub_off">Wyłączone</string>
+    <string name="rem_sub_on">Trening %1$s · ocena planu %2$s</string>
+    <string name="rem_workout">Dzisiejszy trening</string>
+    <string name="rem_workout_sub">Codziennie, gdy jest trening jeszcze niewykonany</string>
+    <string name="rem_weekly">Cotygodniowa ocena planu</string>
+    <string name="rem_weekly_sub">Na dobrej drodze, za planem czy przed planem, na podstawie biegów z Garmina</string>
+    <string name="rem_time">Godzina</string>
+    <string name="rem_day">Dzień</string>
+    <string name="rem_blocked">Powiadomienia tej aplikacji są wyłączone w ustawieniach telefonu, więc przypomnienia się nie pokażą.</string>
+    <string name="rem_open_system">Otwórz ustawienia telefonu</string>
+    <string name="rem_footer">Przypomnienia działają na tym telefonie i przy uśpionym telefonie mogą przyjść kilka minut później. AI też może je zmieniać.</string>
+    <string name="notif_channel_workout">Dzisiejszy trening</string>
+    <string name="notif_channel_weekly">Cotygodniowa ocena planu</string>
+    <string name="notif_workout_title">Dziś: %1$s</string>
+    <string name="notif_weekly_title">Ocena planu: %1$s</string>
+    <string name="set_backup">Kopia zapasowa</string>
+    <string name="set_backup_sub">Google Drive · wkrótce</string>
+    <string name="set_training">Trening</string>
+    <string name="set_current_result">Aktualny wynik</string>
+    <string name="set_current_sub">%1$s w %2$s · zmienisz w „Dostosuj”</string>
+    <string name="set_run_days">Dni biegowe</string>
+    <string name="set_long_day">długi: %1$s</string>
+    <string name="set_push_week">Wyślij tydzień na zegarek</string>
+    <string name="set_push_week_sub">Najbliższe 7 dni do kalendarza Garmin</string>
+    <string name="hr_title">Strefy tętna</string>
+    <string name="set_hr_from_garmin">z Garmina · maks. %1$d</string>
+    <string name="set_hr_fetch">pobierz z Garmina</string>
+    <string name="set_app">Aplikacja</string>
+    <string name="set_guide_sub">Plan, kilometraż, tempa, starty, Garmin, AI</string>
+    <string name="set_units">Jednostki</string>
+    <string name="set_version">Wersja</string>
+    <string name="set_footer">Wszystkie dane są na tym telefonie. Hasło do Garmina nie jest zapisywane, tylko zaszyfrowany token.</string>
+    <string name="prog_mileage">Kilometraż: plan i wykonanie</string>
+    <string name="prog_weeks_short">%1$d tyg.</string>
+    <string name="prog_done_legend">wykonane</string>
+    <string name="prog_plan_legend">plan</string>
+    <string name="prog_workouts_done">Treningi wykonane</string>
+    <string name="prog_this_month">Ten miesiąc</string>
+    <string name="prog_forecast">Prognoza</string>
+    <string name="prog_6mo">6 mies.</string>
+    <string name="prog_record">Rekord</string>
+    <string name="prog_forecasts">Prognozy i najlepsze czasy</string>
+    <string name="prog_note">6 mies. to najlepszy bieg z ostatniego pół roku: z niego liczę poziom i tempa. Rekord to najlepszy czas z całej historii Garmina, tylko do wglądu.</string>
+    <string name="prog_no_runs">Brak biegów. Połącz Garmina w ustawieniach i zsynchronizuj.</string>
+    <string name="races_yours">Twoje starty</string>
+    <string name="races_intro">Plan buduje się pod starty „na wynik”. Starty treningowe zastępują długi bieg w swoim tygodniu.</string>
+    <string name="forecast_realistic">Prognoza: realny</string>
+    <string name="forecast_tight">Cel na styk</string>
+    <string name="forecast_stretch">Cel ambitny</string>
+    <string name="forecast_unlikely">Cel mało realny</string>
+    <string name="forecast_today">Dziś</string>
+    <string name="forecast_race_day">Dzień startu</string>
+    <string name="races_upcoming">Nadchodzące</string>
+    <string name="races_past">Minione</string>
+    <string name="race_a_badge">na wynik</string>
+    <string name="race_b_badge">treningowy</string>
+    <string name="race_outside">poza planem</string>
+    <string name="race_new">Nowy start</string>
+    <string name="race_start">Start</string>
+    <string name="race_confirm_delete">Na pewno usuń</string>
+    <string name="race_delete">Usuń start</string>
+    <string name="race_name_optional">Nazwa (opcjonalnie)</string>
+    <string name="race_date">Data</string>
+    <string name="race_kind">Rodzaj</string>
+    <string name="race_kind_a">Na wynik</string>
+    <string name="race_kind_b">Treningowy</string>
+    <string name="race_note_a">Plan buduje formę pod ten start i kończy się taperem. Po nim tydzień lub dwa luźniej, potem trening pod kolejny start.</string>
+    <string name="race_note_b">Bez osobnego przygotowania: start zastępuje długi bieg w swoim tygodniu, 2–3 dni przed nim są spokojne, a kilka dni wcześniej krótki akcent w tempie startowym.</string>
+    <string name="race_goal_time">Cel czasowy</string>
+    <string name="race_no_goal">Bez celu</string>
+    <string name="race_have_goal">Mam cel</string>
+    <string name="races_next_intro">Nie masz zaplanowanych startów. Dodaj swój bieg przyciskiem „+ Dodaj” albo weź cel na poprawę wyniku:</string>
+    <string name="races_now">Teraz</string>
+    <string name="races_goal">Cel</string>
+    <string name="races_add_goal">Dodaj cel</string>
+    <string name="races_goal_name">Cel: %1$s w %2$s</string>
+    <string name="races_unknown_time">Nie znam jeszcze Twojego czasu na tym dystansie. Dodaj start ręcznie.</string>
+    <string name="gar_password">Hasło</string>
+    <string name="gar_connect">Połącz z Garmin Connect</string>
+    <string name="gar_password_note">Hasło trafia tylko do Garmina i nie jest zapisywane. Logowanie trwa do kilkunastu sekund.</string>
+    <string name="gar_code_sent">Garmin wysłał kod weryfikacyjny na Twój e-mail. Wpisz go tutaj.</string>
+    <string name="gar_code">Kod weryfikacyjny</string>
+    <string name="gar_confirm">Potwierdź kod</string>
+    <string name="gar_connected">Połączono ✓</string>
+    <string name="gar_last_sync">Ostatnia synchronizacja: %1$s</string>
+    <string name="gar_no_sync">Biegi nie były jeszcze pobierane.</string>
+    <string name="gar_sync_runs">Synchronizuj biegi</string>
+    <string name="gar_disconnect">Rozłącz</string>
+    <string name="sync_today">dziś %1$s</string>
+    <string name="sync_yesterday">wczoraj %1$s</string>
+    <string name="zone1_name">Regeneracja</string>
+    <string name="zone1_use">trucht, rozgrzewka</string>
+    <string name="zone2_name">Baza tlenowa</string>
+    <string name="zone2_use">spokojne i długie biegi</string>
+    <string name="zone3_name">Tempo</string>
+    <string name="zone3_use">bieg w tempie, progowe</string>
+    <string name="zone4_name">Próg</string>
+    <string name="zone4_use">dłuższe interwały</string>
+    <string name="zone5_name">Maksimum</string>
+    <string name="zone5_use">krótkie, szybkie odcinki</string>
+    <string name="hr_fetch">Pobierz z Garmina</string>
+    <string name="hr_connect">Połącz Garmina w Ustawieniach, żeby pobrać strefy.</string>
+    <string name="hr_max">Tętno maks.</string>
+    <string name="hr_resting">Spoczynkowe</string>
+    <string name="hr_threshold">Progowe</string>
+    <string name="hr_not_fetched">Nie pobrano jeszcze stref z Garmina.</string>
+    <string name="hr_no_ranges">Garmin nie ma zapisanych zakresów stref.</string>
+    <string name="hr_ranges_from">Zakresy z Garmina (%1$s). Kolory stref są te same co w typach treningów.</string>
+    <string name="host_local_net_denied">Bez zgody na dostęp do sieci lokalnej komputer nie połączy się z telefonem. Włącz ją w ustawieniach aplikacji (Uprawnienia → Urządzenia w pobliżu).</string>
+    <string name="host_copied">Skopiowano: %1$s</string>
+    <string name="host_running">Działa</string>
+    <string name="host_off">Wyłączony</string>
+    <string name="host_hint_off">Włącz, gdy chcesz, żeby AI zajrzało do planu.</string>
+    <string name="host_hint_busy">AI pracuje nad planem…</string>
+    <string name="host_hint_wait">Czekam na połączenie z PC.</string>
+    <string name="host_hint_next">Czekam na kolejne zapytanie · zapytań: %1$d</string>
+    <string name="host_keep_open">Zostaw aplikację otwartą na tym ekranie. Ekran nie zgaśnie, dopóki serwer działa. Wyjście stąd wyłącza serwer.</string>
+    <string name="host_address">Adres w Wi-Fi</string>
+    <string name="host_token">Token</string>
+    <string name="host_hide_token">Ukryj token</string>
+    <string name="host_show_token">Pokaż token</string>
+    <string name="host_token_word">token</string>
+    <string name="host_copy_token">Kopiuj token</string>
+    <string name="host_new_token_msg">Nowy token. Stary przestał działać po ponownym uruchomieniu serwera.</string>
+    <string name="host_new">Nowy</string>
+    <string name="host_command_title">Polecenie dla Claude Code na PC</string>
+    <string name="host_command_word">polecenie</string>
+    <string name="host_copy_command">Kopiuj polecenie</string>
+    <string name="host_what_ai_changes">Co AI może zmieniać</string>
+    <string name="host_access_edit">edycja</string>
+    <string name="host_access_propose">propozycja</string>
+    <string name="host_access_read">tylko odczyt</string>
+    <string name="host_proposals">Propozycje AI (nic nie zmieniono)</string>
+    <string name="host_dismiss">Odrzuć</string>
+    <string name="host_changes_now">Zmiany AI w tej sesji</string>
+    <string name="host_changes_last">Podsumowanie ostatniej sesji</string>
+    <string name="host_no_changes">AI niczego nie zmieniło.</string>
+    <string name="host_undone_suffix">(cofnięto)</string>
+    <string name="host_undo_done">Cofnięto. Plan wrócił do stanu sprzed tej zmiany.</string>
+    <string name="host_undo_failed">Nie udało się cofnąć: %1$s</string>
+    <string name="host_undo_btn">Cofnij do stanu sprzed tej zmiany</string>
+    <string name="host_stop">Zatrzymaj serwer</string>
+    <string name="host_start">Uruchom serwer</string>
+    <string name="err_rate_limited">Garmin ogranicza zapytania. Spróbuj ponownie za %1$s.</string>
+    <string name="err_minutes">%1$d min</string>
+    <string name="err_few_minutes">kilka minut</string>
+    <string name="err_sign_in_again">Zaloguj się ponownie do Garmin Connect.</string>
+    <string name="err_auth">Garmin odrzucił logowanie: %1$s</string>
+    <string name="err_garmin">Błąd Garmina: %1$s</string>
+    <string name="err_invalid_data">Nieprawidłowe dane.</string>
+    <string name="err_generic">Coś poszło nie tak: %1$s</string>
+    <string name="busy_creating_plan">Tworzę plan…</string>
+    <string name="busy_swapping">Zastępuję trening…</string>
+    <string name="busy_undoing">Cofam zmianę…</string>
+    <string name="busy_saving">Zapisuję…</string>
+    <string name="busy_signing_in">Loguję do Garmina…</string>
+    <string name="busy_checking_code">Sprawdzam kod…</string>
+    <string name="busy_signing_out">Wylogowuję…</string>
+    <string name="busy_syncing">Pobieram biegi z Garmina…</string>
+    <string name="busy_fitness">Pobieram formę z Garmina…</string>
+    <string name="busy_athlete">Pobieram dane z Garmina…</string>
+    <string name="busy_moving">Przenoszę trening…</string>
+    <string name="busy_pushing">Wysyłam trening do Garmina…</string>
+    <string name="busy_removing">Usuwam trening z Garmina…</string>
+    <string name="busy_pushing_upcoming">Wysyłam najbliższe treningi…</string>
+    <string name="busy_saving_race">Zapisuję start…</string>
+    <string name="busy_deleting_race">Usuwam start…</string>
+    <string name="busy_replanning">Przeliczam plan…</string>
+    <string name="msg_workout_gone">Nie ma już tego treningu.</string>
+    <string name="msg_workout_locked">Tego treningu nie można już zmienić.</string>
+    <string name="msg_alt_gone">Ten zamiennik już nie pasuje.</string>
+    <string name="log_swap">Zastąpiono trening %1$s „%2$s” → „%3$s” (%4$s)</string>
+    <string name="msg_swapped">Zastąpiono: %1$s.</string>
+    <string name="msg_updated_garmin">Zaktualizowano w Garminie.</string>
+    <string name="msg_resend_needed">Trzeba go wysłać na zegarek ponownie.</string>
+    <string name="msg_restored">Przywrócono poprzedni trening.</string>
+    <string name="msg_signed_in">Zalogowano do Garmin Connect.</string>
+    <string name="msg_mfa">Garmin wysłał kod weryfikacyjny. Wpisz go poniżej.</string>
+    <string name="msg_signed_out">Wylogowano z Garmina.</string>
+    <string name="msg_no_runs">Brak biegu na 5 km lub dłuższego w ostatnich 6 miesiącach. Wpisz wynik ręcznie.</string>
+    <string name="msg_no_hr_zones">Garmin nie ma zapisanych stref tętna.</string>
+    <string name="msg_garmin_data">Pobrano dane z Garmina.</string>
+    <string name="msg_swapped_with">Zamieniono z treningiem „%1$s”.</string>
+    <string name="msg_moved_to">Przeniesiono na %1$s.</string>
+    <string name="msg_pushed">Trening jest w kalendarzu Garmina na %1$s.</string>
+    <string name="msg_removed">Usunięto trening z Garmina.</string>
+    <string name="msg_all_pushed">Wszystkie treningi z najbliższych %1$d dni są już w Garminie.</string>
+    <string name="plan_ready">Plan gotowy: %1$d tyg., %2$d treningów.</string>
+    <string name="log_plan_regenerated">Plan przegenerowany</string>
+    <string name="wiz_min_days">Wybierz co najmniej 3 dni biegowe.</string>
+    <string name="wiz_long_day">Dzień długiego biegu musi być dniem biegowym.</string>
+    <string name="wiz_alt_days">W co drugim tygodniu też wybierz co najmniej 3 dni.</string>
+    <string name="wiz_add_race">Dodaj co najmniej jeden start.</string>
+    <string name="wiz_races_far">Wszystkie starty są dalej niż %1$d tygodni. Dodaj bliższy start.</string>
+    <string name="wiz_one_per_week">W jednym tygodniu może być tylko jeden start.</string>
+    <string name="wiz_need_time">Podaj co najmniej jeden aktualny czas albo pobierz go z Garmina.</string>
+    <string name="wiz_next">Dalej</string>
+    <string name="wiz_save_go">Zapisz i zaczynamy</string>
+    <string name="wiz_change">Zmień ustawienia</string>
+    <string name="wiz_step">Krok %1$d z 4</string>
+    <string name="races_yours_h">Twoje starty</string>
+    <string name="wiz_races_intro">Dodaj starty, które Cię czekają. Plan buduje się pod starty „na wynik”, a treningowe zastępują długi bieg w swoim tygodniu. Później zmienisz je w zakładce Starty.</string>
+    <string name="wiz_no_races">Nie masz jeszcze startów. Dotknij „+ Dodaj” na górze.</string>
+    <string name="wiz_skip_connect">Pomiń, wpiszę formę ręcznie</string>
+    <string name="wiz_to_start">Na początek</string>
+    <string name="wiz_connect_title">Połącz z Garminem</string>
+    <string name="wiz_will_fetch">Z konta Garmin pobiorę:</string>
+    <string name="wiz_fetch1">biegi z ostatnich 6 miesięcy: kilometraż, najdłuższy bieg, najlepsze czasy</string>
+    <string name="wiz_fetch2">prognozy czasów zegarka i VO2max</string>
+    <string name="wiz_fetch3">rekordy życiowe</string>
+    <string name="wiz_fetch4">tętno maksymalne, spoczynkowe i strefy tętna</string>
+    <string name="wiz_login_once">Logujesz się raz. Potem aplikacja łączy się sama i wysyła treningi na zegarek.</string>
+    <string name="wiz_how_now">Jak biegasz teraz?</string>
+    <string name="wiz_connect_hint">Pobiorę biegi z ostatnich 6 miesięcy, prognozy czasów, VO2max i rekordy, i sam uzupełnię formę. Możesz też wpisać ją ręcznie niżej.</string>
+    <string name="wiz_not_fetched">Nie pobrano jeszcze danych z Garmina.</string>
+    <string name="wiz_fetch_fitness">Pobierz formę z Garmina</string>
+    <string name="wiz_avg_week">Średnio / tydz.</string>
+    <string name="wiz_runs_week">Biegi / tydz.</string>
+    <string name="wiz_longest">Najdłuższy</string>
+    <string name="wiz_current_times">Aktualne czasy (ostatni start lub szacunek)</string>
+    <string name="wiz_current_training">Obecny trening</string>
+    <string name="wiz_km_week">Kilometry w tygodniu</string>
+    <string name="wiz_longest_run">Najdłuższy bieg</string>
+    <string name="wiz_experience">Doświadczenie</string>
+    <string name="wiz_lvl_beginner">Początkujący</string>
+    <string name="wiz_lvl_regular">Regularnie</string>
+    <string name="wiz_lvl_advanced">Zaawansowany</string>
+    <string name="wiz_paces">Wyliczone tempa</string>
+    <string name="wiz_pace_speed">Szybkość (interwały)</string>
+    <string name="wiz_pace_endurance">Wytrzymałość (maraton)</string>
+    <string name="wiz_pace_easy">Spokojne</string>
+    <string name="wiz_garmin_about">Garmin o Tobie</string>
+    <string name="wiz_watch_predictions">Prognozy zegarka</string>
+    <string name="wiz_use_predictions">Użyj prognoz jako aktualnych czasów</string>
+    <string name="wiz_predictions_note">Prognozy Garmina bywają optymistyczne. Plan liczy tempa z najszybszego czasu na liście niżej.</string>
+    <string name="wiz_records">Rekordy życiowe (cała historia)</string>
+    <string name="wiz_records_note">Tylko do wglądu. Formę i tempa liczę z biegów z ostatnich 6 miesięcy, bo stary rekord nie mówi, jak biegasz teraz.</string>
+    <string name="wiz_from_run">z biegu</string>
+    <string name="wiz_prediction">prognoza</string>
+    <string name="wiz_never">nie biegałem</string>
+    <string name="wiz_never_btn">Nie biegałem</string>
+    <string name="wiz_when">Kiedy możesz biegać?</string>
+    <string name="wiz_run_days">Dni biegowe (dotknij, żeby zmienić)</string>
+    <string name="wiz_every_other">Co drugi tydzień</string>
+    <string name="wiz_same">Tak samo</string>
+    <string name="wiz_other_days">Inne dni</string>
+    <string name="wiz_alt_note">Dni w co drugim tygodniu (np. 3 dni zamiast 4). Długi bieg zostaje w tym samym dniu.</string>
+    <string name="wiz_long_run_on">Długi bieg w</string>
+    <string name="wiz_plan_start">Początek planu</string>
+    <string name="wiz_your_plan">Twój plan</string>
+    <string name="wiz_in">w %1$s</string>
+    <string name="wiz_building">Układam plan…</string>
+    <string name="wiz_build_failed">Nie udało się ułożyć planu z tymi ustawieniami.</string>
+    <string name="wiz_summary">%1$s · %2$s biegi/tydz. · %3$s → %4$s km</string>
+    <string name="wiz_race_line">%1$s: %2$s %3$s</string>
+    <string name="wiz_week1">Tydzień 1: tak to wygląda</string>
+    <string name="wiz_weekly_km">Kilometraż tygodniowy</string>
+    <string name="wiz_pick_date">Wybierz datę</string>
+    <string name="log_undone">Cofnięto: %1$s</string>
+    <string name="log_restored">Przywrócono stan sprzed cofnięcia (%1$s)</string>
+    <string-array name="day_short">
+        <item>pon</item>
+        <item>wt</item>
+        <item>śr</item>
+        <item>czw</item>
+        <item>pt</item>
+        <item>sob</item>
+        <item>nd</item>
+    </string-array>
+    <string-array name="day_long">
+        <item>poniedziałek</item>
+        <item>wtorek</item>
+        <item>środa</item>
+        <item>czwartek</item>
+        <item>piątek</item>
+        <item>sobota</item>
+        <item>niedziela</item>
+    </string-array>
+    <string-array name="day_tag">
+        <item>Pn</item>
+        <item>Wt</item>
+        <item>Śr</item>
+        <item>Cz</item>
+        <item>Pt</item>
+        <item>So</item>
+        <item>Nd</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>sty</item>
+        <item>lut</item>
+        <item>mar</item>
+        <item>kwi</item>
+        <item>maj</item>
+        <item>cze</item>
+        <item>lip</item>
+        <item>sie</item>
+        <item>wrz</item>
+        <item>paź</item>
+        <item>lis</item>
+        <item>gru</item>
+    </string-array>
+    <string-array name="months_gen">
+        <item>stycznia</item>
+        <item>lutego</item>
+        <item>marca</item>
+        <item>kwietnia</item>
+        <item>maja</item>
+        <item>czerwca</item>
+        <item>lipca</item>
+        <item>sierpnia</item>
+        <item>września</item>
+        <item>października</item>
+        <item>listopada</item>
+        <item>grudnia</item>
+    </string-array>
+    <string-array name="months_full">
+        <item>Styczeń</item>
+        <item>Luty</item>
+        <item>Marzec</item>
+        <item>Kwiecień</item>
+        <item>Maj</item>
+        <item>Czerwiec</item>
+        <item>Lipiec</item>
+        <item>Sierpień</item>
+        <item>Wrzesień</item>
+        <item>Październik</item>
+        <item>Listopad</item>
+        <item>Grudzień</item>
+    </string-array>
+    <plurals name="sync_result">
+        <item quantity="one">Pobrano %1$d bieg, dopasowano %2$d do planu</item>
+        <item quantity="few">Pobrano %1$d biegi, dopasowano %2$d do planu</item>
+        <item quantity="many">Pobrano %1$d biegów, dopasowano %2$d do planu</item>
+        <item quantity="other">Pobrano %1$d biegu, dopasowano %2$d do planu</item>
+    </plurals>
+    <plurals name="widget_days_to">
+        <item quantity="one">dzień · %2$s</item>
+        <item quantity="few">dni · %2$s</item>
+        <item quantity="many">dni · %2$s</item>
+        <item quantity="other">dni · %2$s</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+    <plurals name="repeat_times">
+        <item quantity="one">Powtórz %1$d raz</item>
+        <item quantity="few">Powtórz %1$d razy</item>
+        <item quantity="many">Powtórz %1$d razy</item>
+        <item quantity="other">Powtórz %1$d razy</item>
+    </plurals>
+    <plurals name="races_in_weeks">
+        <item quantity="one">za %1$d tydzień</item>
+        <item quantity="few">za %1$d tygodnie</item>
+        <item quantity="many">za %1$d tygodni</item>
+        <item quantity="other">za %1$d tygodnia</item>
+    </plurals>
+    <plurals name="races_goal_plan">
+        <item quantity="one">%1$d tydzień treningu po krótkim luzie. Na koniec oficjalny bieg albo samodzielny sprawdzian na trasie. Datę i cel zmienisz później.</item>
+        <item quantity="few">%1$d tygodnie treningu po krótkim luzie. Na koniec oficjalny bieg albo samodzielny sprawdzian na trasie. Datę i cel zmienisz później.</item>
+        <item quantity="many">%1$d tygodni treningu po krótkim luzie. Na koniec oficjalny bieg albo samodzielny sprawdzian na trasie. Datę i cel zmienisz później.</item>
+        <item quantity="other">%1$d tygodnia treningu po krótkim luzie. Na koniec oficjalny bieg albo samodzielny sprawdzian na trasie. Datę i cel zmienisz później.</item>
+    </plurals>
+    <plurals name="msg_pushed_n">
+        <item quantity="one">Wysłano %1$d trening do Garmina.</item>
+        <item quantity="few">Wysłano %1$d treningi do Garmina.</item>
+        <item quantity="many">Wysłano %1$d treningów do Garmina.</item>
+        <item quantity="other">Wysłano %1$d treningu do Garmina.</item>
+    </plurals>
+    <plurals name="garmin_remove_failed">
+        <item quantity="one">Nie udało się usunąć %1$d starego treningu z Garmina.</item>
+        <item quantity="few">Nie udało się usunąć %1$d starych treningów z Garmina.</item>
+        <item quantity="many">Nie udało się usunąć %1$d starych treningów z Garmina.</item>
+        <item quantity="other">Nie udało się usunąć %1$d starych treningów z Garmina.</item>
+    </plurals>
+    <plurals name="wiz_plan_length">
+        <item quantity="one">Plan: %1$d tydzień, do %2$s.</item>
+        <item quantity="few">Plan: %1$d tygodnie, do %2$s.</item>
+        <item quantity="many">Plan: %1$d tygodni, do %2$s.</item>
+        <item quantity="other">Plan: %1$d tygodnia, do %2$s.</item>
+    </plurals>
+    <plurals name="wiz_from_garmin">
+        <item quantity="one">Z Garmina: %1$d bieg w ostatnich 6 miesiącach. Sprawdź i popraw, jeśli trzeba.</item>
+        <item quantity="few">Z Garmina: %1$d biegi w ostatnich 6 miesiącach. Sprawdź i popraw, jeśli trzeba.</item>
+        <item quantity="many">Z Garmina: %1$d biegów w ostatnich 6 miesiącach. Sprawdź i popraw, jeśli trzeba.</item>
+        <item quantity="other">Z Garmina: %1$d biegu w ostatnich 6 miesiącach. Sprawdź i popraw, jeśli trzeba.</item>
+    </plurals>
+    <plurals name="wiz_runs_per_week">
+        <item quantity="one">%1$d bieg w tygodniu. W lżejszych tygodniach część dni zostanie wolna.</item>
+        <item quantity="few">%1$d biegi w tygodniu. W lżejszych tygodniach część dni zostanie wolna.</item>
+        <item quantity="many">%1$d biegów w tygodniu. W lżejszych tygodniach część dni zostanie wolna.</item>
+        <item quantity="other">%1$d biegu w tygodniu. W lżejszych tygodniach część dni zostanie wolna.</item>
+    </plurals>
+    <plurals name="wiz_weeks_count">
+        <item quantity="one">%1$d tydzień</item>
+        <item quantity="few">%1$d tygodnie</item>
+        <item quantity="many">%1$d tygodni</item>
+        <item quantity="other">%1$d tygodnia</item>
+    </plurals>
+    <plurals name="log_and_later">
+        <item quantity="one">(i %1$d późniejszej)</item>
+        <item quantity="few">(i %1$d późniejszych)</item>
+        <item quantity="many">(i %1$d późniejszych)</item>
+        <item quantity="other">(i %1$d późniejszych)</item>
+    </plurals>
+    <string name="ws_title">Podsumowanie tygodnia</string>
+    <string name="ws_subtitle">Zrobione, pominięte, kilometraż i prognoza na maraton</string>
+    <string name="ws_no_plan">Brak planu.</string>
+    <string name="ws_prev">Poprzedni tydzień</string>
+    <string name="ws_next">Następny tydzień</string>
+    <string name="ws_in_progress"> · w toku</string>
+    <string name="ws_plan_starts">Plan zaczyna się od %1$s.</string>
+    <string name="ws_done_km">Wykonane</string>
+    <string name="ws_plan_so_far">Plan do dziś</string>
+    <string name="ws_plan">Plan</string>
+    <string name="ws_match">Zgodność</string>
+    <string name="ws_marathon">Prognoza na maraton</string>
+    <string name="ws_faster">%1$d s szybciej</string>
+    <string name="ws_slower">%1$d s wolniej</string>
+    <string name="ws_unchanged">bez zmian</string>
+    <string name="ws_race_day">Na dzień startu (%1$s): %2$s, jeśli plan zostanie wykonany.</string>
+    <string name="ws_forecast_note">To prognoza z modelu planu (wzrost formy i kilometraż), nie pomiar z biegu.</string>
+    <string name="ws_g_done">Zrobione</string>
+    <string name="ws_g_missed">Pominięte</string>
+    <string name="ws_g_skipped">Odpuszczone</string>
+    <string name="ws_g_upcoming">Przed Tobą</string>
+    <string name="ws_extra">Biegi spoza planu</string>
+    <string name="ws_on_plan">zgodnie z planem</string>
+    <string name="ws_shorter">krócej</string>
+    <string name="ws_longer">dłużej</string>
+    <string name="ws_faster_pace">szybciej</string>
+    <string name="ws_slower_pace">wolniej</string>
+    <string name="ws_steps_off">%1$d z %2$d odcinków poza tempem</string>
+    <string name="ws_km_of">%1$s z %2$s</string>
+
+    <!-- First start -->
+    <string name="onb_skip_all">Pomiń, najpierw się rozejrzę</string>
+    <string name="onb_look_around">Najpierw się rozejrzę</string>
+    <string name="onb_create">Stwórz mój plan</string>
+    <string name="onb_optional">Opcjonalnie</string>
+    <string name="onb_garmin_title">Połącz swojego Garmina</string>
+    <string name="onb_garmin_body">Z kontem Garmin aplikacja potrafi więcej. Możesz to pominąć i połączyć później w Ustawieniach.</string>
+    <string name="onb_garmin_later">Dalej, połączę później</string>
+    <string name="onb_garmin_without">Bez Garmina wpisujesz aktualne wyniki sam i odhaczasz treningi ręcznie. Reszta działa tak samo.</string>
+    <string name="onb_last">Ostatnia sprawa</string>
+    <string name="onb_three_title">Plan potrzebuje trzech odpowiedzi</string>
+    <string name="onb_q_goal">Twój cel: zapisany start albo sam dystans i liczba tygodni przygotowań.</string>
+    <string name="onb_q_level">Twój poziom i forma: ile teraz biegasz i jaki masz niedawny wynik, a bez wyniku wystarczy przybliżony poziom.</string>
+    <string name="onb_q_days">W które dni możesz biegać i który jest dniem długiego biegu.</string>
+    <string name="onb_changeable">Wszystko zmienisz później, a plan zostanie przeliczony od dziś.</string>
+    <string name="onb_goal_title">Nie masz jeszcze startu?</string>
+    <string name="onb_goal_body">Wybierz dystans celu, a plan zbuduje się pod jego termin. Nazwę zmienisz, a cel wymienisz na prawdziwy start w dowolnej chwili.</string>
+    <string name="onb_goal_name">Cel: %1$s</string>
+    <string name="onb_goal_weeks">Cel za %1$d tyg.</string>
+    <string name="onb_estimate_title">Brak niedawnego wyniku?</string>
+    <string name="onb_estimate_body">Zacznij od oszacowania dla Twojego poziomu. Tempa będą ostrożne, a poprawisz je później w Ustawieniach.</string>
+    <string name="onb_estimate_btn">Oszacuj z mojego poziomu</string>
+    <string name="onb_estimate_badge">szacunek</string>
+    <string name="log_plan_from_actual">Plan przeliczony od faktycznego kilometrażu (%1$.1f km/tydz.)</string>
+    <string name="pc_title">Czy plan jest na dobrej drodze?</string>
+    <string name="pc_on_track">Na dobrej drodze</string>
+    <string name="pc_behind">Za planem</string>
+    <string name="pc_ahead">Przed planem</string>
+    <string name="pc_wait">Za mało danych</string>
+    <string name="pc_replan">Przelicz od %1$s km/tydz.</string>
+    <string name="onb_ai_page_title">Niech pomoże AI</string>
+    <string name="onb_ai_page_what">Running Rhythms może uruchomić na telefonie mały serwer, dzięki któremu asystent AI, np. Claude na komputerze, przeczyta Twój plan i zmieni go za Ciebie. Możesz go poprosić zwykłymi słowami o pierwszy plan, przesunięcie treningu albo zmianę celu.</string>
+    <string name="onb_ai_can1">Może czytać plan, starty i ustawienia oraz tworzyć i zmieniać plan na przyszłość.</string>
+    <string name="onb_ai_can2">Każda zmiana trafia do dziennika i możesz ją cofnąć.</string>
+    <string name="onb_ai_can3">Może nawet przeprowadzić Cię przez pierwszą konfigurację: powiedz mu o celu i poziomie.</string>
+    <string name="onb_ai_safe_title">Prywatnie i na żądanie</string>
+    <string name="onb_ai_safe_body">Działa tylko w Twojej sieci Wi-Fi w domu, tylko gdy ekran serwera jest otwarty i tylko z tajnym tokenem, który sam podajesz AI. Nie ma dostępu do połączenia z Garminem ani do historii biegów. Nic nie jest wysyłane do internetu.</string>
+    <string name="onb_ai_steps_title">Jak się połączyć, krok po kroku</string>
+    <string name="onb_ai_step1">Podłącz telefon i komputer do tej samej sieci Wi-Fi.</string>
+    <string name="onb_ai_step2">Dotknij przycisku poniżej i uruchom serwer. Aplikacja pokaże gotowe polecenie.</string>
+    <string name="onb_ai_step3">Skopiuj je do Claude Code na komputerze i napisz: \"Pomóż mi ustawić pierwszy plan w Running Rhythms.\"</string>
+    <string name="onb_ai_open">Skonfiguruj serwer AI</string>
+    <string name="onb_ai_later">Nie teraz? Nic nie tracisz: zrobisz to później w Ustawieniach → Host serwer.</string>
+    <string name="host_howto_title">Jak połączyć AI</string>
+    <string name="host_howto_what">Serwer pozwala asystentowi AI w Twojej sieci domowej czytać i zmieniać plan. Działa tylko, gdy ten ekran jest otwarty.</string>
+    <string name="host_howto_1">1. Telefon i komputer w tej samej sieci Wi-Fi.</string>
+    <string name="host_howto_2">2. Dotknij \"Uruchom serwer\" i skopiuj polecenie, które się pojawi.</string>
+    <string name="host_howto_3">3. Wklej je do Claude Code na komputerze.</string>
+    <string name="host_howto_try">Potem spróbuj: \"Pokaż mój plan na ten tydzień\" albo, gdy nie masz planu, \"Pomóż mi ustawić pierwszy plan\".</string>
+    <!-- niezawodność: logowanie do Garmina i aktualizacje -->
+    <string name="err_sign_in_expired">Logowanie do Garmina wygasło. Wejdź w Ustawienia → Garmin Connect i zaloguj się ponownie. Plan i historia są bezpieczne.</string>
+    <string name="gar_relogin_title">Zaloguj się do Garmina ponownie</string>
+    <string name="gar_relogin_body">Zapisane logowanie do Garmina zniknęło albo już nie działa. Tak bywa, gdy wygaśnie (mniej więcej raz w roku) albo po przywróceniu aplikacji na nowym telefonie, bo logowanie nigdy nie trafia do kopii zapasowej. Plan i historia są nietknięte; zaloguj się, żeby dalej pobierać biegi i wysyłać treningi.</string>
+    <string name="set_garmin_relogin">Wymagane logowanie, dotknij, aby zalogować się ponownie</string>
+    <string name="home_garmin_relogin">Wymagane logowanie do Garmina</string>
+    <string name="upd_row">Aktualizacje</string>
+    <string name="upd_row_sub">Dotknij, aby sprawdzić nową wersję</string>
+    <string name="upd_row_available">Dostępna wersja %1$s, dotknij, aby pobrać</string>
+    <string name="upd_up_to_date">Masz najnowszą wersję.</string>
+    <string name="upd_available">Dostępna wersja %1$s.</string>
+    <string name="upd_not_found">Nie widzę żadnych wydań. Repozytorium na GitHubie może być prywatne. Sprawdź stronę wydań ręcznie.</string>
+    <string name="upd_failed">Nie udało się sprawdzić aktualizacji. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="home_update_available">Dostępna aktualizacja: %1$s</string>
+    <string name="ill_button">Gorzej się czuję</string>
+    <string name="ill_title">Jak się czujesz?</string>
+    <string name="ill_hint">Plan łagodnieje od dziś, potem stopniowo wraca. Starty zostają bez zmian.</string>
+    <string name="ill_l1">Nie na 100%: bez ciężkich treningów</string>
+    <string name="ill_l2">Chory: tylko spokojne biegi, bez tempa</string>
+    <string name="ill_l3">Mocno chory: tylko krótkie spokojne biegi</string>
+    <string name="ill_active">Łagodny powrót po chorobie (poziom %1$d), do %2$s.</string>
+    <string name="ill_end">Jestem zdrowy, zakończ</string>
+    <string name="log_illness">Zgłoszono chorobę (poziom %1$d): treningi złagodzone</string>
+    <string name="log_illness_end">Choroba zakończona: treningi przywrócone</string>
+    <string name="msg_illness_set">Szybkiego powrotu do zdrowia. Złagodzono treningi: %1$d.</string>
+    <string name="msg_illness_ended">Witaj z powrotem. Plan przywrócony.</string>
+    <string name="off_add">Dodaj urlop</string>
+    <string name="off_hint">Urlop lub przerwa: plan pomija te dni, a potem łagodnie wraca do biegania.</string>
+    <string name="off_range">%1$s – %2$s</string>
+    <string name="off_remove">Usuń</string>
+    <string name="off_save">Zapisz</string>
+    <string name="log_time_off">Zmieniono urlop (%1$s – %2$s)</string>
+    <string name="shoes_title">Buty</string>
+    <string name="shoes_sub">Przebieg i zalecenia AI, które buty do których biegów</string>
+    <string name="shoes_intro">Buty możesz dodać tutaj albo przez asystenta AI. Tylko AI zaleca, które buty pasują do których biegów; aplikacja to tylko pokazuje.</string>
+    <string name="shoes_empty">Na razie brak butów. Poproś asystenta AI, żeby dodał Twoje buty i zalecił je do biegów.</string>
+    <string name="shoes_retired">Wycofane</string>
+    <string name="shoes_km">%1$s km</string>
+    <string name="shoes_km_of">%1$s z %2$s km</string>
+    <string name="shoes_for">Do: %1$s</string>
+    <string name="shoes_all_runs">wszystkich biegów</string>
+    <string name="shoes_add">Dodaj buty</string>
+    <string name="shoes_edit">Edytuj buty</string>
+    <string name="shoes_name">Nazwa</string>
+    <string name="shoes_brand">Marka (opcjonalnie)</string>
+    <string name="shoes_start_km">Dotychczasowy przebieg, km</string>
+    <string name="shoes_limit_km">Wymień po, km (opcjonalnie)</string>
+    <string name="shoes_notes">Notatki (opcjonalnie)</string>
+    <string name="shoes_save">Zapisz</string>
+    <string name="shoes_delete">Usuń</string>
+    <string name="shoes_unassigned">Biegi bez butów, dotknij, aby przypisać</string>
+    <string name="shoes_pick">Które buty?</string>
+    <string name="pi_title">Czy tempa są dobre? (Pace Insights)</string>
+    <string name="pi_ahead">Jesteś przed planem: możesz biegać szybciej</string>
+    <string name="pi_review">Sprawdźmy Twoje tempa</string>
+    <string name="pi_on_point">Tempa w punkt</string>
+    <string name="pi_variable">Wykryto zmienne tempo</string>
+    <string name="pi_hold">Tempo i tętno się nie zgadzają: bez zmian</string>
+    <string name="pi_monitoring">Obserwuję</string>
+    <string name="pi_based_on">Na podstawie tych biegów:</string>
+    <string name="pi_accept">Przyjmij nowe tempa</string>
+    <string name="pi_decline">Nie teraz</string>
+    <string name="pi_decline_why">Dlaczego nie?</string>
+    <string name="pi_r_too_hard">Za trudne</string>
+    <string name="pi_r_too_easy">Za łatwe</string>
+    <string name="pi_r_dont_trust">Nie ufam temu</string>
+    <string name="pi_r_recording">Problem z zapisem biegu</string>
+    <string name="pi_r_overtraining">Obawa przed przetrenowaniem</string>
+    <string name="pi_r_other">Inny powód</string>
+    <string name="log_pace_accepted">Bazowy czas na %1$s %2$s \u2192 %3$s (Pace Insights)</string>
+    <string name="wiz_km_week_source">Średnia z ostatnich 4 pełnych tygodni z Garmina.</string>
+</resources>

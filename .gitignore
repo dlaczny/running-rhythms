@@ -1,0 +1,20 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+# Secrets and personal data
+*.env
+garmin-tokens/
+backups/
+
+# Local secrets (signing key and its passwords)
+.secrets/

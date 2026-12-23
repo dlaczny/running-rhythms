@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older Auto Backup. Only the Room database (plan, races, history) is saved.
+     Everything else is left out on purpose: the Garmin sign-in tokens ("garmin" prefs,
+     encrypted with a key that never leaves the phone) and the Host server token ("host" prefs)
+     must never leave the device. Do not add sharedpref here. -->
+<full-backup-content>
+    <include domain="database" path="." />
+</full-backup-content>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wk_note">Notatka</string>
+    <string name="wk_note_hint">Dodaj notatkę (jak poszło, na co uważać)</string>
+    <string name="wk_note_save">Zapisz notatkę</string>
+    <string name="wk_note_edit">Edytuj notatkę</string>
+    <string name="plan_export_label">Eksport planu</string>
+    <string name="plan_export_week">PDF od tego tygodnia</string>
+    <string name="plan_export_all">PDF całego planu</string>
+    <string name="plan_export_fail">Nie udało się zrobić PDF.</string>
+</resources>

@@ -1,0 +1,2788 @@
+{
+ "profile": {
+  "name": "Test",
+  "races": [
+   {
+    "id": "f",
+    "name": "Parkrun PB",
+    "date": "2027-03-06",
+    "distance": "5k",
+    "priority": "A",
+    "goalTimeSec": 1050
+   }
+  ],
+  "recentRace": {
+   "distanceKm": 5,
+   "timeSec": 1080
+  },
+  "currentWeeklyKm": 55,
+  "longestRecentRunKm": 18,
+  "runDays": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "longRunDay": 6,
+  "level": "advanced",
+  "startDate": "2026-12-16"
+ },
+ "opts": null,
+ "plan": {
+  "createdAt": "2026-12-20T20:39:37.916Z",
+  "profile": {
+   "name": "Test",
+   "races": [
+    {
+     "id": "f",
+     "name": "Parkrun PB",
+     "date": "2027-03-06",
+     "distance": "5k",
+     "priority": "A",
+     "goalTimeSec": 1050
+    }
+   ],
+   "recentRace": {
+    "distanceKm": 5,
+    "timeSec": 1080
+   },
+   "currentWeeklyKm": 55,
+   "longestRecentRunKm": 18,
+   "runDays": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "longRunDay": 6,
+   "level": "advanced",
+   "startDate": "2026-12-16"
+  },
+  "paces": {
+   "easy": {
+    "fast": 279,
+    "slow": 308
+   },
+   "marathon": {
+    "fast": 243,
+    "slow": 248
+   },
+   "half": {
+    "fast": 232,
+    "slow": 237
+   },
+   "threshold": {
+    "fast": 229,
+    "slow": 235
+   },
+   "tenK": {
+    "fast": 222,
+    "slow": 226
+   },
+   "fiveK": {
+    "fast": 214,
+    "slow": 218
+   },
+   "interval": {
+    "fast": 211,
+    "slow": 215
+   },
+   "rep": {
+    "fast": 192,
+    "slow": 197
+   }
+  },
+  "weeks": [
+   {
+    "index": 0,
+    "start": "2026-12-14",
+    "phase": "base",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 1,
+    "start": "2026-12-21",
+    "phase": "base",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 2,
+    "start": "2026-12-28",
+    "phase": "base",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 3,
+    "start": "2027-01-04",
+    "phase": "base",
+    "deload": true,
+    "targetKm": 44,
+    "raceId": "f"
+   },
+   {
+    "index": 4,
+    "start": "2027-01-11",
+    "phase": "build",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 5,
+    "start": "2027-01-18",
+    "phase": "build",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 6,
+    "start": "2027-01-25",
+    "phase": "build",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 7,
+    "start": "2027-02-01",
+    "phase": "build",
+    "deload": true,
+    "targetKm": 44,
+    "raceId": "f"
+   },
+   {
+    "index": 8,
+    "start": "2027-02-08",
+    "phase": "build",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 9,
+    "start": "2027-02-15",
+    "phase": "peak",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 10,
+    "start": "2027-02-22",
+    "phase": "peak",
+    "deload": false,
+    "targetKm": 55,
+    "raceId": "f"
+   },
+   {
+    "index": 11,
+    "start": "2027-03-01",
+    "phase": "taper",
+    "deload": false,
+    "targetKm": 33,
+    "raceId": "f"
+   }
+  ],
+  "workouts": [
+   {
+    "id": "db1956ef-6d51-4d2d-9ccc-c87fb08eb888",
+    "date": "2026-12-16",
+    "type": "hills",
+    "title": "Alternating Hill Reps 4×(60s + 30s)",
+    "description": "Each set: 60 s uphill at a strong 7–8/10, jog back down, then 30 s uphill harder at 8–9/10, jog back down. Use a steady 4–8 % hill long enough for the 60 s rep. Short quick steps, run tall, drive the arms.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Easy to the hill, lap at the bottom",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      },
+      "untilLap": true
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 60,
+        "zone": "threshold",
+        "note": "Uphill, 7–8/10 effort"
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 60,
+        "zone": "easy",
+        "note": "Jog back down, lap at the bottom",
+        "untilLap": true
+       },
+       {
+        "kind": "run",
+        "timeSec": 30,
+        "zone": "interval",
+        "note": "Uphill, 8–9/10 effort"
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 105,
+        "zone": "easy",
+        "note": "Jog back down, lap at the bottom",
+        "untilLap": true
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 7.3,
+    "estDurationSec": 2047
+   },
+   {
+    "id": "dd955b94-5feb-4d68-805b-0282e9fea7c9",
+    "date": "2026-12-17",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "b59cf105-1d8e-40be-99ed-496c09394c47",
+    "date": "2026-12-18",
+    "type": "tempo",
+    "title": "6.5km Steady State",
+    "description": "Continuous and even, between easy and threshold: you could say a few words but wouldn't want a conversation (RPE 6–7/10, about 75–85 % of max heart rate). Builds a big aerobic base at a low recovery cost.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "marathon",
+      "note": "Steady, RPE 6–7/10",
+      "pace": {
+       "fast": 250,
+       "slow": 255
+      }
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 10,
+    "estDurationSec": 2669
+   },
+   {
+    "id": "93f8ef5e-af08-43ec-af5a-384d8809f603",
+    "date": "2026-12-19",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "96f6e712-f466-4cf6-ace9-ff73bf2a5111",
+    "date": "2026-12-20",
+    "type": "long",
+    "title": "12km Long Run",
+    "description": "Relaxed and conversational. Time on feet matters more than pace.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 12000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3522
+   },
+   {
+    "id": "10515be2-2a54-4c41-b0d0-a0912c0d8712",
+    "date": "2026-12-21",
+    "type": "easy",
+    "title": "5.5km Easy Run + hill sprints",
+    "description": "Easy aerobic running, then six 10 s sprints up a steep hill with a full walk back down. Builds power and form with almost no fatigue. Short quick steps, run tall, drive the arms.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 6,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 10,
+        "zone": "rep",
+        "note": "Hill sprint: fast, not straining"
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk back down"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 5.8,
+    "estDurationSec": 2214
+   },
+   {
+    "id": "b5112669-be75-48f8-8b5b-adbbb9f3316e",
+    "date": "2026-12-22",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "d823e44f-0899-4d3c-95dd-5c30e6e50fb8",
+    "date": "2026-12-23",
+    "type": "hills",
+    "title": "Drop Set Hill Reps 8×60s + 8×30s",
+    "description": "First 8 × 60 s uphill at 7–8/10, then 8 × 30 s at 8–9/10, jogging back down after each. Hold back on the long reps so you can push the short ones on tired legs. Short quick steps, run tall, drive the arms.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Easy to the hill, lap at the bottom",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      },
+      "untilLap": true
+     },
+     {
+      "kind": "repeat",
+      "times": 8,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 60,
+        "zone": "threshold",
+        "note": "Uphill, 7–8/10 effort"
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 75,
+        "zone": "easy",
+        "note": "Jog back down, lap at the bottom",
+        "untilLap": true
+       }
+      ]
+     },
+     {
+      "kind": "repeat",
+      "times": 8,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 30,
+        "zone": "interval",
+        "note": "Uphill, 8–9/10 effort"
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 50,
+        "zone": "easy",
+        "note": "Jog back down, lap at the bottom",
+        "untilLap": true
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 10.1,
+    "estDurationSec": 2747
+   },
+   {
+    "id": "9e081e1c-e0a1-4cf0-913c-37cd9fc4213c",
+    "date": "2026-12-24",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "751ed231-3108-4873-8498-18c6d8f37766",
+    "date": "2026-12-25",
+    "type": "tempo",
+    "title": "7.5km Steady State",
+    "description": "Continuous and even, between easy and threshold: you could say a few words but wouldn't want a conversation (RPE 6–7/10, about 75–85 % of max heart rate). Builds a big aerobic base at a low recovery cost.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "distanceM": 7500,
+      "zone": "marathon",
+      "note": "Steady, RPE 6–7/10",
+      "pace": {
+       "fast": 250,
+       "slow": 255
+      }
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 11,
+    "estDurationSec": 2921
+   },
+   {
+    "id": "7ec88848-e8c4-4e86-a8aa-e104ec215042",
+    "date": "2026-12-26",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "2f811066-dee5-40b8-a1ef-82d4df401c84",
+    "date": "2026-12-27",
+    "type": "long",
+    "title": "12km Long Run",
+    "description": "Relaxed and conversational. Time on feet matters more than pace.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 12000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3522
+   },
+   {
+    "id": "033ef881-53de-4400-a240-d51dde793312",
+    "date": "2026-12-28",
+    "type": "easy",
+    "title": "6.5km Easy Run + hill sprints",
+    "description": "Easy aerobic running, then six 10 s sprints up a steep hill with a full walk back down. Builds power and form with almost no fatigue. Short quick steps, run tall, drive the arms.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 6,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 10,
+        "zone": "rep",
+        "note": "Hill sprint: fast, not straining"
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk back down"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 6.8,
+    "estDurationSec": 2508
+   },
+   {
+    "id": "044fa845-5eac-4a98-ba5b-205c2547ec75",
+    "date": "2026-12-29",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "71b29e96-0c8c-4a3b-aeb0-ec2cb51b8f3d",
+    "date": "2026-12-30",
+    "type": "hills",
+    "title": "Endurance Hill Reps 12×90s",
+    "description": "90 s uphill at a controlled 6–7/10, jogging back down after each. Don't start too fast: try to finish every rep at the same spot or a little higher. Short quick steps, run tall, drive the arms.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Easy to the hill, lap at the bottom",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      },
+      "untilLap": true
+     },
+     {
+      "kind": "repeat",
+      "times": 12,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 90,
+        "zone": "marathon",
+        "note": "Uphill, 6–7/10 effort"
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 90,
+        "zone": "easy",
+        "note": "Jog back down, lap at the bottom",
+        "untilLap": true
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 11.6,
+    "estDurationSec": 3187
+   },
+   {
+    "id": "4d869b79-75d0-4a61-985f-79135e817d53",
+    "date": "2026-12-31",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "c1ea1cc5-2c55-421d-b01f-73cff0a2f19f",
+    "date": "2027-01-01",
+    "type": "tempo",
+    "title": "9km Steady State",
+    "description": "Continuous and even, between easy and threshold: you could say a few words but wouldn't want a conversation (RPE 6–7/10, about 75–85 % of max heart rate). Builds a big aerobic base at a low recovery cost.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "distanceM": 9000,
+      "zone": "marathon",
+      "note": "Steady, RPE 6–7/10",
+      "pace": {
+       "fast": 250,
+       "slow": 255
+      }
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 12.5,
+    "estDurationSec": 3300
+   },
+   {
+    "id": "209f4be7-5b12-4aee-baef-be64b4da25cb",
+    "date": "2027-01-03",
+    "type": "long",
+    "title": "12km Long Run",
+    "description": "Relaxed and conversational. Time on feet matters more than pace.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 12000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3522
+   },
+   {
+    "id": "d81f6d6f-c283-4651-b46d-2ea5822db898",
+    "date": "2027-01-04",
+    "type": "easy",
+    "title": "5km Easy Run + hill sprints",
+    "description": "Easy aerobic running, then six 10 s sprints up a steep hill with a full walk back down. Builds power and form with almost no fatigue. Short quick steps, run tall, drive the arms.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 6,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 10,
+        "zone": "rep",
+        "note": "Hill sprint: fast, not straining"
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk back down"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 5.3,
+    "estDurationSec": 2068
+   },
+   {
+    "id": "4ec777b3-cb8d-4277-88f8-b8cbe6146284",
+    "date": "2027-01-05",
+    "type": "easy",
+    "title": "5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5,
+    "estDurationSec": 1468
+   },
+   {
+    "id": "740af725-fcc2-41af-a765-8c1485f69b7f",
+    "date": "2027-01-06",
+    "type": "hills",
+    "title": "Alternating Hill Reps 6×(60s + 30s)",
+    "description": "Each set: 60 s uphill at a strong 7–8/10, jog back down, then 30 s uphill harder at 8–9/10, jog back down. Use a steady 4–8 % hill long enough for the 60 s rep. Short quick steps, run tall, drive the arms.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Easy to the hill, lap at the bottom",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      },
+      "untilLap": true
+     },
+     {
+      "kind": "repeat",
+      "times": 6,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 60,
+        "zone": "threshold",
+        "note": "Uphill, 7–8/10 effort"
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 60,
+        "zone": "easy",
+        "note": "Jog back down, lap at the bottom",
+        "untilLap": true
+       },
+       {
+        "kind": "run",
+        "timeSec": 30,
+        "zone": "interval",
+        "note": "Uphill, 8–9/10 effort"
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 105,
+        "zone": "easy",
+        "note": "Jog back down, lap at the bottom",
+        "untilLap": true
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 9.3,
+    "estDurationSec": 2557
+   },
+   {
+    "id": "4a021c44-3eca-414a-9041-6eca7805ffb6",
+    "date": "2027-01-07",
+    "type": "easy",
+    "title": "5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5,
+    "estDurationSec": 1468
+   },
+   {
+    "id": "ec41b002-693b-4956-8f99-e465e4f6add8",
+    "date": "2027-01-08",
+    "type": "easy",
+    "title": "5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5,
+    "estDurationSec": 1468
+   },
+   {
+    "id": "6c7c427f-7552-448e-8817-e770a4d7e92e",
+    "date": "2027-01-09",
+    "type": "easy",
+    "title": "5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5,
+    "estDurationSec": 1468
+   },
+   {
+    "id": "e354ecbb-fd49-468e-a160-79519494dfd8",
+    "date": "2027-01-10",
+    "type": "long",
+    "title": "9.5km Long Run",
+    "description": "Relaxed and conversational. Time on feet matters more than pace.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 9500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 9.5,
+    "estDurationSec": 2788
+   },
+   {
+    "id": "0b433f66-b948-4dac-88cd-694225f6134a",
+    "date": "2027-01-11",
+    "type": "easy",
+    "title": "7km Easy Run + strides",
+    "description": "Easy aerobic running, then four short relaxed strides to keep good form.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 7000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 7.4,
+    "estDurationSec": 2295
+   },
+   {
+    "id": "840cd8d5-deaa-4605-ba2c-890179520002",
+    "date": "2027-01-12",
+    "type": "easy",
+    "title": "7km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 7000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 7,
+    "estDurationSec": 2055
+   },
+   {
+    "id": "7ac2eb71-5332-4d40-b5fa-17242d724160",
+    "date": "2027-01-13",
+    "type": "intervals",
+    "title": "10×200m Intervals",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 10,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 200,
+        "zone": "rep",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 60,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 2016
+   },
+   {
+    "id": "25e8a842-3e88-4c24-b301-af8be244c9f0",
+    "date": "2027-01-14",
+    "type": "easy",
+    "title": "7km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 7000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 7,
+    "estDurationSec": 2055
+   },
+   {
+    "id": "bcc66b0c-bf5b-4377-aa08-72a41ff9cdb9",
+    "date": "2027-01-15",
+    "type": "tempo",
+    "title": "20 min Tempo",
+    "description": "One continuous block just below threshold: comfortably hard, a few words at most.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "timeSec": 1200,
+      "zone": "threshold",
+      "note": "Comfortably hard",
+      "pace": {
+       "fast": 229,
+       "slow": 235
+      }
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 8.7,
+    "estDurationSec": 2227
+   },
+   {
+    "id": "2782f56f-e0f7-4372-8fd7-470bdf1c1347",
+    "date": "2027-01-16",
+    "type": "easy",
+    "title": "7km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 7000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 7,
+    "estDurationSec": 2055
+   },
+   {
+    "id": "c58feb69-79cc-4bfa-b584-fd512df85da0",
+    "date": "2027-01-17",
+    "type": "long",
+    "title": "12km Long Run",
+    "description": "Relaxed and conversational. Time on feet matters more than pace.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 12000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3522
+   },
+   {
+    "id": "1b353fd9-b2ec-423d-9ff6-e3f9ca750ef2",
+    "date": "2027-01-18",
+    "type": "easy",
+    "title": "6.5km Easy Run + strides",
+    "description": "Easy aerobic running, then four short relaxed strides to keep good form.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 6.9,
+    "estDurationSec": 2148
+   },
+   {
+    "id": "86e9cb94-60a5-4659-9d7f-d198002785be",
+    "date": "2027-01-19",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "f8560946-21e4-4add-af80-4a403d5a6206",
+    "date": "2027-01-20",
+    "type": "intervals",
+    "title": "8×400m Intervals",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 8,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 400,
+        "zone": "interval",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 211,
+         "slow": 215
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.7,
+    "estDurationSec": 2429
+   },
+   {
+    "id": "f1032016-6ea3-4b62-b724-ed7a4c080a3b",
+    "date": "2027-01-21",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "549b23a5-7a18-494e-be98-61bed5aca549",
+    "date": "2027-01-22",
+    "type": "tempo",
+    "title": "2×13 min Tempo",
+    "description": "Tempo split into two longer reps with a short jog between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 2,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 780,
+        "zone": "threshold",
+        "note": "Comfortably hard",
+        "pace": {
+         "fast": 229,
+         "slow": 235
+        }
+       },
+       {
+        "kind": "recovery",
+        "timeSec": 120,
+        "zone": "easy",
+        "note": "Jog",
+        "pace": {
+         "fast": 279,
+         "slow": 308
+        }
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 11,
+    "estDurationSec": 2827
+   },
+   {
+    "id": "40191fbd-61e0-4c5e-afc1-7dc04b27be93",
+    "date": "2027-01-23",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "91cafa44-ac54-4daf-84bf-0281b9a511c6",
+    "date": "2027-01-24",
+    "type": "progression",
+    "title": "12km Progression Run",
+    "description": "Start easy, build gradually through the middle, finish at race effort. No sudden jumps in pace, and don't turn the end into a time trial: the easy start is what makes the finish possible.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 4000,
+      "zone": "easy",
+      "note": "Easy",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "distanceM": 4000,
+      "zone": "marathon",
+      "note": "Building, comfortably hard",
+      "pace": {
+       "fast": 250,
+       "slow": 265
+      }
+     },
+     {
+      "kind": "run",
+      "distanceM": 4000,
+      "zone": "marathon",
+      "note": "Near race effort",
+      "pace": {
+       "fast": 232,
+       "slow": 237
+      }
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3142
+   },
+   {
+    "id": "06e14b45-6317-4af1-bc90-8467f512a713",
+    "date": "2027-01-25",
+    "type": "easy",
+    "title": "6.5km Easy Run + strides",
+    "description": "Easy aerobic running, then four short relaxed strides to keep good form.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 6.9,
+    "estDurationSec": 2148
+   },
+   {
+    "id": "6a978242-2213-44d5-ad0c-1d34677a6953",
+    "date": "2027-01-26",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "ed366a0a-3a26-48af-8250-e48f7e32f3ae",
+    "date": "2027-01-27",
+    "type": "intervals",
+    "title": "13×200m Intervals",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 13,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 200,
+        "zone": "rep",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 60,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.1,
+    "estDurationSec": 2313
+   },
+   {
+    "id": "a0279464-f40c-44b2-ae24-ee2d6a43bbdb",
+    "date": "2027-01-28",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "c21ee378-8f4e-477e-9e4d-ab79c5408813",
+    "date": "2027-01-29",
+    "type": "tempo",
+    "title": "30 min Tempo",
+    "description": "One continuous block just below threshold: comfortably hard, a few words at most.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "timeSec": 1800,
+      "zone": "threshold",
+      "note": "Comfortably hard",
+      "pace": {
+       "fast": 229,
+       "slow": 235
+      }
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 11.3,
+    "estDurationSec": 2827
+   },
+   {
+    "id": "cdb5a138-0bcf-45c7-9aa7-54d9684dc251",
+    "date": "2027-01-30",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "b65e18dd-c25a-4127-adc4-d17b95e8c70e",
+    "date": "2027-01-31",
+    "type": "long",
+    "title": "12km Long Run with steady blocks",
+    "description": "Alternate easy running with steady blocks (zone 3), ending easy.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 3000,
+      "zone": "easy",
+      "note": "Easy",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 2,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 1500,
+        "zone": "marathon",
+        "note": "Steady",
+        "pace": {
+         "fast": 250,
+         "slow": 255
+        }
+       },
+       {
+        "kind": "run",
+        "distanceM": 3000,
+        "zone": "easy",
+        "note": "Easy",
+        "pace": {
+         "fast": 279,
+         "slow": 308
+        }
+       }
+      ]
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3399
+   },
+   {
+    "id": "5058d16c-643d-47bb-9610-d2cd152091b1",
+    "date": "2027-02-01",
+    "type": "easy",
+    "title": "5.5km Easy Run + strides",
+    "description": "Easy aerobic running, then four short relaxed strides to keep good form.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 5.9,
+    "estDurationSec": 1854
+   },
+   {
+    "id": "7fb6056c-5349-489f-bfad-d65421b1c50d",
+    "date": "2027-02-02",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "7b6c15d6-5428-43b0-b3a8-1e490d5ecbc1",
+    "date": "2027-02-03",
+    "type": "intervals",
+    "title": "10×400m Intervals",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 10,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 400,
+        "zone": "interval",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 211,
+         "slow": 215
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 7.5,
+    "estDurationSec": 2779
+   },
+   {
+    "id": "96a8aab2-9afb-4209-8243-bd6afb079b9f",
+    "date": "2027-02-04",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "b0525260-6891-4a75-a347-ff03ff975576",
+    "date": "2027-02-05",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "34846a3f-b3a6-49bd-81c5-c66f10afeb51",
+    "date": "2027-02-06",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "c3dd0d40-2d82-492d-ad36-847df3e8b863",
+    "date": "2027-02-07",
+    "type": "long",
+    "title": "9.5km Long Run, race pace practice",
+    "description": "Sections at goal 5K pace separated by easy running, ending easy.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 1800,
+      "zone": "easy",
+      "note": "Easy",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 2,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 2000,
+        "zone": "fiveK",
+        "note": "Goal race pace",
+        "pace": {
+         "fast": 208,
+         "slow": 212
+        }
+       },
+       {
+        "kind": "run",
+        "distanceM": 1800,
+        "zone": "easy",
+        "note": "Easy",
+        "pace": {
+         "fast": 279,
+         "slow": 308
+        }
+       }
+      ]
+     }
+    ],
+    "plannedKm": 9.4,
+    "estDurationSec": 2425
+   },
+   {
+    "id": "c84b7d56-1dd7-45ba-8b3b-5b1abc88965f",
+    "date": "2027-02-08",
+    "type": "easy",
+    "title": "5.5km Easy Run + strides",
+    "description": "Easy aerobic running, then four short relaxed strides to keep good form.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 5.9,
+    "estDurationSec": 1854
+   },
+   {
+    "id": "ba1e2409-e2f6-468f-897e-49495c061b3d",
+    "date": "2027-02-09",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "ccd6937d-e2b9-4dcc-a4e2-cd389f79dc01",
+    "date": "2027-02-10",
+    "type": "intervals",
+    "title": "15×200m Intervals",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 15,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 200,
+        "zone": "rep",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 60,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 2511
+   },
+   {
+    "id": "d8994d24-ff26-46b8-bd5c-41b821c04c4b",
+    "date": "2027-02-11",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "d30ef3fc-513b-4ebb-928f-3c8e616b482f",
+    "date": "2027-02-12",
+    "type": "tempo",
+    "title": "40 min Tempo",
+    "description": "One continuous block just below threshold: comfortably hard, a few words at most.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "timeSec": 2400,
+      "zone": "threshold",
+      "note": "Comfortably hard",
+      "pace": {
+       "fast": 229,
+       "slow": 235
+      }
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 13.8,
+    "estDurationSec": 3427
+   },
+   {
+    "id": "da4887be-8677-4cc0-a906-d761e60bfd38",
+    "date": "2027-02-13",
+    "type": "easy",
+    "title": "5.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5.5,
+    "estDurationSec": 1614
+   },
+   {
+    "id": "8e28f2ca-48c8-458a-bc85-58664de7a39f",
+    "date": "2027-02-14",
+    "type": "long",
+    "title": "12km Long Run",
+    "description": "Relaxed and conversational. Time on feet matters more than pace.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 12000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3522
+   },
+   {
+    "id": "6cd13336-37e5-4117-b6a6-316922932013",
+    "date": "2027-02-15",
+    "type": "easy",
+    "title": "6.5km Easy Run + strides",
+    "description": "Easy aerobic running, then four short relaxed strides to keep good form.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 6.9,
+    "estDurationSec": 2148
+   },
+   {
+    "id": "bd9d736f-c10d-47b2-9021-87b3ac1e12d6",
+    "date": "2027-02-16",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "db96c597-d206-468e-b822-113c198f6d18",
+    "date": "2027-02-17",
+    "type": "intervals",
+    "title": "8×400m Intervals",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 8,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 400,
+        "zone": "interval",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 211,
+         "slow": 215
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.7,
+    "estDurationSec": 2429
+   },
+   {
+    "id": "7761951c-9dd3-4c91-898d-8b3313719f23",
+    "date": "2027-02-18",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "97e0ad24-ea35-4998-8471-76dffb6b7a30",
+    "date": "2027-02-19",
+    "type": "intervals",
+    "title": "4×1.6km Threshold Intervals",
+    "description": "Reps at or just below your lactate threshold: hard but controlled, short phrases at most. Walk or stand between reps.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 1600,
+        "zone": "threshold",
+        "note": "Threshold",
+        "pace": {
+         "fast": 229,
+         "slow": 235
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 9.9,
+    "estDurationSec": 2872
+   },
+   {
+    "id": "a54fb3cb-e443-4da8-a3b1-ee9264538311",
+    "date": "2027-02-20",
+    "type": "easy",
+    "title": "6.5km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6500,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 1908
+   },
+   {
+    "id": "14a3939b-7dd8-4432-99d1-29dfbc767535",
+    "date": "2027-02-21",
+    "type": "progression",
+    "title": "12km Progression Run",
+    "description": "Start easy, build gradually through the middle, finish at race effort. No sudden jumps in pace, and don't turn the end into a time trial: the easy start is what makes the finish possible.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 4000,
+      "zone": "easy",
+      "note": "Easy",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "run",
+      "distanceM": 4000,
+      "zone": "marathon",
+      "note": "Building, comfortably hard",
+      "pace": {
+       "fast": 250,
+       "slow": 265
+      }
+     },
+     {
+      "kind": "run",
+      "distanceM": 4000,
+      "zone": "marathon",
+      "note": "Near race effort",
+      "pace": {
+       "fast": 232,
+       "slow": 237
+      }
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3142
+   },
+   {
+    "id": "4c02ee9f-e45a-4218-9c6e-75eeef216ac2",
+    "date": "2027-02-22",
+    "type": "easy",
+    "title": "6km Easy Run + strides",
+    "description": "Easy aerobic running, then four short relaxed strides to keep good form.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 6.4,
+    "estDurationSec": 2001
+   },
+   {
+    "id": "f8603172-b088-4ab8-a7a1-d834bd6a3a7d",
+    "date": "2027-02-23",
+    "type": "easy",
+    "title": "6km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6,
+    "estDurationSec": 1761
+   },
+   {
+    "id": "b9728222-e93d-47fd-ac72-cac05ce06091",
+    "date": "2027-02-24",
+    "type": "intervals",
+    "title": "15×200m Intervals",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 15,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 200,
+        "zone": "rep",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 60,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6.5,
+    "estDurationSec": 2511
+   },
+   {
+    "id": "92a54d8a-da12-4dab-91ca-a27f9798babf",
+    "date": "2027-02-25",
+    "type": "easy",
+    "title": "6km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6,
+    "estDurationSec": 1761
+   },
+   {
+    "id": "91639aa5-6574-4070-b40e-f016f75e765d",
+    "date": "2027-02-26",
+    "type": "intervals",
+    "title": "9×1km Threshold Intervals",
+    "description": "Reps at or just below your lactate threshold: hard but controlled, short phrases at most. Walk or stand between reps.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 2000,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 9,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 1000,
+        "zone": "threshold",
+        "note": "Threshold",
+        "pace": {
+         "fast": 229,
+         "slow": 235
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 60,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 12.5,
+    "estDurationSec": 3655
+   },
+   {
+    "id": "1f43b4ca-3b96-412e-bfe8-0a374ad69850",
+    "date": "2027-02-27",
+    "type": "easy",
+    "title": "6km Easy Run",
+    "description": "Easy aerobic running at a pace you could chat at. Most of your training should feel like this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 6000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 6,
+    "estDurationSec": 1761
+   },
+   {
+    "id": "9a6159d6-499a-4247-ab97-3065d51063ba",
+    "date": "2027-02-28",
+    "type": "long",
+    "title": "12km Long Run with steady blocks",
+    "description": "Alternate easy running with steady blocks (zone 3), ending easy.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 3000,
+      "zone": "easy",
+      "note": "Easy",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 2,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 1500,
+        "zone": "marathon",
+        "note": "Steady",
+        "pace": {
+         "fast": 250,
+         "slow": 255
+        }
+       },
+       {
+        "kind": "run",
+        "distanceM": 3000,
+        "zone": "easy",
+        "note": "Easy",
+        "pace": {
+         "fast": 279,
+         "slow": 308
+        }
+       }
+      ]
+     }
+    ],
+    "plannedKm": 12,
+    "estDurationSec": 3399
+   },
+   {
+    "id": "e229feed-1fdf-4681-886c-fc29fef473df",
+    "date": "2027-03-01",
+    "type": "intervals",
+    "title": "Taper Sharpener 5×400m",
+    "description": "Short, fast reps above threshold to sharpen speed. Smooth and quick, never a sprint; walk or stand between them.",
+    "steps": [
+     {
+      "kind": "warmup",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Relaxed, conversational effort",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 5,
+      "steps": [
+       {
+        "kind": "run",
+        "distanceM": 400,
+        "zone": "interval",
+        "note": "Fast and relaxed",
+        "pace": {
+         "fast": 211,
+         "slow": 215
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 90,
+        "note": "Walk or stand"
+       }
+      ]
+     },
+     {
+      "kind": "cooldown",
+      "distanceM": 1500,
+      "zone": "easy",
+      "note": "Easy jog to finish",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     }
+    ],
+    "plannedKm": 5,
+    "estDurationSec": 1757
+   },
+   {
+    "id": "c33b9749-89db-4c3d-8e81-4374d783cb4e",
+    "date": "2027-03-05",
+    "type": "easy",
+    "title": "Pre-race Shakeout + strides",
+    "description": "Short and easy to loosen up. Keep the strides smooth, not hard.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5000,
+      "zone": "easy",
+      "note": "Conversational",
+      "pace": {
+       "fast": 279,
+       "slow": 308
+      }
+     },
+     {
+      "kind": "repeat",
+      "times": 4,
+      "steps": [
+       {
+        "kind": "run",
+        "timeSec": 20,
+        "zone": "rep",
+        "note": "Stride: smooth and fast",
+        "pace": {
+         "fast": 192,
+         "slow": 197
+        }
+       },
+       {
+        "kind": "rest",
+        "timeSec": 40,
+        "note": "Walk back"
+       }
+      ]
+     }
+    ],
+    "plannedKm": 5.4,
+    "estDurationSec": 1708
+   },
+   {
+    "id": "ad52b028-59b8-445a-9011-09a42a3bfec8",
+    "date": "2027-03-06",
+    "type": "race",
+    "title": "Race day: Parkrun PB",
+    "description": "Start controlled, settle into goal pace, and save your effort for the final third. Enjoy it, you earned this.",
+    "steps": [
+     {
+      "kind": "run",
+      "distanceM": 5000,
+      "zone": "fiveK",
+      "note": "Goal race pace",
+      "pace": {
+       "fast": 208,
+       "slow": 212
+      }
+     }
+    ],
+    "plannedKm": 5,
+    "estDurationSec": 1050,
+    "raceId": "f"
+   }
+  ]
+ }
+}
