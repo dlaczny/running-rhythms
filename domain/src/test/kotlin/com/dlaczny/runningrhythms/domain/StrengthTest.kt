@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 
 class StrengthTest {
-    private val half = Race(id = "h1", name = null, date = "2027-04-11", distance = RaceDistance.HALF, priority = RacePriority.A)
+    private val half = Race(id = "h1", name = null, date = "2027-04-18", distance = RaceDistance.HALF, priority = RacePriority.A)
     private val profile = Profile(
         name = "Test", level = Level.INTERMEDIATE, races = listOf(half), recentRace = RecentRace(10.0, 3000.0),
-        currentWeeklyKm = 30.0, longestRecentRunKm = 12.0, runDays = listOf(1, 3, 5, 6), longRunDay = 6, startDate = "2027-01-04",
+        currentWeeklyKm = 30.0, longestRecentRunKm = 12.0, runDays = listOf(1, 3, 5, 6), longRunDay = 6, startDate = "2027-01-11",
     )
     private fun ids(): () -> String { var n = 0; return { "s${n++}" } }
     private fun plan(p: Profile) = Generator.generatePlan(p, GenerateOptions(newId = ids()))
