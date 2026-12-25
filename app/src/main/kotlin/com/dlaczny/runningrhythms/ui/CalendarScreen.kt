@@ -77,7 +77,7 @@ fun CalendarScreen(plan: Plan?, model: AppModel, busy: String?, startWeek: IsoDa
                 val ws = plan.workouts.filter { it.date == date }
                 if (ws.isEmpty()) DayRow(date, today, null) {}
                 ws.forEach { w -> DayRow(date, today, w) { sheet = w.id } }
-                plan.supportSessions.orEmpty().filter { it.date == date }.forEach { s -> SupportCard(s, Modifier.padding(start = 46.dp), compact = true) { onSupport(s) } }
+                plan.supportSessions.orEmpty().filter { it.date == date }.forEach { s -> SupportCard(s, plan, Modifier.padding(start = 46.dp), compact = true) { onSupport(s) } }
             }
             Muted(stringResource(R.string.cal_hint))
         }

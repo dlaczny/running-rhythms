@@ -10,8 +10,15 @@ import kotlin.math.sin
  * the head is on the left, face down it is on the right.
  */
 object Motions {
-    /** The movement of [exerciseId], or null when it has none (an exercise the AI made up). */
-    fun of(exerciseId: String?): Motion? = exerciseId?.let { id -> cache.getOrPut(id) { all[id]?.invoke() ?: return null } }
+    /**
+     * The movement of [exerciseId], or null when it has none (an exercise the AI made up). With [singleWeight]
+     * exercises made for a pair of weights are shown with one.
+     */
+    fun of(exerciseId: String?, singleWeight: Boolean = false): Motion? {
+        val id = exerciseId ?: return null
+        val one = withOneWeight[id].takeIf { singleWeight }
+        return cache.getOrPut(if (one != null) "$id/one" else id) { (one ?: all[id])?.invoke() ?: return null }
+    }
 
     val ids: Set<String> get() = all.keys
 
@@ -394,6 +401,15 @@ object Motions {
     }
 
     private val armsDown = both(swing(4, straightArm))
+
+    private val atChest = both(swing(40, 21))
+    private val oneDumbbell = listOf(Prop.Dumbbell(both = false, angle = 90f))
+
+    /** The movements that look different with one weight instead of a pair. */
+    private val withOneWeight: Map<String, () -> Motion> = mapOf(
+        "weighted_lunge" to { reverseLunge(atChest, oneDumbbell) },
+        "romanian_deadlift" to { hinge(oneDumbbell) },
+    )
 
     private val all: Map<String, () -> Motion> = mapOf(
         "squat" to { squat(both(swing(12, 46)), both(swing(84, 46)), 36) },

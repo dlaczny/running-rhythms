@@ -820,6 +820,9 @@
     <string name="support_days_hint">No days picked: the app chooses the ones that fit your runs best.</string>
     <string name="support_gear">What do you have at home?</string>
     <string name="support_gear_hint">Exercises are picked to fit. With nothing selected, everything uses your body weight.</string>
+    <string name="support_weights">How many weights do you have?</string>
+    <string name="support_weights_one">One</string>
+    <string name="support_weights_pair">Two or more</string>
     <string name="support_library">All exercises</string>
     <string name="support_library_sub">%1$d of %2$d fit your equipment</string>
     <plurals name="support_exercises">

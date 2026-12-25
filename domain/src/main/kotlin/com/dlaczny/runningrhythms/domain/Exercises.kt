@@ -48,8 +48,12 @@ class ExerciseDef internal constructor(
     private val cuesPl: List<String>,
 ) {
     fun name(lang: Lang): String = if (lang == Lang.PL) pl else en
-    /** How to do it, step by step. */
-    fun cues(lang: Lang): List<String> = if (lang == Lang.PL) cuesPl else cuesEn
+    /** How to do it, step by step; [singleWeight] for a runner who has one weight and not a pair. */
+    fun cues(lang: Lang, singleWeight: Boolean = false): List<String> {
+        val cues = if (lang == Lang.PL) cuesPl else cuesEn
+        val one = Exercises.withOneWeight[id]?.takeIf { singleWeight } ?: return cues
+        return cues.mapIndexed { i, c -> if (i == one.step) (if (lang == Lang.PL) one.pl else one.en) else c }
+    }
     val muscles: Set<Muscle> get() = Motions.of(id)?.muscles.orEmpty()
     fun fits(have: Collection<Equipment>): Boolean = needs.isEmpty() || needs.any { it in have }
 
@@ -127,6 +131,14 @@ object Exercises {
         id: String, slot: Slot, en: String, pl: String, sets: Int, reps: Int?, sec: Int?, per: Per, cuesEn: List<String>, cuesPl: List<String>,
         needs: Set<Equipment> = emptySet(), replaces: String? = null,
     ) = ExerciseDef(id, SupportKind.MOBILITY, slot, en, pl, sets, reps, sec, per, needs, replaces, cuesEn, cuesPl)
+
+    /** For exercises shown with a pair of weights: the step that differs with just one. */
+    internal class OneWeight(val step: Int, val en: String, val pl: String)
+
+    internal val withOneWeight = mapOf(
+        "weighted_lunge" to OneWeight(0, "Hold the weight with both hands at your chest, elbows down.", "Trzymaj ciężar oburącz przy klatce, łokcie w dole."),
+        "romanian_deadlift" to OneWeight(1, "Hold the weight with both hands and keep it close to your legs down to the shins.", "Trzymaj ciężar oburącz i prowadź go blisko nóg, do wysokości goleni."),
+    )
 
     private val WEIGHT = setOf(Equipment.DUMBBELLS, Equipment.KETTLEBELL)
 

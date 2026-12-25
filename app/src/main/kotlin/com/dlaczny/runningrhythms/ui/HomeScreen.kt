@@ -91,14 +91,14 @@ fun HomeScreen(
         val next = plan.workouts.firstOrNull { it.date > today && it.skipped == null && it.completedActivityId == null }
         if (todays.isNotEmpty()) {
             todays.forEach { w -> HeroCard(w, activities, stringResource(R.string.home_today_lc), onOpen) }
-            support.forEach { s -> SupportCard(s) { onSupport(s) } }
+            support.forEach { s -> SupportCard(s, plan) { onSupport(s) } }
         } else {
             if (plan.weeks.isNotEmpty() && plan.weeks.first().start > today) {
                 RrCard { Body(stringResource(R.string.home_plan_starts, fmtDayDot(plan.workouts.first().date))) }
             } else if (support.isEmpty()) {
                 RrCard { Body(stringResource(R.string.home_rest_day)); Muted(stringResource(R.string.home_rest_hint)) }
             }
-            support.forEach { s -> SupportCard(s) { onSupport(s) } }
+            support.forEach { s -> SupportCard(s, plan) { onSupport(s) } }
             next?.let { HeroCard(it, activities, fmtDayDot(it.date), onOpen) }
         }
 

@@ -77,7 +77,7 @@ fun SupportSessionScreen(session: SupportSession, plan: Plan, model: AppModel, b
     val index = open?.takeIf { it in session.exercises.indices }
     if (index != null) {
         BackHandler { open = null }
-        SessionExercise(session, index, plan.profile.support?.equipment.orEmpty(), model, busy, onIndex = { open = it }, onBack = { open = null })
+        SessionExercise(session, index, plan.profile.support ?: SupportSettings(), model, busy, onIndex = { open = it }, onBack = { open = null })
         return
     }
     val lang = currentLang()
@@ -98,11 +98,12 @@ fun SupportSessionScreen(session: SupportSession, plan: Plan, model: AppModel, b
             }
             Muted(supportSummary(session))
         }
+        val oneWeight = plan.profile.support?.singleWeight == true
         val gear = session.exercises.mapNotNull { it.def?.needs?.takeIf { n -> n.isNotEmpty() } }
             .map { needs -> needs.firstOrNull { it in plan.profile.support?.equipment.orEmpty() } ?: needs.first() }.distinct()
         if (gear.isNotEmpty()) GearLine(gear)
         session.note?.let { RrCard { Body(it, size = 14.sp) } }
-        session.exercises.forEachIndexed { i, e -> ExerciseRow(e) { if (e.def != null) open = i } }
+        session.exercises.forEachIndexed { i, e -> ExerciseRow(e, oneWeight) { if (e.def != null) open = i } }
     }
 }
 
@@ -120,14 +121,14 @@ private fun GearLine(gear: List<Equipment>) {
 }
 
 @Composable
-private fun ExerciseRow(e: Exercise, trailing: String? = null, onClick: () -> Unit) {
+private fun ExerciseRow(e: Exercise, oneWeight: Boolean, trailing: String? = null, onClick: () -> Unit) {
     val lang = currentLang()
     val def = e.def
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Card).then(if (def != null) Modifier.clickable(onClick = onClick) else Modifier).padding(end = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val motion = remember(e.id) { Motions.of(e.id) }
+        val motion = remember(e.id, oneWeight) { Motions.of(e.id, oneWeight) }
         if (motion != null) ExerciseFigure(motion, e.name(lang), Modifier.width(124.dp), ground = C.Card) else Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f).padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(e.name(lang), fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
@@ -141,7 +142,7 @@ private fun ExerciseRow(e: Exercise, trailing: String? = null, onClick: () -> Un
 
 /** An exercise of a session, with the way to the next one and to alternatives. */
 @Composable
-private fun SessionExercise(session: SupportSession, index: Int, have: List<Equipment>, model: AppModel, busy: String?, onIndex: (Int) -> Unit, onBack: () -> Unit) {
+private fun SessionExercise(session: SupportSession, index: Int, settings: SupportSettings, model: AppModel, busy: String?, onIndex: (Int) -> Unit, onBack: () -> Unit) {
     val e = session.exercises[index]
     val def = e.def ?: return
     val inSession = session.exercises.mapNotNull { it.id }.toSet()
@@ -152,7 +153,7 @@ private fun SessionExercise(session: SupportSession, index: Int, have: List<Equi
     val after = (index + 1..session.exercises.lastIndex).firstOrNull { session.exercises[it].def != null }
     key(e.id) {
         ExercisePage(
-            def, e.detail, stringResource(R.string.support_position, index + 1, session.exercises.size), onBack,
+            def, e.detail, settings.singleWeight, stringResource(R.string.support_position, index + 1, session.exercises.size), onBack,
             bottom = {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton(stringResource(R.string.support_previous), { before?.let(onIndex) }, Modifier.weight(1f), enabled = before != null)
@@ -165,8 +166,8 @@ private fun SessionExercise(session: SupportSession, index: Int, have: List<Equi
                 if (!swapping) SecondaryButton(stringResource(R.string.support_swap), { swapping = true }, height = 48.dp)
                 else {
                     Label(stringResource(R.string.support_swap_title))
-                    Exercises.alternatives(def.id, have).filter { it.id !in inSession }.forEach { a ->
-                        ExerciseRow(Exercise(a.name(currentLang()), a.dose(currentLang()), a.id), trailing = stringResource(R.string.support_choose)) { if (busy == null) { swapping = false; model.swapExercise(session.id, index, a.id) } }
+                    Exercises.alternatives(def.id, settings.equipment).filter { it.id !in inSession }.forEach { a ->
+                        ExerciseRow(Exercise(a.name(currentLang()), a.dose(currentLang()), a.id), settings.singleWeight, trailing = stringResource(R.string.support_choose)) { if (busy == null) { swapping = false; model.swapExercise(session.id, index, a.id) } }
                     }
                 }
             }
@@ -177,7 +178,7 @@ private fun SessionExercise(session: SupportSession, index: Int, have: List<Equi
 /** An exercise large: animation, dose, muscles, how to do it and a video search. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExercisePage(def: ExerciseDef, dose: String, over: String, onBack: () -> Unit, bottom: (@Composable () -> Unit)? = null, extra: @Composable () -> Unit = {}) {
+private fun ExercisePage(def: ExerciseDef, dose: String, oneWeight: Boolean, over: String, onBack: () -> Unit, bottom: (@Composable () -> Unit)? = null, extra: @Composable () -> Unit = {}) {
     val lang = currentLang()
     val context = LocalContext.current
     Screen(
@@ -186,7 +187,7 @@ private fun ExercisePage(def: ExerciseDef, dose: String, over: String, onBack: (
         bottom = bottom?.let { { it() } },
     ) {
         var playing by rememberSaveable { mutableStateOf(true) }
-        Motions.of(def.id)?.let { m ->
+        Motions.of(def.id, oneWeight)?.let { m ->
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(C.Card).clickable(onClickLabel = stringResource(if (playing) R.string.support_pause else R.string.support_play)) { playing = !playing }) {
                 ExerciseFigure(m, def.name(lang), Modifier.fillMaxWidth().padding(8.dp), playing = playing)
                 if (!playing) Text(stringResource(R.string.support_paused), fontSize = 12.sp, color = C.Muted, modifier = Modifier.align(Alignment.TopEnd).padding(14.dp))
@@ -201,7 +202,7 @@ private fun ExercisePage(def: ExerciseDef, dose: String, over: String, onBack: (
             if (def.needs.isNotEmpty()) Badge(def.needs.joinToString(" / ") { it.label(lang) }, C.Orange, androidx.compose.ui.graphics.Color(0xFF3A2C17))
         }
         RrCard {
-            def.cues(lang).forEachIndexed { i, c ->
+            def.cues(lang, oneWeight).forEachIndexed { i, c ->
                 Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(24.dp).clip(RoundedCornerShape(12.dp)).background(C.Card2), contentAlignment = Alignment.Center) { Text("${i + 1}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.Lime) }
                     Box(Modifier.weight(1f)) { Body(c) }
@@ -262,6 +263,13 @@ fun SupportSettingsScreen(plan: Plan?, model: AppModel, onLibrary: () -> Unit, o
             }
         }
         Muted(stringResource(R.string.support_gear_hint))
+        if (Equipment.DUMBBELLS in s.equipment || Equipment.KETTLEBELL in s.equipment) {
+            Label(stringResource(R.string.support_weights))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Choice(stringResource(R.string.support_weights_one), s.singleWeight, { change(s.copy(singleWeight = true)) }, Modifier.weight(1f))
+                Choice(stringResource(R.string.support_weights_pair), !s.singleWeight, { change(s.copy(singleWeight = false)) }, Modifier.weight(1f))
+            }
+        }
         ListCard(listOf {
             val n = SupportKind.entries.sumOf { Exercises.available(it, s.equipment).size }
             ListRow(stringResource(R.string.support_library), stringResource(R.string.support_library_sub, n, Exercises.all.size), onClick = onLibrary)
@@ -286,11 +294,12 @@ private fun GearTile(q: Equipment, label: String, on: Boolean, modifier: Modifie
 @Composable
 fun ExerciseLibraryScreen(plan: Plan?, onBack: () -> Unit) {
     val have = plan?.profile?.support?.equipment.orEmpty()
+    val oneWeight = plan?.profile?.support?.singleWeight == true
     val lang = currentLang()
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     Exercises.find(open)?.let { d ->
         BackHandler { open = null }
-        ExercisePage(d, d.dose(lang), kindLabel(d.kind), onBack = { open = null })
+        ExercisePage(d, d.dose(lang), oneWeight, kindLabel(d.kind), onBack = { open = null })
         return
     }
     Column(Modifier.fillMaxSize().background(C.Bg)) {
@@ -307,7 +316,7 @@ fun ExerciseLibraryScreen(plan: Plan?, onBack: () -> Unit) {
                 items(Exercises.all.filter { it.kind == kind }, key = { it.id }) { d ->
                     val fits = d.fits(have)
                     Column(Modifier.fillMaxWidth().height(206.dp).clip(RoundedCornerShape(18.dp)).background(C.Card).clickable { open = d.id }) {
-                        Motions.of(d.id)?.let { ExerciseFigure(it, d.name(lang), Modifier.fillMaxWidth()) }
+                        Motions.of(d.id, oneWeight)?.let { ExerciseFigure(it, d.name(lang), Modifier.fillMaxWidth()) }
                         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(d.name(lang), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = C.Text, maxLines = 2)
                             if (d.needs.isNotEmpty()) Text(d.needs.joinToString(" / ") { it.label(lang) }, fontSize = 12.sp, lineHeight = 15.sp, color = if (fits) C.Orange else C.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -322,10 +331,11 @@ fun ExerciseLibraryScreen(plan: Plan?, onBack: () -> Unit) {
 
 /** A session in a list or on the start screen: a still figure, the title and what is in it. */
 @Composable
-fun SupportCard(s: SupportSession, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
+fun SupportCard(s: SupportSession, plan: Plan, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
     val lang = currentLang()
     val first = s.exercises.firstOrNull { it.def != null }
-    val motion = remember(first?.id) { Motions.of(first?.id) }
+    val oneWeight = plan.profile.support?.singleWeight == true
+    val motion = remember(first?.id, oneWeight) { Motions.of(first?.id, oneWeight) }
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(if (compact) 14.dp else 18.dp)).background(C.Card).clickable(onClick = onClick).padding(end = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),

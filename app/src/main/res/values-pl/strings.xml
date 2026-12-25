@@ -846,6 +846,9 @@
     <string name="support_days_hint">Bez wybranych dni aplikacja sama dobierze te, które najlepiej pasują do biegów.</string>
     <string name="support_gear">Co masz w domu?</string>
     <string name="support_gear_hint">Ćwiczenia dobiorą się do sprzętu. Bez zaznaczenia wszystko jest z masą własnego ciała.</string>
+    <string name="support_weights">Ile masz ciężarów?</string>
+    <string name="support_weights_one">Jeden</string>
+    <string name="support_weights_pair">Dwa lub więcej</string>
     <string name="support_library">Wszystkie ćwiczenia</string>
     <string name="support_library_sub">%1$d z %2$d pasuje do Twojego sprzętu</string>
     <plurals name="support_exercises">
