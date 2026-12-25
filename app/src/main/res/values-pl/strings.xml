@@ -94,6 +94,9 @@
     <string name="main_overwrite">Nadpisz</string>
     <string name="main_races_changed">Starty się zmieniły</string>
     <string name="main_plan_outdated">Plan jest nieaktualny, przegeneruj go.</string>
+    <string name="main_new_rules">Nowe zasady treningu</string>
+    <string name="main_new_rules_text">Lepiej wyważony plan: więcej spokojnego biegania, podbiegi raz w tygodniu. Wykonane biegi zostają.</string>
+    <string name="main_keep_plan">Zostaw obecny plan</string>
     <string name="main_regenerate">Przegeneruj</string>
     <string name="ui_hours">godziny</string>
     <string name="ui_minutes">minuty</string>
@@ -445,6 +448,7 @@
     <string name="msg_removed">Usunięto trening z Garmina.</string>
     <string name="msg_all_pushed">Wszystkie treningi z najbliższych %1$d dni są już w Garminie.</string>
     <string name="plan_ready">Plan gotowy: %1$d tyg., %2$d treningów.</string>
+    <string name="log_rules_kept">Zostawiono plan sprzed nowych zasad treningu</string>
     <string name="log_plan_regenerated">Plan przegenerowany</string>
     <string name="wiz_min_days">Wybierz co najmniej 3 dni biegowe.</string>
     <string name="wiz_long_day">Dzień długiego biegu musi być dniem biegowym.</string>

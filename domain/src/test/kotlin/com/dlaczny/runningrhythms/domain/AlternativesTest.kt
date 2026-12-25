@@ -94,7 +94,7 @@ class AlternativesTest {
 
     @Test
     fun `shorter quality keeps the intensity`() {
-        val w = all(WorkoutType.INTERVALS).first { (it.steps.filterIsInstance<RepeatStep>().firstOrNull()?.times ?: 0) >= 5 }
+        val w = all(WorkoutType.INTERVALS).first { (it.steps.filterIsInstance<RepeatStep>().firstOrNull()?.times ?: 0) >= 3 }
         val s = opts(w).alternatives.first { it.kind == AlternativeKind.SHORTER }
         val before = w.steps.filterIsInstance<RepeatStep>().single()
         val after = s.workout.steps.filterIsInstance<RepeatStep>().single()

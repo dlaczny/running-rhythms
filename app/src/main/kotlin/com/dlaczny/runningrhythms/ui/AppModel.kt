@@ -34,8 +34,8 @@ import com.dlaczny.runningrhythms.domain.Replan
 import com.dlaczny.runningrhythms.domain.ChangeAuthor
 import com.dlaczny.runningrhythms.domain.Durations
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import com.dlaczny.runningrhythms.domain.Athlete
 import com.dlaczny.runningrhythms.garmin.GarminAthlete
 import com.dlaczny.runningrhythms.garmin.GarminAuthException
@@ -488,6 +488,15 @@ class AppModel(
     val planOutdated: StateFlow<Boolean> = combine(plan, races) { p, list ->
         p != null && Replan.races(p, list, Dates.today()).first.toSet() != p.profile.races.toSet()
     }.stateIn(scope, SharingStarted.Eagerly, false)
+
+    /** True when the app has newer training rules than the plan was made with; regenerating is offered, not required. */
+    val newRules: StateFlow<Boolean> = plan.map { it?.hasOldRules == true }.stateIn(scope, SharingStarted.Eagerly, false)
+
+    /** Keeps the plan as it is and stops offering the new training rules for it. The next regeneration uses them anyway. */
+    fun keepOldRules() = run(Txt.s(R.string.busy_saving)) {
+        repo.plan()?.let { repo.savePlan(it.copy(rules = Generator.RULES), ChangeAuthor.USER, Txt.s(R.string.log_rules_kept)) }
+        null
+    }
 
     private suspend fun loadRaces() {
         if (repo.loadRaces() == null) repo.plan()?.profile?.races?.takeIf { it.isNotEmpty() }?.let { repo.saveRaces(it) }

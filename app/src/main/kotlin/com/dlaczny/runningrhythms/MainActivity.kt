@@ -135,6 +135,7 @@ private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
     val message by model.message.collectAsState()
     val lastSync by model.lastSync.collectAsState()
     val outdated by model.planOutdated.collectAsState()
+    val newRules by model.newRules.collectAsState()
     val manual by model.manualChanges.collectAsState()
     var askManual by rememberSaveable { mutableStateOf(false) }
     val welcomeDone by model.welcomeDone.collectAsState()
@@ -218,7 +219,9 @@ private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (showTabs && plan != null) Column {
-                if (outdated) OutdatedBar(busy) { if (manual.isEmpty()) model.regenerate() else askManual = true }
+                val regenerate = { if (manual.isEmpty()) model.regenerate() else askManual = true }
+                if (outdated) OutdatedBar(R.string.main_races_changed, R.string.main_plan_outdated, busy, onRegenerate = regenerate)
+                else if (newRules) OutdatedBar(R.string.main_new_rules, R.string.main_new_rules_text, busy, onKeep = model::keepOldRules, onRegenerate = regenerate)
                 TabBar(tab) { tab = it; calendarWeek = null }
             }
         },
@@ -318,17 +321,24 @@ private fun TabBar(current: Tab, onSelect: (Tab) -> Unit) {
 
 /**
  * Shown over the tabs while the race list and the plan disagree: the plan has to be rebuilt before
- * it can be trusted again, so this stays until it is.
+ * it can be trusted again, so this stays until it is. Also offers a rebuild when the app has newer
+ * training rules; that one can be declined with [onKeep].
  */
 @Composable
-private fun OutdatedBar(busy: String?, onRegenerate: () -> Unit) {
+private fun OutdatedBar(@StringRes title: Int, @StringRes text: Int, busy: String?, onKeep: (() -> Unit)? = null, onRegenerate: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(Color(0xFF2B3316)).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.main_races_changed), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Lime)
-            Text(stringResource(R.string.main_plan_outdated), fontSize = 13.sp, color = C.Text)
+            Text(stringResource(title), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Lime)
+            Text(stringResource(text), fontSize = 13.sp, color = C.Text)
+            if (onKeep != null) {
+                Text(
+                    stringResource(R.string.main_keep_plan), fontSize = 13.sp, color = C.Muted,
+                    modifier = Modifier.clickable(enabled = busy == null, onClick = onKeep).padding(vertical = 8.dp),
+                )
+            }
         }
         Box(
             Modifier.clip(RoundedCornerShape(12.dp)).background(if (busy == null) C.Lime else C.Card2).clickable(enabled = busy == null, onClick = onRegenerate).padding(horizontal = 14.dp, vertical = 10.dp),

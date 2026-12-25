@@ -94,6 +94,9 @@
     <string name="main_overwrite">Overwrite</string>
     <string name="main_races_changed">The races have changed</string>
     <string name="main_plan_outdated">The plan is out of date, regenerate it.</string>
+    <string name="main_new_rules">New training rules</string>
+    <string name="main_new_rules_text">Better balanced plans: more easy running, hills once a week. Completed runs stay.</string>
+    <string name="main_keep_plan">Keep my current plan</string>
     <string name="main_regenerate">Regenerate</string>
     <string name="ui_hours">hours</string>
     <string name="ui_minutes">minutes</string>
@@ -445,6 +448,7 @@
     <string name="msg_removed">Workout removed from Garmin.</string>
     <string name="msg_all_pushed">All workouts for the next %1$d days are already in Garmin.</string>
     <string name="plan_ready">Plan ready: %1$d wk, %2$d workouts.</string>
+    <string name="log_rules_kept">Kept the plan from before the new training rules</string>
     <string name="log_plan_regenerated">Plan regenerated</string>
     <string name="wiz_min_days">Choose at least 3 running days.</string>
     <string name="wiz_long_day">The long run day must be a running day.</string>

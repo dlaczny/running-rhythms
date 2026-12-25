@@ -173,7 +173,7 @@ class PlanTools(
         ) { planCheck() },
         read(
             "get_race_forecast",
-            "Forecast for upcoming races: the time the runner could run today (nowSec) and the time expected on race day if the plan is followed (raceDaySec), " +
+            "Forecast for upcoming races: the time the runner could run today (nowSec) and the time expected on race day if the plan is followed (raceDaySec; for a marathon also the likely range raceDayFromSec to raceDayToSec), " +
                 "against the goal time. verdict: comfortable / on_target / within_reach / stretch / unrealistic / no_goal / no_data; gapToGoalSec is positive when the forecast is slower than the goal. " +
                 "The text field is a ready-made answer. If the goal is a stretch or unrealistic, a goal closer to the forecast can be set with save_race (then regenerate_plan). Without race_id, all upcoming races.",
             schema("race_id" to prop("string", "Race id (optional)")),
@@ -360,7 +360,7 @@ class PlanTools(
         read(
             "get_races",
             "List of races (past and future) the plan is built from. kind: target = a race for a result (the plan builds fitness and a taper), " +
-                "training = a training race (replaces the long run in its week). planOutdated says whether the plan needs regenerating (regenerate_plan).",
+                "training = a training race (replaces the long run in its week). planOutdated says whether the plan needs regenerating (regenerate_plan), because the races changed or the app has newer training rules.",
             schema(),
         ) { getRaces() },
         write(
@@ -696,6 +696,8 @@ class PlanTools(
             put("workoutCount", plan.workouts.size)
             put("upcomingWorkoutCount", plan.workouts.count { it.date >= today })
             put("planOutdated", outdated(access.races()))
+            // Made before the app's training rules changed: regenerate_plan brings the new ones in.
+            put("madeWithOldTrainingRules", plan.hasOldRules)
             // The days the plan actually uses from today on (a light week leaves some run days free).
             val ahead = plan.workouts.filter { it.date >= today && it.date < Dates.addDays(today, 28) }
             putJsonObject("runDaysNext4Weeks") {
@@ -1308,7 +1310,7 @@ class PlanTools(
 
     private suspend fun outdated(races: List<Race>): Boolean {
         val plan = access.plan() ?: return false
-        return Replan.races(plan, races, guard.today()).first.toSet() != plan.profile.races.toSet()
+        return plan.hasOldRules || Replan.races(plan, races, guard.today()).first.toSet() != plan.profile.races.toSet()
     }
 
     private suspend fun getRaces(): JsonElement {

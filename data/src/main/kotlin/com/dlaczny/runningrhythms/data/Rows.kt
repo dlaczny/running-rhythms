@@ -23,14 +23,14 @@ internal val NotificationJson = Json(RrJson) { encodeDefaults = true }
 
 /** The plan's fields that are neither weeks nor workouts. */
 @Serializable
-internal data class PlanHead(val profile: Profile, val paces: Paces, val sickDays: List<IsoDate>? = null, val recovery: List<com.dlaczny.runningrhythms.domain.RecoveryPeriod>? = null, val supportSessions: List<SupportSession>? = null)
+internal data class PlanHead(val profile: Profile, val paces: Paces, val sickDays: List<IsoDate>? = null, val recovery: List<com.dlaczny.runningrhythms.domain.RecoveryPeriod>? = null, val supportSessions: List<SupportSession>? = null, val rules: Int? = null)
 
 /** Converts between domain objects and database rows. Pure, so it is tested on the JVM. */
 object Rows {
     data class PlanRows(val plan: PlanRow, val weeks: List<WeekRow>, val workouts: List<WorkoutRow>)
 
     fun fromPlan(plan: Plan): PlanRows = PlanRows(
-        PlanRow(createdAt = plan.createdAt, json = RrJson.encodeToString(PlanHead.serializer(), PlanHead(plan.profile, plan.paces, plan.sickDays, plan.recovery, plan.supportSessions))),
+        PlanRow(createdAt = plan.createdAt, json = RrJson.encodeToString(PlanHead.serializer(), PlanHead(plan.profile, plan.paces, plan.sickDays, plan.recovery, plan.supportSessions, plan.rules))),
         plan.weeks.map { week(it) },
         plan.workouts.map { workout(it) },
     )
@@ -46,6 +46,7 @@ object Rows {
             sickDays = head.sickDays,
             recovery = head.recovery,
             supportSessions = head.supportSessions,
+            rules = head.rules,
         )
     }
 
