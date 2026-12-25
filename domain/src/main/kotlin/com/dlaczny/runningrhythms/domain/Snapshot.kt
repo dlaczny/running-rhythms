@@ -88,6 +88,7 @@ object PlanDiff {
         append(tr(lang, "${s.strengthPerWeek} × strength, ${s.mobilityPerWeek} × mobility, ${s.minutes} min", "${s.strengthPerWeek} × siła, ${s.mobilityPerWeek} × mobilność, ${s.minutes} min"))
         s.days?.let { append(", " + days(it, lang)) }
         append(tr(lang, ", equipment: ", ", sprzęt: ") + s.equipment.joinToString { it.label(lang) }.ifEmpty { tr(lang, "none", "brak") })
+        if (s.singleWeight) append(tr(lang, ", one weight", ", jeden ciężar"))
     }
 
     private fun sessionLine(a: SupportSession?, b: SupportSession?, lang: Lang): String? {

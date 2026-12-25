@@ -25,6 +25,8 @@ data class SupportSettings(
     val days: List<Weekday>? = null,
     /** What the runner has at home; exercises that need something else are not planned. */
     val equipment: List<Equipment> = emptyList(),
+    /** Only one dumbbell or kettlebell at home, not a pair: exercises made for two show how to do them with one. */
+    val singleWeight: Boolean = false,
 )
 
 /**

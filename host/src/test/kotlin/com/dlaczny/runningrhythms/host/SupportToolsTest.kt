@@ -74,6 +74,17 @@ class SupportToolsTest {
     }
 
     @Test
+    fun `one weight changes how an exercise is done and can be undone`() {
+        fun howTo() = call("list_exercises", buildJsonObject { put("all", true) }).jsonObject["exercises"]!!.jsonArray.single { it.jsonObject["id"]!!.jsonPrimitive.content == "weighted_lunge" }.jsonObject["howTo"].toString()
+        val pair = howTo()
+        call("update_support_settings", buildJsonObject { put("equipment", buildJsonArray { add(JsonPrimitive("kettlebell")) }); put("single_weight", true); put("reason", "has one") })
+        assertEquals("true", call("get_support_sessions", buildJsonObject { }).jsonObject["settings"]!!.jsonObject["singleWeight"].toString())
+        assertTrue(howTo() != pair)
+        runBlocking { access.undo(1) }
+        assertEquals(pair, howTo())
+    }
+
+    @Test
     fun `catalogue exercises go into a session by id`() {
         val mine = call("list_exercises", buildJsonObject { put("kind", "strength") }).jsonObject["exercises"]!!.jsonArray
         assertTrue(mine.all { it.jsonObject["needsAnyOf"]!!.jsonArray.isEmpty() })

@@ -70,6 +70,7 @@ class SupportTools(
                     put("type", "array"); put("description", "Everything the runner has (replaces the old list; an empty list means bodyweight only). Exercises are picked to fit.")
                     putJsonObject("items") { put("type", "string"); putJsonArray("enum") { Equipment.entries.forEach { add(JsonPrimitive(it.key)) } } }
                 },
+                "single_weight" to prop("boolean", "true when the runner has only one dumbbell or kettlebell and not a pair: exercises made for two then show how to do them with one"),
                 "reason" to prop("string", "Short reason"),
                 required = listOf("reason"),
             ),
@@ -130,13 +131,15 @@ class SupportTools(
                 put("strengthPerWeek", s.strengthPerWeek); put("mobilityPerWeek", s.mobilityPerWeek); put("minutes", s.minutes)
                 putJsonArray("days") { s.days.orEmpty().forEach { add(JsonPrimitive(it)) } }
                 putJsonArray("equipment") { s.equipment.forEach { add(JsonPrimitive(it.key)) } }
+                put("singleWeight", s.singleWeight)
             }
             put("sessions", buildJsonArray { p.supportSessions.orEmpty().filter { it.date in from..to }.forEach { add(json(it)) } })
         }
     }
 
     private suspend fun listExercises(args: JsonObject): JsonElement {
-        val have = access.plan()?.profile?.support?.equipment.orEmpty()
+        val settings = access.plan()?.profile?.support
+        val have = settings?.equipment.orEmpty()
         val kind = args.opt("kind")?.let(::kind)
         val of = args.opt("alternatives_to")
         if (of != null && Exercises.find(of) == null) throw ToolException("There is no exercise $of.")
@@ -145,18 +148,18 @@ class SupportTools(
         val list = (if (of != null) Exercises.alternatives(of, usable) else Exercises.all.filter { it.fits(usable) }).filter { kind == null || it.kind == kind }
         return buildJsonObject {
             putJsonArray("equipment") { have.forEach { add(JsonPrimitive(it.key)) } }
-            putJsonArray("exercises") { list.forEach { add(json(it, have)) } }
+            putJsonArray("exercises") { list.forEach { add(json(it, have, settings?.singleWeight == true)) } }
         }
     }
 
-    private fun json(e: ExerciseDef, have: List<Equipment>) = buildJsonObject {
+    private fun json(e: ExerciseDef, have: List<Equipment>, singleWeight: Boolean) = buildJsonObject {
         val lang = access.lang
         put("id", e.id); put("name", e.name(lang)); put("kind", if (e.kind == SupportKind.STRENGTH) "strength" else "mobility")
         putJsonArray("muscles") { e.muscles.forEach { add(JsonPrimitive(it.label(lang))) } }
         put("dose", e.dose(lang))
         putJsonArray("needsAnyOf") { e.needs.forEach { add(JsonPrimitive(it.key)) } }
         put("available", e.fits(have))
-        putJsonArray("howTo") { e.cues(lang).forEach { add(JsonPrimitive(it)) } }
+        putJsonArray("howTo") { e.cues(lang, singleWeight).forEach { add(JsonPrimitive(it)) } }
         put("videoSearch", e.videoUrl(lang))
     }
 
@@ -184,8 +187,9 @@ class SupportTools(
                 s = s.copy(days = arr.map { (it as? JsonPrimitive)?.intOrNull?.takeIf { d -> d in 0..6 } ?: throw ToolException("days: numbers 0–6") }.distinct().ifEmpty { null })
             }
             (args["equipment"] as? JsonArray)?.let { arr -> s = s.copy(equipment = arr.map(::equipment).distinct().sorted()) }
+            (args["single_weight"] as? JsonPrimitive)?.booleanOrNull?.let { s = s.copy(singleWeight = it) }
             try { Strength.validate(s) } catch (e: IllegalArgumentException) { throw ToolException(e.message ?: "Invalid settings") }
-            if (old?.enabled != true && enabled != true && args.keys.none { it in setOf("strength_per_week", "mobility_per_week", "minutes", "days", "equipment") }) throw ToolException("Strength & mobility is off. Pass enabled=true to turn it on.")
+            if (old?.enabled != true && enabled != true && args.keys.none { it in setOf("strength_per_week", "mobility_per_week", "minutes", "days", "equipment", "single_weight") }) throw ToolException("Strength & mobility is off. Pass enabled=true to turn it on.")
             s
         }
         if (newSettings == old) throw ToolException("Nothing changes.")

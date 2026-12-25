@@ -3,6 +3,7 @@ package com.dlaczny.runningrhythms.domain
 import com.dlaczny.runningrhythms.domain.motion.Bones
 import com.dlaczny.runningrhythms.domain.motion.Capsule
 import com.dlaczny.runningrhythms.domain.motion.Frame
+import com.dlaczny.runningrhythms.domain.motion.Motion
 import com.dlaczny.runningrhythms.domain.motion.Motions
 import com.dlaczny.runningrhythms.domain.motion.Paint
 import com.dlaczny.runningrhythms.domain.motion.View
@@ -13,7 +14,9 @@ import org.junit.jupiter.api.Test
 
 class ExercisesTest {
     private val none = SupportSettings()
-    private fun moments(id: String) = Motions.of(id)!!.let { m -> generateSequence(0f) { it + 0.05f }.takeWhile { it <= m.duration }.map { it to m } }
+    /** Every movement, and the versions for one weight. */
+    private val motions = Motions.ids.map { it to Motions.of(it)!! } + listOf("weighted_lunge", "romanian_deadlift").map { "$it with one weight" to Motions.of(it, singleWeight = true)!! }
+    private fun moments(m: Motion) = m.let { generateSequence(0f) { it + 0.05f }.takeWhile { it <= m.duration }.map { it to m } }
 
     @Test
     fun `every exercise has an animation and both languages`() {
@@ -30,13 +33,12 @@ class ExercisesTest {
 
     @Test
     fun `limbs always reach their targets`() {
-        for (id in Motions.ids) for ((t, m) in moments(id)) assertTrue(m.joints(t).miss < 0.6f, "$id at $t: ${m.joints(t).miss}")
+        for ((id, m) in motions) for ((t, _) in moments(m)) assertTrue(m.joints(t).miss < 0.6f, "$id at $t: ${m.joints(t).miss}")
     }
 
     @Test
     fun `nothing jumps, not even where the loop closes`() {
-        for (id in Motions.ids) {
-            val m = Motions.of(id)!!
+        for ((id, m) in motions) {
             var t = 0f
             while (t < m.duration + 0.2f) {
                 val a = m.joints(t); val b = m.joints(t + 0.02f)
@@ -48,7 +50,7 @@ class ExercisesTest {
 
     @Test
     fun `the body stays above the floor`() {
-        for (id in Motions.ids) for ((t, m) in moments(id)) {
+        for ((id, m) in motions) for ((t, _) in moments(m)) {
             val j = m.joints(t)
             assertTrue(j.headAt.y > Bones.HEAD - 3f, "$id head at $t: ${j.headAt.y}")
             for (p in j.knees + j.ankles + j.elbows + j.hands) assertTrue(p.y > 1.5f, "$id at $t: ${p.y}")
@@ -57,9 +59,9 @@ class ExercisesTest {
 
     @Test
     fun `the picture fits its frame`() {
-        for (id in Motions.ids) {
-            val m = Motions.of(id)!!; val f = Frame(m)
-            for ((t, _) in moments(id)) for (s in m.shapes(t).filterIsInstance<Capsule>().filter { it.paint != Paint.HALO }) for ((p, r) in listOf(s.a to s.ra, s.b to s.rb)) {
+        for ((id, m) in motions) {
+            val f = Frame(m)
+            for ((t, _) in moments(m)) for (s in m.shapes(t).filterIsInstance<Capsule>().filter { it.paint != Paint.HALO }) for ((p, r) in listOf(s.a to s.ra, s.b to s.rb)) {
                 assertTrue(f.x(p) - r * f.scale >= 2f && f.x(p) + r * f.scale <= Frame.WIDTH - 2f, "$id x at $t")
                 assertTrue(f.y(p) - r * f.scale >= 2f && f.y(p) + r * f.scale <= Frame.HEIGHT - 2f, "$id y at $t")
             }
@@ -106,12 +108,23 @@ class ExercisesTest {
     }
 
     @Test
+    fun `one weight changes the instructions of exercises made for a pair`() {
+        for (e in Exercises.all) for (l in Lang.entries) {
+            val differs = e.cues(l, singleWeight = true) != e.cues(l)
+            assertEquals(e.id in setOf("weighted_lunge", "romanian_deadlift"), differs, e.id)
+            assertEquals(3, e.cues(l, singleWeight = true).size)
+        }
+    }
+
+    @Test
     fun `the change log names what changed`() {
         val s = SupportSession("s1", "2027-01-05", SupportKind.STRENGTH, "Strength A", 20, listOf(Exercise("Plank", "3 × 40 s", "plank")))
         val p = Profile("T", emptyList(), RecentRace(10.0, 3000.0), 30.0, 12.0, listOf(1, 3), null, 3, Level.INTERMEDIATE, "2027-01-04", support = SupportSettings())
         val plan = Plan("x", p, PaceMath.pacesFromVdot(45.0), emptyList(), emptyList(), supportSessions = listOf(s))
         val gear = plan.copy(profile = p.copy(support = SupportSettings(equipment = listOf(Equipment.MINI_BAND))))
         assertTrue(PlanDiff.lines(Snapshot(plan), Snapshot(gear)).single().contains("Mini band"))
+        val one = plan.copy(profile = p.copy(support = SupportSettings(singleWeight = true)))
+        assertTrue(PlanDiff.lines(Snapshot(plan), Snapshot(one)).single().contains("one weight"))
         assertTrue(PlanDiff.lines(Snapshot(plan), Snapshot(plan.copy(supportSessions = listOf(s.copy(done = true))))).single().endsWith("done"))
     }
 }
