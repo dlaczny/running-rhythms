@@ -30,12 +30,18 @@ data class RaceForecast(
     val daysToRace: Int,
     val verdict: String,
     val text: String,
+    /** Marathon only: the likely range around [raceDaySec]. The formulas were made on faster runners and miss by minutes, so one number would promise too much. */
+    val raceDayFromSec: Double? = null,
+    val raceDayToSec: Double? = null,
 )
 
 object RaceForecasts {
     private const val COMFORTABLE = -0.02
     private const val WITHIN_REACH = 0.02
     private const val STRETCH = 0.05
+
+    /** Half the width of the marathon range: about ±10 minutes around four hours. */
+    private const val MARATHON_SPREAD = 0.04
 
     /** Forecasts for every race on or after [today], soonest first. */
     fun forPlan(plan: Plan, races: List<Race>, today: IsoDate, lang: Lang = Lang.EN): List<RaceForecast> {
@@ -71,9 +77,13 @@ object RaceForecasts {
             "stretch" -> if (pl) "Cel ${t(goal!!)} jest ambitny: prognoza ${t(raceDay!!)} (o $gapText wolniej). Wymaga bardzo dobrego przebiegu planu lub korekty celu." else "The goal ${t(goal!!)} is a stretch: forecast ${t(raceDay!!)} ($gapText slower). It needs a very good run through the plan, or a revised goal."
             else -> if (pl) "Cel ${t(goal!!)} jest mało realny: prognoza ${t(raceDay!!)} (o $gapText wolniej). Rozważ cel bliżej ${t(raceDay!!)}." else "The goal ${t(goal!!)} is unlikely: forecast ${t(raceDay!!)} ($gapText slower). Consider a goal closer to ${t(raceDay!!)}."
         }
+        val marathon = raceDay?.takeIf { r.distance == RaceDistance.MARATHON }
+        val from = marathon?.let { roundTo(it * (1 - MARATHON_SPREAD), 60.0) }
+        val to = marathon?.let { roundTo(it * (1 + MARATHON_SPREAD), 60.0) }
+        val range = if (from == null || to == null) "" else if (pl) " Realny przedział w maratonie: ${t(from)}–${t(to)}." else " Likely marathon range: ${t(from)}–${t(to)}."
         return RaceForecast(
             r.id, r.name, r.date, r.distance, r.priority, goal, nowSec, raceDay, gapSec,
-            gap?.let { Math.round(it * 1000) / 10.0 }, Dates.daysBetween(today, r.date), verdict, text,
+            gap?.let { Math.round(it * 1000) / 10.0 }, Dates.daysBetween(today, r.date), verdict, text + range, from, to,
         )
     }
 }

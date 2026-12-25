@@ -7,16 +7,21 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
-// Builds a continuous, periodised training plan toward a calendar of races. Ported from the earlier prototype's
-// shared/generator.ts; the golden-file tests check that both give the same plans.
+// Builds a continuous, periodised training plan toward a calendar of races.
 //
 // The plan is a chain of blocks, one per main ("A") race. Each block:
-//   recovery – easy weeks straight after the previous main race
-//   base     – aerobic volume, hills and steady running
-//   build    – intervals and threshold work, volume rising (max +10 %/week, every 4th week a deload)
+//   recovery – easy running straight after the previous main race
+//   base     – aerobic volume, one contact with hills a week, some steady running
+//   build    – threshold, VO2max or race-pace work, volume rising (max +10 %/week, every 4th week lighter)
 //   peak     – race-specific sessions at goal pace, longest long runs
-//   taper    – volume drops, intensity stays, race at the end
+//   taper    – volume drops, a little race pace stays, race at the end
 // Tune-up ("B") races sit inside a block as a lighter week with the race as its hard session.
+//
+// Rules every normal week follows (PlanStandardsTest checks them):
+//   - the week's workouts add up to its target distance;
+//   - hard sessions are sized from the week's distance, not fixed, so most running stays easy;
+//   - at most two hard sessions, and a long run with faster parts is one of them;
+//   - the long run grows by at most 10 % and 1.5 km at a time.
 
 class PlanInputException(message: String) : IllegalArgumentException(message)
 
@@ -47,6 +52,12 @@ object Generator {
     /** The longest plan, first week to last race. */
     const val MAX_WEEKS = 104
 
+    /**
+     * Version of the training rules in this file. A plan made with older rules (or none recorded)
+     * works as before, but the app offers to regenerate it. Raise it when the rules change noticeably.
+     */
+    const val RULES = 2
+
     /** Volume factors relative to peak, the last entry being race week. */
     private val TAPER_WEEKS = mapOf(
         RaceDistance.FIVE_K to listOf(0.6),
@@ -66,17 +77,29 @@ object Generator {
         RaceDistance.FIVE_K to 12.0, RaceDistance.TEN_K to 16.0, RaceDistance.HALF to 21.0, RaceDistance.MARATHON to 32.0,
     )
 
-    /** Easy weeks after a main race before the next block builds, as volume factors of that block's peak. */
+    /**
+     * Easy weeks after a main race before the next block loads again, as volume factors of the level
+     * before the race. The first loading week after them runs at [RETURN_FACTOR], so volume comes
+     * back over two to four weeks and the first hard session waits about two weeks (four after a marathon).
+     */
     private val RECOVERY_WEEKS = mapOf(
         RaceDistance.FIVE_K to emptyList(),
         RaceDistance.TEN_K to listOf(0.7),
-        RaceDistance.HALF to listOf(0.65),
-        RaceDistance.MARATHON to listOf(0.5, 0.7),
+        RaceDistance.HALF to listOf(0.6, 0.8),
+        RaceDistance.MARATHON to listOf(0.3, 0.5, 0.7),
+    )
+    private const val RETURN_FACTOR = 0.9
+
+    /** How much of the long run is left when training resumes after a main race. */
+    private val LONG_RUN_KEPT = mapOf(
+        RaceDistance.FIVE_K to 0.95, RaceDistance.TEN_K to 0.9, RaceDistance.HALF to 0.8, RaceDistance.MARATHON to 0.65,
     )
 
-    private val LEVEL_SCALE = mapOf(Level.BEGINNER to 0.75, Level.INTERMEDIATE to 1.0, Level.ADVANCED to 1.25)
+    /** The longest a training run may take, seconds: past about three hours it costs more than it gives. */
+    private const val LONG_RUN_MAX_SEC = 3 * 3600.0
 
-
+    /** Below this weekly distance a week has easy running and strides only. */
+    private const val MIN_KM_FOR_QUALITY = 15.0
 
     /** Races in date order. */
     fun sortedRaces(p: Profile): List<Race> = p.races.sortedBy { it.date }
@@ -184,6 +207,10 @@ object Generator {
         val variant: Int,
         /** Weeks until the block's target race: 0 in race week. */
         val weeksToRace: Int,
+        /** The week's distance; hard sessions are sized from it. */
+        val weekKm: Double,
+        /** Loading weeks left in the block, this one included: 1 in the last week before the taper. */
+        val loadingLeft: Int,
         val lang: Lang = Lang.EN,
     ) {
         fun t(en: String, pl: String) = txt(lang, en, pl)
@@ -200,17 +227,26 @@ object Generator {
         val raceId: String? = null,
     )
 
-    private fun reps(base: Double, extra: Double, ctx: SessionContext): Int =
-        max(2.0, jsRound((base + extra * ctx.progress) * LEVEL_SCALE.getValue(ctx.level))).toInt()
-
     private fun beginner(ctx: SessionContext) = ctx.level == Level.BEGINNER
 
+    /** Warm-up and cool-down around the main part, shorter in low-volume weeks. */
     private fun warmCool(ctx: SessionContext, inner: List<Step>): List<Step> {
         val s = Stepper(ctx.paces)
-        val wu = if (ctx.level == Level.BEGINNER) 1500.0 else 2000.0
+        val low = ctx.weekKm < 30
+        val wu = if (beginner(ctx) || low) 1500.0 else 2000.0
+        val cd = if (low) 1000.0 else 1500.0
         return listOf(s.dist(SimpleStepKind.WARMUP, wu, PaceZone.EASY, ctx.t("Easy effort, conversational", "Spokojny wysiłek, można rozmawiać"))) + inner +
-            s.dist(SimpleStepKind.COOLDOWN, 1500.0, PaceZone.EASY, ctx.t("Easy jog to finish", "Wolny trucht na koniec"))
+            s.dist(SimpleStepKind.COOLDOWN, cd, PaceZone.EASY, ctx.t("Easy jog to finish", "Wolny trucht na koniec"))
     }
+
+    /** Whole repetitions of [size] km that fit in [workKm], within [range]. */
+    private fun fit(workKm: Double, size: Double, range: IntRange): Int = floor(workKm / size + 0.05).toInt().coerceIn(range)
+
+    /** Km covered in [seconds] at the middle of [zone]. */
+    private fun kmIn(ctx: SessionContext, seconds: Double, zone: PaceZone) = seconds / avgPace(ctx.paces, zone)
+
+    /** A distance as the text shows it: a decimal comma in Polish. */
+    private fun num(ctx: SessionContext, x: Double) = fmt(x).let { if (ctx.lang == Lang.PL) it.replace('.', ',') else it }
 
     // ---------- hills ----------
     //
@@ -229,12 +265,14 @@ object Generator {
         return listOf(warmup) + all.drop(1)
     }
 
-    /** Three hill formats in rotation: alternating, drop set and endurance reps. */
-    private fun hills(ctx: SessionContext): Session {
+    /** Three hill formats in rotation: alternating, drop set and endurance reps, all about 90 s uphill per rep. */
+    private fun hills(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
-        return when (ctx.variant % 3) {
+        // About 6 × 60 s uphill in a 28 km week, growing with volume and through the phase.
+        val sets = workKm * 130 * (0.75 + 0.25 * ctx.progress) / 90
+        return when (ctx.loadingLeft / 2 % 3) {
             0 -> {
-                val n = min(8, reps(3.0, 2.0, ctx))
+                val n = fit(sets, 1.0, 3..8)
                 Session(
                     WorkoutType.HILLS,
                     ctx.t("Alternating hill reps $n×(60 s + 30 s)", "Podbiegi naprzemienne $n×(60 s + 30 s)"),
@@ -254,7 +292,7 @@ object Generator {
                 )
             }
             1 -> {
-                val n = min(10, reps(5.0, 3.0, ctx))
+                val n = fit(sets, 1.0, 4..10)
                 Session(
                     WorkoutType.HILLS,
                     ctx.t("Descending hill reps $n×60 s + $n×30 s", "Podbiegi malejące $n×60 s + $n×30 s"),
@@ -269,7 +307,7 @@ object Generator {
                 )
             }
             else -> {
-                val n = min(15, reps(6.0, 5.0, ctx))
+                val n = fit(sets, 1.0, 4..12)
                 Session(
                     WorkoutType.HILLS,
                     ctx.t("Endurance hill reps $n×90 s", "Podbiegi wytrzymałościowe $n×90 s"),
@@ -283,7 +321,8 @@ object Generator {
     // ---------- running sessions ----------
     //
     // Paces are ranges around the runner's zones. Steady and over/under paces are derived from the
-    // half marathon zone. Beginners get each session's beginner version and an RPE cue.
+    // half marathon zone. Every session takes the km of hard running it may hold ([workKm]) and picks
+    // the number and length of its reps to fit. Beginners get an RPE cue.
 
     /** HM pace shifted by seconds per km: positive is slower. */
     private fun fromHalf(ctx: SessionContext, fastOffset: Double, slowOffset: Double): PaceRange {
@@ -293,11 +332,14 @@ object Generator {
     }
 
     /** Intervals: reps at or just below threshold with a walk or standing rest. */
-    private fun thresholdIntervals(ctx: SessionContext): Session {
+    private fun thresholdIntervals(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
-        val long = ctx.variant % 2 == 1
-        val metres = if (long) 1600.0 else 1000.0
-        val n = if (long) reps(3.0, 2.0, ctx) else reps(4.0, 3.0, ctx)
+        val metres = when {
+            ctx.variant % 2 == 1 && workKm >= 4.8 -> 1600.0
+            workKm >= 3.0 -> 1000.0
+            else -> 800.0
+        }
+        val n = fit(workKm, metres / 1000, 3..8)
         val label = if (metres >= 1000) "${fmt(metres / 1000)}km" else "${fmt(metres)}m"
         return Session(
             WorkoutType.INTERVALS,
@@ -310,7 +352,54 @@ object Generator {
                         n,
                         listOf(
                             s.dist(SimpleStepKind.RUN, metres, PaceZone.THRESHOLD, if (beginner(ctx)) "RPE 7–8/10" else ctx.t("Threshold pace", "Tempo progowe")),
-                            s.rest(if (long) 90.0 else 60.0, ctx.t("Walk or stand", "Marsz lub postój")),
+                            s.rest(if (metres > 1000) 90.0 else 60.0, ctx.t("Walk or stand", "Marsz lub postój")),
+                        ),
+                    ),
+                ),
+            ),
+        )
+    }
+
+    /** VO2max intervals: 3-minute reps (2-minute ones in small weeks) with a jog almost as long. The key session for 5K and 10K. */
+    private fun vo2Intervals(ctx: SessionContext, workKm: Double): Session {
+        val s = Stepper(ctx.paces)
+        val min = if (workKm >= 3 * kmIn(ctx, 180.0, PaceZone.INTERVAL)) 3 else 2
+        val n = fit(workKm, kmIn(ctx, min * 60.0, PaceZone.INTERVAL), 3..6)
+        return Session(
+            WorkoutType.INTERVALS,
+            ctx.t("$n×$min min VO2max intervals", "$n×$min min interwały VO2max"),
+            ctx.t("Hard, even reps at an effort you could hold for about 10–12 minutes. The last rep should look like the first; jog easily between them.", "Mocne, równe odcinki na wysiłku, który utrzymasz przez ok. 10–12 minut. Ostatni ma wyglądać jak pierwszy; pomiędzy nimi wolny trucht."),
+            warmCool(
+                ctx,
+                listOf(
+                    RepeatStep(
+                        n,
+                        listOf(
+                            s.time(SimpleStepKind.RUN, min * 60.0, PaceZone.INTERVAL, if (beginner(ctx)) "RPE 8–9/10" else ctx.t("Hard and even", "Mocno i równo")),
+                            s.time(SimpleStepKind.RECOVERY, min * 60.0 - 30, PaceZone.EASY, ctx.t("Jog", "Trucht")),
+                        ),
+                    ),
+                ),
+            ),
+        )
+    }
+
+    /** Fartlek on the flat: one minute quicker, one minute easy. A gentle way into speed in the base phase. */
+    private fun fartlek(ctx: SessionContext, workKm: Double): Session {
+        val s = Stepper(ctx.paces)
+        val n = fit(workKm, kmIn(ctx, 60.0, PaceZone.TEN_K), 6..10)
+        return Session(
+            WorkoutType.FARTLEK,
+            "Fartlek $n×1 min",
+            ctx.t("On the flat: one minute quicker, one minute easy, $n times. Quick but relaxed, about 7–8/10; this is play with speed, not a test.", "Po płaskim: minuta szybciej, minuta spokojnie, $n razy. Szybko, ale swobodnie, ok. 7–8/10; to zabawa szybkością, nie sprawdzian."),
+            warmCool(
+                ctx,
+                listOf(
+                    RepeatStep(
+                        n,
+                        listOf(
+                            s.time(SimpleStepKind.RUN, 60.0, PaceZone.TEN_K, if (beginner(ctx)) "RPE 7/10" else ctx.t("Quicker, relaxed", "Szybciej, swobodnie")),
+                            s.time(SimpleStepKind.RECOVERY, 60.0, PaceZone.EASY, ctx.t("Easy", "Spokojnie")),
                         ),
                     ),
                 ),
@@ -319,10 +408,10 @@ object Generator {
     }
 
     /** The short-rep variant, above threshold, mostly in 5K plans. */
-    private fun shortIntervals(ctx: SessionContext, title: String? = null): Session {
+    private fun shortIntervals(ctx: SessionContext, workKm: Double, title: String? = null): Session {
         val s = Stepper(ctx.paces)
         val metres = if (ctx.variant % 2 == 0) 200.0 else 400.0
-        val n = if (metres == 200.0) reps(8.0, 4.0, ctx) else reps(6.0, 3.0, ctx)
+        val n = fit(workKm, metres / 1000, 5..12)
         return Session(
             WorkoutType.INTERVALS,
             title ?: ctx.t("$n×${fmt(metres)} m intervals", "$n×${fmt(metres)} m interwały"),
@@ -343,9 +432,9 @@ object Generator {
     }
 
     /** Tempo: sustained running below threshold, one block or longer reps with a jog. */
-    private fun tempo(ctx: SessionContext): Session {
+    private fun tempo(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
-        val minutes = (jsRound((15 + 15 * ctx.progress) * LEVEL_SCALE.getValue(ctx.level) / 5) * 5).toInt()
+        val minutes = 5 * fit(workKm * avgPace(ctx.paces, PaceZone.THRESHOLD) / 60, 5.0, 2..6)
         if (ctx.variant % 2 == 0 || minutes < 20) {
             return Session(
                 WorkoutType.TEMPO,
@@ -374,13 +463,10 @@ object Generator {
         )
     }
 
-    /**
-     * 10 km steady state, between LT1 and LT2. The way in, building from about 6.5 km to the full
-     * 10 km, is used by beginners and by everyone in the base phase.
-     */
-    private fun steadyState(ctx: SessionContext, buildUp: Boolean = beginner(ctx)): Session {
+    /** Steady state, between LT1 and LT2: up to 10 km without a break. */
+    private fun steadyState(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
-        val km = if (buildUp) roundTo(6.5 + 3.5 * ctx.progress, 0.5) else 10.0
+        val km = (floor(workKm * 2 + 0.05) / 2).coerceIn(2.0, 10.0)
         return Session(
             WorkoutType.TEMPO,
             ctx.t("${fmt(km)} km steady run", "${fmt(km)} km tempo równe (steady)"),
@@ -389,57 +475,69 @@ object Generator {
         )
     }
 
-    /** 3–4 × 3.2 km at half marathon pace with growing recoveries; beginners 3 × 2.4 km. */
-    private fun halfPaceReps(ctx: SessionContext): Session {
+    /**
+     * Reps at goal race pace, the most specific session of a block. They grow from a few short
+     * reps to about the size that fits the week.
+     */
+    private fun racePaceReps(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
-        if (beginner(ctx)) {
-            return Session(
-                WorkoutType.INTERVALS,
-                ctx.t("3×2.4 km at half marathon pace", "3×2,4 km w tempie półmaratonu"),
-                ctx.t("Goal half marathon pace with a full 3 minutes' rest. Focus on even splits, not a fast finish.", "Docelowe tempo półmaratonu z pełnymi 3 minutami przerwy. Pilnuj równych podziałów, a nie szybkiego finiszu."),
-                warmCool(ctx, listOf(RepeatStep(3, listOf(s.dist(SimpleStepKind.RUN, 2400.0, PaceZone.HALF, ctx.t("Goal half marathon pace, even", "Docelowe tempo półmaratonu, równo")), s.rest(180.0, ctx.t("Walk or easy jog", "Marsz lub wolny trucht")))))),
-            )
+        val options = when (ctx.race) {
+            RaceDistance.FIVE_K -> listOf(3 to 0.8, 3 to 1.0, 4 to 1.0, 5 to 1.0)
+            RaceDistance.TEN_K -> listOf(3 to 1.0, 4 to 1.0, 3 to 1.5, 3 to 2.0, 4 to 2.0)
+            else -> listOf(3 to 1.0, 3 to 1.5, 3 to 2.0, 2 to 4.0, 3 to 3.0, 3 to 3.2, 4 to 3.2)
         }
-        val n = if (ctx.progress >= 0.5) 4 else 3
-        val rests = listOf(90.0, 120.0, 150.0)
-        val inner = mutableListOf<Step>()
-        for (i in 0 until n) {
-            val last = i == n - 1 && n == 4
-            inner += if (last) {
-                s.dist(SimpleStepKind.RUN, 3200.0, PaceZone.HALF, ctx.t("A touch faster: race-style finish on tired legs", "Odrobinę szybciej: finisz jak na zawodach, na zmęczonych nogach")).copy(pace = fromHalf(ctx, -8.0, -2.0))
-            } else {
-                s.dist(SimpleStepKind.RUN, 3200.0, PaceZone.HALF, ctx.t("Goal half marathon pace ±5 s", "Docelowe tempo półmaratonu ±5 s"))
-            }
-            if (i < n - 1) inner += s.rest(rests[min(i, rests.size - 1)], ctx.t("Walk or easy jog", "Marsz lub wolny trucht"))
-        }
+        val grown = workKm * (0.7 + 0.3 * ctx.progress)
+        val (n, km) = options.lastOrNull { (n, km) -> n * km <= grown + 0.2 } ?: options.first()
+        val rest = if (km >= 3) 180.0 else 120.0
+        val distance = ctx.race.label(ctx.lang)
         return Session(
             WorkoutType.INTERVALS,
-            ctx.t("$n×3.2 km at half marathon pace", "$n×3,2 km w tempie półmaratonu"),
-            ctx.t("The closest thing to a race in training. Find your rhythm in the first reps; the rests get longer as you go. A good day to practise fuelling, shoes and race kit.", "Najbliższa zawodom symulacja w treningu. Rytm złap na pierwszych odcinkach; przerwy z czasem się wydłużają. Dobry dzień, żeby przećwiczyć odżywianie, buty i strój startowy."),
-            warmCool(ctx, inner),
+            ctx.t("$n×${num(ctx, km)} km at race pace ($distance)", "$n×${num(ctx, km)} km w tempie startowym ($distance)"),
+            ctx.t("Goal race pace with a full rest between reps. Aim for even splits, not a fast finish, and learn how the pace feels. A good day to try your race shoes and fuelling.", "Docelowe tempo startowe z pełną przerwą między odcinkami. Pilnuj równych podziałów, a nie szybkiego finiszu, i zapamiętaj, jak to tempo się czuje. Dobry dzień na próbę butów startowych i odżywiania."),
+            warmCool(ctx, listOf(RepeatStep(n, listOf(s.dist(SimpleStepKind.RUN, km * 1000, ctx.race.zone, ctx.t("Goal race pace, even", "Docelowe tempo startowe, równo")), s.rest(rest, ctx.t("Walk or easy jog", "Marsz lub wolny trucht")))))),
+        )
+    }
+
+    /** Marathon pace on a weekday: one continuous stretch, or two with an easy km between, growing toward 14 km. */
+    private fun marathonPace(ctx: SessionContext, workKm: Double): Session {
+        val s = Stepper(ctx.paces)
+        val km = fit(workKm * (0.7 + 0.3 * ctx.progress), 1.0, 3..14)
+        val split = km >= 8 && ctx.loadingLeft % 8 >= 4
+        val note = if (beginner(ctx)) "RPE 5–6/10" else ctx.t("Marathon pace, relaxed", "Tempo maratonu, swobodnie")
+        val main = if (split) listOf(
+            s.dist(SimpleStepKind.RUN, km / 2 * 1000.0, PaceZone.MARATHON, note),
+            s.dist(SimpleStepKind.RECOVERY, 1000.0, PaceZone.EASY, ctx.t("Easy", "Spokojnie")),
+            s.dist(SimpleStepKind.RUN, km / 2 * 1000.0, PaceZone.MARATHON, note),
+        ) else listOf(s.dist(SimpleStepKind.RUN, km * 1000.0, PaceZone.MARATHON, note))
+        val size = if (split) "2×${km / 2}" else "$km"
+        return Session(
+            WorkoutType.TEMPO,
+            ctx.t("$size km at marathon pace", "$size km w tempie maratonu"),
+            ctx.t("Goal marathon pace until it feels ordinary. It should be comfortable at this length; if it is hard work, slow down a little. Practise drinking and gels.", "Docelowe tempo maratonu, aż stanie się zwyczajne. Na tym dystansie ma być wygodne; jeśli to ciężka praca, trochę zwolnij. Przećwicz picie i żele."),
+            warmCool(ctx, main),
         )
     }
 
     /** Over-unders: continuous km alternating just slower and just faster than HM pace. */
-    private fun overUnders(ctx: SessionContext): Session {
+    private fun overUnders(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
-        val km = if (beginner(ctx)) 6 else 10 + 2 * jsRound((if (ctx.level == Level.ADVANCED) 3 else 2) * ctx.progress).toInt()
+        val km = 2 * fit(workKm, 2.0, 2..7)
         val under = s.dist(SimpleStepKind.RUN, 1000.0, PaceZone.HALF, if (beginner(ctx)) ctx.t("Slower, RPE 5–6/10", "Wolniej, RPE 5–6/10") else ctx.t("Slower: focused, working recovery", "Wolniej: skupiony, wymagający odpoczynek"))
             .copy(pace = fromHalf(ctx, 15.0, 25.0))
         val over = s.dist(SimpleStepKind.RUN, 1000.0, PaceZone.HALF, if (beginner(ctx)) ctx.t("Faster, RPE 7.5/10", "Szybciej, RPE 7,5/10") else ctx.t("Faster: a touch quicker than race pace", "Szybciej: odrobinę szybciej niż tempo startowe"))
             .copy(pace = fromHalf(ctx, -12.0, -8.0))
         return Session(
             WorkoutType.TEMPO,
-            ctx.t("${km} km alternating slower and faster", "${km} km na przemian wolniej i szybciej"),
+            ctx.t("$km km alternating slower and faster", "$km km na przemian wolniej i szybciej"),
             ctx.t("No breaks: each kilometre alternates slightly slower and slightly faster than half marathon pace, like surges in a race. The slower kilometres are focused running, not a jog.", "Bez przerw: każdy kilometr na przemian trochę wolniej i trochę szybciej niż tempo półmaratonu, jak zrywy na zawodach. Wolniejsze kilometry to skupiony bieg, nie trucht."),
             warmCool(ctx, listOf(RepeatStep(km / 2, listOf(under, over)))),
         )
     }
 
-    /** 2 × 5 km at goal pace, 3–4 weeks out: tells you whether the goal is realistic. */
-    private fun raceReadyTest(ctx: SessionContext): Session {
+    /** Two long reps at goal pace, 3 weeks out: tells you whether the goal is realistic. */
+    private fun raceReadyTest(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
-        val km = if (beginner(ctx)) 3 else 5
+        val km = if (beginner(ctx)) 3 else jsRound(workKm / 2).toInt().coerceIn(3, 5)
         return Session(
             WorkoutType.INTERVALS,
             ctx.t("Race-readiness test 2×${km} km at half marathon pace", "Test formy startowej 2×${km} km w tempie półmaratonu"),
@@ -449,13 +547,13 @@ object Generator {
     }
 
     /**
-     * Time trial: a hard, even effort over 5 km (3 km for beginners), run in a lighter week. The
+     * Time trial: a hard, even effort over 5 km (3 km for beginners and small weeks), run in a lighter week. The
      * result shows current fitness; if it differs clearly from the plan's paces, update the recent
      * race (or the pace state) and regenerate.
      */
     private fun timeTrial(ctx: SessionContext): Session {
         val s = Stepper(ctx.paces)
-        val km = if (beginner(ctx)) 3 else 5
+        val km = if (beginner(ctx) || ctx.weekKm < 22) 3 else 5
         return Session(
             WorkoutType.TIME_TRIAL,
             ctx.t("${km} km time trial", "Test czasowy ${km} km"),
@@ -467,145 +565,212 @@ object Generator {
         )
     }
 
-    private fun sharpener(ctx: SessionContext): Session =
-        shortIntervals(ctx.copy(variant = 1, progress = 0.0, level = Level.BEGINNER), ctx.t("Pre-race sharpener 5×400 m", "Wyostrzenie przed startem 5×400 m"))
+    /** Early in race week: short and quick before a 5K or 10K, a few minutes of race pace before a longer race. */
+    private fun sharpener(ctx: SessionContext): Session {
+        if (ctx.race == RaceDistance.FIVE_K || ctx.race == RaceDistance.TEN_K) {
+            return shortIntervals(ctx.copy(variant = 1), 2.0, ctx.t("Pre-race sharpener 5×400 m", "Wyostrzenie przed startem 5×400 m"))
+        }
+        val s = Stepper(ctx.paces)
+        return Session(
+            WorkoutType.INTERVALS,
+            ctx.t("Pre-race sharpener 3×1 km", "Wyostrzenie przed startem 3×1 km"),
+            ctx.t("Three easy-feeling kilometres at goal race pace, just to remind your legs of it. Stop while you still want more.", "Trzy lekkie kilometry w docelowym tempie startowym, tylko żeby przypomnieć je nogom. Skończ, gdy chce się jeszcze."),
+            warmCool(ctx, listOf(RepeatStep(3, listOf(s.dist(SimpleStepKind.RUN, 1000.0, ctx.race.zone, ctx.t("Goal race pace, relaxed", "Docelowe tempo startowe, swobodnie")), s.time(SimpleStepKind.RECOVERY, 120.0, PaceZone.EASY, ctx.t("Jog", "Trucht")))))),
+        )
+    }
 
-    /**
-     * Two quality sessions a week at most (the long run is separate). Half marathon blocks rotate the
-     * key sessions and hold the race-ready test 3 weeks out; other distances use the general
-     * catalogue: hills early in a block, then threshold intervals and tempo, and short reps for 5K.
-     */
-    private fun qualitySessions(phase: Phase, ctx: SessionContext): List<Session> {
-        val half = ctx.race == RaceDistance.HALF
-        return when (phase) {
-            Phase.RECOVERY -> emptyList()
-            Phase.BASE -> listOf(hills(ctx), steadyState(ctx, true))
-            Phase.BUILD -> when {
-                half -> if (ctx.variant % 2 == 0) listOf(halfPaceReps(ctx), steadyState(ctx)) else listOf(overUnders(ctx), thresholdIntervals(ctx))
-                ctx.race == RaceDistance.FIVE_K -> listOf(shortIntervals(ctx), tempo(ctx))
-                else -> listOf(thresholdIntervals(ctx), if (ctx.variant % 2 == 0) tempo(ctx) else steadyState(ctx))
-            }
-            Phase.PEAK -> when {
-                half -> when {
-                    ctx.weeksToRace == 3 -> listOf(raceReadyTest(ctx), steadyState(ctx))
-                    ctx.variant % 2 == 0 -> listOf(halfPaceReps(ctx), overUnders(ctx))
-                    else -> listOf(overUnders(ctx), halfPaceReps(ctx))
-                }
-                ctx.race == RaceDistance.FIVE_K || ctx.race == RaceDistance.TEN_K -> listOf(shortIntervals(ctx), thresholdIntervals(ctx))
-                else -> listOf(tempo(ctx), thresholdIntervals(ctx))
-            }
-            Phase.TAPER -> listOf(sharpener(ctx))
+    // ---------- choosing the week's hard sessions ----------
+
+    /** A hard session the week would like: how much of the week it may take, and the least that is worth running. */
+    private class KeySession(val share: Double, val minKm: Double, val build: (Double) -> Session)
+
+    /** The most of a week that may be faster than easy, all sessions together. */
+    private fun hardShare(phase: Phase, race: RaceDistance, level: Level): Double {
+        val share = when (phase) {
+            Phase.RECOVERY -> 0.0
+            Phase.BASE -> 0.20
+            Phase.BUILD -> 0.25
+            Phase.PEAK -> if (race == RaceDistance.HALF || race == RaceDistance.MARATHON) 0.30 else 0.25
+            Phase.TAPER -> 0.20
+        }
+        return if (level == Level.BEGINNER) share * 0.8 else share
+    }
+
+    /** Km faster than easy in a list of steps. */
+    private fun hardKm(steps: List<Step>, paces: Paces): Double = steps.sumOf { st ->
+        when (st) {
+            is RepeatStep -> hardKm(st.steps, paces) * st.times
+            is SimpleStep -> if (st.kind == SimpleStepKind.RUN && st.zone != null && st.zone != PaceZone.EASY) measureSteps(listOf(st), paces).metres / 1000 else 0.0
         }
     }
 
     /**
-     * Long runs in four variants: unstructured; progression (easy → steady → race effort, in
-     * thirds); blocks of easy and steady; race pace practice. The base phase keeps them
-     * unstructured; build and peak rotate the structured ones.
+     * True when the long run of a loading week has faster parts. That is every second week of build
+     * and peak for the half and marathon (never a lighter week, which falls on multiples of four),
+     * and every fourth for shorter races, whose speed work belongs on weekdays.
      */
-    private fun longRun(km: Double, phase: Phase, ctx: SessionContext): Session {
+    private fun structuredLong(phase: Phase, ctx: SessionContext, deload: Boolean): Boolean {
+        if (deload || (phase != Phase.BUILD && phase != Phase.PEAK)) return false
+        if (ctx.race == RaceDistance.HALF && ctx.weeksToRace == 3) return false // the race-readiness test is hard enough
+        val longRace = ctx.race == RaceDistance.HALF || ctx.race == RaceDistance.MARATHON
+        // A beginner's single hard session of the week is better spent on speed before a 5K or 10K.
+        return if (longRace) ctx.loadingLeft % 2 == 1 else ctx.level != Level.BEGINNER && ctx.loadingLeft % 4 == 1
+    }
+
+    /** The week's hard sessions besides the long run, most important first. */
+    private fun keySessions(phase: Phase, ctx: SessionContext, deload: Boolean, structuredLong: Boolean): List<KeySession> {
+        val left = ctx.loadingLeft
+        val threshold = { share: Double -> KeySession(share, 2.0) { if (left / 2 % 2 == 0) tempo(ctx, it) else thresholdIntervals(ctx, it) } }
+        val steady = { share: Double -> KeySession(share, 2.5) { steadyState(ctx, it) } }
+        val vo2 = KeySession(0.09, 1.2) { vo2Intervals(ctx, it) }
+        if (deload) return if (phase == Phase.BASE) listOf(steady(0.12)) else listOf(threshold(0.12))
+        return when (phase) {
+            Phase.RECOVERY -> emptyList()
+            // Hills every other week, with fartlek on the flat between; those weeks get hill sprints
+            // after an easy run instead, so there is one contact with hills a week.
+            Phase.BASE -> listOf(
+                if (hillWeek(ctx)) KeySession(0.10, 1.5) { hills(ctx, it) } else KeySession(0.10, 1.0) { fartlek(ctx, it) },
+                steady(0.12),
+            )
+            Phase.BUILD, Phase.PEAK -> when (ctx.race) {
+                RaceDistance.FIVE_K -> when {
+                    phase == Phase.PEAK -> listOf(KeySession(0.12, 2.0) { racePaceReps(ctx, it) }, threshold(0.12))
+                    left % 2 == 0 -> listOf(vo2, threshold(0.14))
+                    else -> listOf(KeySession(0.06, 1.0) { shortIntervals(ctx, it) }, threshold(0.14))
+                }
+                RaceDistance.TEN_K -> when {
+                    phase == Phase.PEAK -> listOf(KeySession(0.15, 2.5) { racePaceReps(ctx, it) }, vo2)
+                    left % 2 == 0 -> listOf(threshold(0.15), steady(0.10))
+                    else -> listOf(vo2, threshold(0.12))
+                }
+                RaceDistance.HALF -> when {
+                    ctx.weeksToRace == 3 -> listOf(KeySession(0.24, 6.0) { raceReadyTest(ctx, it) })
+                    left % 4 == 1 -> listOf(threshold(0.14))
+                    structuredLong -> listOf(KeySession(0.16, 3.0) { racePaceReps(ctx, it) })
+                    else -> listOf(KeySession(0.17, 4.0) { overUnders(ctx, it) }, steady(0.08))
+                }
+                RaceDistance.MARATHON ->
+                    if (structuredLong) listOf(threshold(0.13))
+                    else listOf(KeySession(if (phase == Phase.PEAK) 0.24 else 0.18, 3.0) { marathonPace(ctx, it) }, threshold(0.08))
+            }
+            // One short session a week keeps the feel of race pace while volume drops.
+            Phase.TAPER -> listOf(KeySession(0.14, 2.0) { if (ctx.race == RaceDistance.MARATHON) marathonPace(ctx, it) else racePaceReps(ctx, it) })
+        }
+    }
+
+    /** Base weeks whose hill contact is a full hill session; the others have hill sprints. */
+    private fun hillWeek(ctx: SessionContext) = ctx.loadingLeft % 2 == 1
+
+    /**
+     * Long runs: mostly easy, with faster parts in some weeks of build and peak (see [structuredLong]).
+     * The faster km are sized from the week, and the steps always add up to the distance in the title.
+     */
+    private fun longRun(km: Double, phase: Phase, ctx: SessionContext, structured: Boolean): Session {
         val s = Stepper(ctx.paces)
         val metres = roundTo(km * 1000, 500.0)
         val label = "${fmt(roundTo(km, 0.5))}km"
-        val plain = Session(
-            WorkoutType.LONG,
-            ctx.t("$label long run", "$label długi bieg"),
-            ctx.t("Easy, so you can talk. Time on your feet matters, not pace.", "Spokojnie, tak by można rozmawiać. Liczy się czas na nogach, nie tempo."),
-            listOf(s.dist(SimpleStepKind.RUN, metres, PaceZone.EASY, if (beginner(ctx)) "RPE 3–4/10" else ctx.t("Easy, conversational", "Spokojnie, można rozmawiać"))),
-        )
-        if (phase != Phase.BUILD && phase != Phase.PEAK) return plain
-        val zone = ctx.race.zone
-        return when (ctx.variant % 4) {
-            1 -> {
-                // Progression in thirds. The half's version finishes near HM pace.
-                val third = roundTo(metres / 3, 100.0)
-                val finishPace = if (ctx.race == RaceDistance.HALF) {
-                    fromHalf(ctx, 0.0, 10.0)
-                } else {
-                    ctx.paces.getValue(if (zone == PaceZone.FIVE_K || zone == PaceZone.TEN_K) PaceZone.HALF else zone)
-                }
-                Session(
-                    WorkoutType.PROGRESSION,
-                    ctx.t("$label progression run", "$label bieg progresywny"),
-                    ctx.t("Start easy, gradually speed up through the middle and finish at race effort. No sudden jumps in pace and don't turn the end into a time trial: an easy start is what makes the finish possible.", "Zacznij spokojnie, stopniowo przyspieszaj w środku, skończ na wysiłku startowym. Bez nagłych skoków tempa i bez zamieniania końca w czasówkę: to spokojny początek umożliwia finisz."),
-                    listOf(
-                        s.dist(SimpleStepKind.RUN, third, PaceZone.EASY, if (beginner(ctx)) "RPE 3–4/10" else ctx.t("Easy", "Spokojnie")),
-                        s.dist(SimpleStepKind.RUN, third, PaceZone.MARATHON, if (beginner(ctx)) "RPE 5–6/10" else ctx.t("Building, comfortably hard", "Narastająco, wygodnie mocno"))
-                            .copy(pace = fromHalf(ctx, 15.0, 30.0)),
-                        s.dist(
-                            SimpleStepKind.RUN,
-                            metres - 2 * third,
-                            if (ctx.race == RaceDistance.HALF) PaceZone.HALF else PaceZone.MARATHON,
-                            if (beginner(ctx)) "RPE 7–8/10, never all-out" else ctx.t("Close to race effort", "Blisko wysiłku startowego"),
-                        ).copy(pace = finishPace),
-                    ),
-                )
+        // Runs over 90 minutes are the place to practise eating and drinking.
+        val fuel = if (metres / 1000 * avgPace(ctx.paces, PaceZone.EASY) > 90 * 60) {
+            ctx.t(" Practise fuelling: 30–40 g of carbohydrates an hour to start with.", " Przećwicz odżywianie: na początek 30–40 g węglowodanów na godzinę.")
+        } else ""
+        fun session(type: WorkoutType, en: String, pl: String, textEn: String, textPl: String, steps: List<Step>) =
+            Session(type, ctx.t("$label $en", "$label $pl"), ctx.t(textEn, textPl) + fuel, steps)
+        fun easy(m: Double) = s.dist(SimpleStepKind.RUN, m, PaceZone.EASY, if (beginner(ctx)) "RPE 3–4/10" else ctx.t("Easy", "Spokojnie"))
+
+        /** [n] fast parts of [fastM] with easy running around them; the first easy part takes the rounding. */
+        fun alternating(n: Int, fastM: Double, fast: SimpleStep): List<Step> {
+            val between = floor((metres - n * fastM) / (n + 1) / 100) * 100
+            return listOf(easy(metres - n * (fastM + between)), RepeatStep(n, listOf(fast, easy(between))))
+        }
+
+        if (!structured) {
+            return session(
+                WorkoutType.LONG, "long run", "długi bieg",
+                "Easy, so you can talk. Time on your feet matters, not pace.", "Spokojnie, tak by można rozmawiać. Liczy się czas na nogach, nie tempo.",
+                listOf(s.dist(SimpleStepKind.RUN, metres, PaceZone.EASY, if (beginner(ctx)) "RPE 3–4/10" else ctx.t("Easy, conversational", "Spokojnie, można rozmawiać"))),
+            )
+        }
+        val marathon = ctx.race == RaceDistance.MARATHON
+        val scale = if (beginner(ctx)) 0.8 else 1.0
+
+        fun racePace(): Session {
+            val total = min(ctx.weekKm * scale * (if (marathon) 0.15 + 0.05 * ctx.progress else 0.13), km * 0.45)
+            val sets = if (total >= 9) 3 else 2
+            val fastM = max(1000.0, floor(total / sets * 2 + 0.05) * 500)
+            val race = ctx.race.label(ctx.lang)
+            return session(
+                WorkoutType.LONG, "long run with race-pace segments", "długi bieg z tempem startowym",
+                "Segments at goal pace ($race) separated by easy running, finishing easy.", "Odcinki w docelowym tempie ($race) przedzielone spokojnym biegiem, na końcu spokojnie.",
+                alternating(sets, fastM, s.dist(SimpleStepKind.RUN, fastM, ctx.race.zone, ctx.t("Goal race pace", "Docelowe tempo startowe"))),
+            )
+        }
+
+        fun fastFinish(): Session {
+            val finishM = max(1000.0, floor(min(if (marathon) 4.0 else 3.0, ctx.weekKm * scale * 0.1)) * 1000)
+            return session(
+                WorkoutType.LONG, "long run with a fast finish", "długi bieg z szybkim finiszem",
+                "Easy for most of the run, then the last ${fmt(finishM / 1000)} km at half marathon effort on tired legs. Keep the start relaxed.",
+                "Przez większość biegu spokojnie, potem ostatnie ${fmt(finishM / 1000)} km w wysiłku półmaratonu na zmęczonych nogach. Start trzymaj swobodnie.",
+                listOf(easy(metres - finishM), s.dist(SimpleStepKind.RUN, finishM, PaceZone.HALF, ctx.t("Fast finish, controlled", "Szybki finisz, pod kontrolą"))),
+            )
+        }
+
+        fun surges(): Session {
+            val surgeM = kmIn(ctx, 60.0, PaceZone.HALF) * 1000
+            val lead = 2000.0
+            val n = floor((metres - lead) / 1500).toInt().coerceIn(3, 10)
+            val between = floor((metres - lead - n * surgeM) / n / 100) * 100
+            return session(
+                WorkoutType.LONG, "long run with surges", "długi bieg z przyspieszeniami",
+                "Easy running with $n one-minute surges at half marathon effort spread over the run. The surges teach your legs to change gear; between them go back to fully easy.",
+                "Spokojny bieg z $n minutowymi przyspieszeniami w wysiłku półmaratonu, rozłożonymi na cały bieg. Przyspieszenia uczą nóg zmiany biegu; pomiędzy nimi wracaj do w pełni spokojnego tempa.",
+                listOf(
+                    easy(metres - n * (surgeM + between)),
+                    RepeatStep(n, listOf(s.time(SimpleStepKind.RUN, 60.0, PaceZone.HALF, ctx.t("Surge, steady", "Przyspieszenie, równo")), easy(between))),
+                ),
+            )
+        }
+
+        fun progression(): Session {
+            val steadyM = roundTo(min(ctx.weekKm * scale * 0.08, km * 0.25) * 1000, 100.0)
+            val finishM = roundTo(min(ctx.weekKm * scale * 0.05, km * 0.15) * 1000, 100.0)
+            val half = ctx.race == RaceDistance.HALF
+            val finishPace = if (half) fromHalf(ctx, 0.0, 10.0) else ctx.paces.getValue(if (marathon) PaceZone.MARATHON else PaceZone.HALF)
+            return session(
+                WorkoutType.PROGRESSION, "progression run", "bieg progresywny",
+                "Easy for the first two thirds, then steady, then close to race effort at the end. No sudden jumps in pace and don't turn the end into a time trial: an easy start is what makes the finish possible.",
+                "Pierwsze dwie trzecie spokojnie, potem równo, a na końcu blisko wysiłku startowego. Bez nagłych skoków tempa i bez zamieniania końca w czasówkę: to spokojny początek umożliwia finisz.",
+                listOf(
+                    easy(metres - steadyM - finishM),
+                    s.dist(SimpleStepKind.RUN, steadyM, PaceZone.MARATHON, if (beginner(ctx)) "RPE 5–6/10" else ctx.t("Steady", "Równo")).copy(pace = fromHalf(ctx, 15.0, 30.0)),
+                    s.dist(SimpleStepKind.RUN, finishM, if (marathon) PaceZone.MARATHON else PaceZone.HALF, if (beginner(ctx)) ctx.t("RPE 7–8/10, never all-out", "RPE 7–8/10, nigdy na maksa") else ctx.t("Close to race effort", "Blisko wysiłku startowego")).copy(pace = finishPace),
+                ),
+            )
+        }
+
+        fun steadyBlocks(): Session {
+            val blocks = fit(ctx.weekKm * scale * 0.12, 1.5, 2..4)
+            return session(
+                WorkoutType.LONG, "long run with steady segments", "długi bieg z równymi odcinkami",
+                "Alternating easy running and steady segments (zone 3), finishing easy.", "Na przemian spokojny bieg i równe odcinki (strefa 3), na końcu spokojnie.",
+                alternating(blocks, 1500.0, s.dist(SimpleStepKind.RUN, 1500.0, PaceZone.MARATHON, ctx.t("Steady", "Równo")).copy(pace = fromHalf(ctx, 15.0, 20.0))),
+            )
+        }
+
+        return when (ctx.race) {
+            RaceDistance.MARATHON -> when {
+                phase == Phase.PEAK -> racePace()
+                ctx.loadingLeft % 8 == 5 -> surges()
+                ctx.loadingLeft % 8 == 1 -> fastFinish()
+                else -> racePace()
             }
-            2 -> {
-                val blocks = max(2, min(4, floor(km / 5).toInt()))
-                val steadyM = 1500.0
-                val easyM = roundTo((metres - blocks * steadyM) / (blocks + 1), 100.0)
-                Session(
-                    WorkoutType.LONG,
-                    ctx.t("$label long run with steady segments", "$label długi bieg z równymi odcinkami"),
-                    ctx.t("Alternating easy running and steady segments (zone 3), finishing easy.", "Na przemian spokojny bieg i równe odcinki (strefa 3), na końcu spokojnie."),
-                    listOf(
-                        s.dist(SimpleStepKind.RUN, easyM, PaceZone.EASY, ctx.t("Easy", "Spokojnie")),
-                        RepeatStep(
-                            blocks,
-                            listOf(
-                                s.dist(SimpleStepKind.RUN, steadyM, PaceZone.MARATHON, ctx.t("Steady", "Równo")).copy(pace = fromHalf(ctx, 15.0, 20.0)),
-                                s.dist(SimpleStepKind.RUN, easyM, PaceZone.EASY, ctx.t("Easy", "Spokojnie")),
-                            ),
-                        ),
-                    ),
-                )
+            RaceDistance.HALF -> when (ctx.loadingLeft % 8) {
+                1 -> racePace()
+                3 -> fastFinish()
+                5 -> progression()
+                else -> surges()
             }
-            3 -> {
-                val sets = if (ctx.race == RaceDistance.MARATHON) 3 else 2
-                val paceM = if (ctx.race == RaceDistance.MARATHON) 3000.0 else 2000.0
-                val easyM = roundTo((metres - sets * paceM) / (sets + 1), 100.0)
-                Session(
-                    WorkoutType.LONG,
-                    ctx.t("$label long run with race-pace segments", "$label długi bieg z tempem startowym"),
-                    ctx.t("Segments at goal pace (${ctx.race.label(ctx.lang)}) separated by easy running, finishing easy.", "Odcinki w docelowym tempie (${ctx.race.label(ctx.lang)}) przedzielone spokojnym biegiem, na końcu spokojnie."),
-                    listOf(
-                        s.dist(SimpleStepKind.RUN, easyM, PaceZone.EASY, ctx.t("Easy", "Spokojnie")),
-                        RepeatStep(sets, listOf(s.dist(SimpleStepKind.RUN, paceM, zone, ctx.t("Goal race pace", "Docelowe tempo startowe")), s.dist(SimpleStepKind.RUN, easyM, PaceZone.EASY, ctx.t("Easy", "Spokojnie")))),
-                    ),
-                )
-            }
-            // Variants below only for the half and marathon, where the long run is a key session.
-            0 -> when {
-                ctx.variant % 8 == 4 && (ctx.race == RaceDistance.HALF || ctx.race == RaceDistance.MARATHON) -> {
-                    // Fast finish: easy for most of the run, the last stretch at half marathon pace.
-                    val finishM = if (ctx.race == RaceDistance.MARATHON) 4000.0 else 3000.0
-                    Session(
-                        WorkoutType.LONG,
-                        ctx.t("$label long run with a fast finish", "$label długi bieg z szybkim finiszem"),
-                        ctx.t("Easy for most of the run, then the last ${fmt(finishM / 1000)} km at half marathon effort on tired legs. Keep the start relaxed.", "Przez większość biegu spokojnie, potem ostatnie ${fmt(finishM / 1000)} km w wysiłku półmaratonu na zmęczonych nogach. Start trzymaj swobodnie."),
-                        listOf(
-                            s.dist(SimpleStepKind.RUN, metres - finishM, PaceZone.EASY, ctx.t("Easy", "Spokojnie")),
-                            s.dist(SimpleStepKind.RUN, finishM, PaceZone.HALF, ctx.t("Fast finish, controlled", "Szybki finisz, pod kontrolą")),
-                        ),
-                    )
-                }
-                ctx.variant % 8 == 0 && phase == Phase.BUILD && (ctx.race == RaceDistance.HALF || ctx.race == RaceDistance.MARATHON) -> {
-                    // Hotspots: short steady surges dropped into an easy run.
-                    val n = max(3, min(6, floor(km / 3).toInt()))
-                    Session(
-                        WorkoutType.LONG,
-                        ctx.t("$label long run with surges", "$label długi bieg z przyspieszeniami"),
-                        ctx.t("Easy running with a 1-minute surge at half marathon effort every 9 minutes. The surges teach your legs to change gear; between them go back to fully easy.", "Spokojny bieg z 1-minutowym przyspieszeniem w wysiłku półmaratonu co 9 minut. Przyspieszenia uczą nóg zmiany biegu; pomiędzy nimi wracaj do w pełni spokojnego tempa."),
-                        listOf(
-                            s.time(SimpleStepKind.RUN, 900.0, PaceZone.EASY, ctx.t("Easy", "Spokojnie")),
-                            RepeatStep(n, listOf(s.time(SimpleStepKind.RUN, 60.0, PaceZone.HALF, ctx.t("Surge, steady", "Przyspieszenie, równo")), s.time(SimpleStepKind.RUN, 540.0, PaceZone.EASY, ctx.t("Easy", "Spokojnie")))),
-                        ),
-                    )
-                }
-                else -> plain
-            }
-            else -> plain
+            else -> if (ctx.loadingLeft % 8 == 1) progression() else steadyBlocks()
         }
     }
 
@@ -667,11 +832,14 @@ object Generator {
             val from = if (k == 0) 0 else blocks[k - 1].to + 1
             val to = weekOf(target.date)
             val prev = if (k == 0) null else targets[k - 1]
-            val recovery = if (prev != null) min(RECOVERY_WEEKS.getValue(prev.distance).size, to - from) else 0
+            // With races close together recovery takes at most half of the way to the next one.
+            val recovery = if (prev != null) minOf(RECOVERY_WEEKS.getValue(prev.distance).size, max(1, (to - from) / 2), to - from) else 0
             blocks += Block(target, from, to, blockPhases(to - from + 1, target, recovery, prev != null))
         }
         return blocks
     }
+
+    private const val DELOAD_FACTOR = 0.8
 
     private data class WeekVolume(val km: Double, val deload: Boolean)
 
@@ -703,9 +871,10 @@ object Generator {
      * every fourth, toward a ceiling that holds at the base volume and climbs to the block's peak
      * over the last weeks (18 for a marathon). It is never reset: tapers, recovery weeks and
      * the start of the next block leave it where it was, so a run of races builds on itself
-     * instead of starting again from a low base.
+     * instead of starting again from a low base. Lighter weeks are counted back from the taper, so
+     * the last three loading weeks of a block, with its longest runs, are never cut short.
      */
-    private fun weeklyVolumes(p: Profile, blocks: List<Block>): List<WeekVolume> {
+    private fun weeklyVolumes(p: Profile, blocks: List<Block>, afterLongRace: Set<Int>): List<WeekVolume> {
         val out = mutableListOf<WeekVolume>()
         var level = max(p.currentWeeklyKm, 10.0)
         blocks.forEachIndexed { k, b ->
@@ -726,12 +895,13 @@ object Generator {
                     Phase.RECOVERY -> out += WeekVolume(levelAtStart * recovery[recoveryIdx++], false)
                     Phase.TAPER -> out += WeekVolume(level * (taper.getOrNull(taperIdx++) ?: 0.6), false)
                     else -> {
-                        val deload = loading % 4 == 3
+                        val deload = (loading > 0 && (loadingWeeks - loading) % 4 == 0) || out.size in afterLongRace
+                        val returning = loading == 0 && recoveryIdx > 0
                         val intoRamp = loading - (loadingWeeks - ramp)
                         val ceiling = if (intoRamp <= 0 || ramp <= 2) base
                         else base + (peak - base) * min(1.0, intoRamp.toDouble() / (ramp - 2))
                         if (!deload && loading > 0) level = max(level, min(level * 1.1, ceiling))
-                        out += WeekVolume(if (deload) level * 0.8 else level, deload)
+                        out += WeekVolume(level * (if (deload) DELOAD_FACTOR else if (returning) RETURN_FACTOR else 1.0), deload)
                         loading++
                     }
                 }
@@ -748,18 +918,22 @@ object Generator {
         while (chosen.size < count && chosen.size < candidates.size) {
             var best: Weekday? = null
             var bestScore = -1
+            var bestGap = 0
             for (d in candidates) {
                 if (d in chosen) continue
                 // Rest from every hard day first; on a tie, prefer distance from other quality sessions
                 // over distance from the long run, since back-to-back sessions are the harder combination.
                 val fromQuality = (chosen.map { gap(d, it) } + 7).min()
-                val score = min(gap(d, longDay), fromQuality) * 10 + fromQuality
+                val nearest = min(gap(d, longDay), fromQuality)
+                val score = nearest * 10 + fromQuality
                 if (score > bestScore) {
                     best = d
                     bestScore = score
+                    bestGap = nearest
                 }
             }
-            if (best == null) break
+            // A second hard day needs an easy or free day on both sides; without one the week has a single hard session.
+            if (best == null || (chosen.isNotEmpty() && bestGap < 2)) break
             chosen += best
         }
         return chosen.sorted()
@@ -829,7 +1003,7 @@ object Generator {
      */
     private fun tuneUpPrimer(ctx: SessionContext, race: Race): Session {
         val s = Stepper(ctx.paces)
-        val repM = if (race.distance == RaceDistance.HALF || race.distance == RaceDistance.MARATHON) 2000.0 else 1000.0
+        val repM = if ((race.distance == RaceDistance.HALF || race.distance == RaceDistance.MARATHON) && ctx.weekKm >= 35) 2000.0 else 1000.0
         val zone = if (race.distance == RaceDistance.MARATHON) PaceZone.MARATHON else race.distance.zone
         return Session(
             WorkoutType.TEMPO,
@@ -842,7 +1016,8 @@ object Generator {
     private data class WeekContext(
         val runDays: List<Weekday>,
         val longRunDay: Weekday,
-        val qualityDays: List<Weekday>,
+        /** Most hard sessions this week, a long run with faster parts included. */
+        val maxHard: Int,
         val minEasyKm: Double,
         val ctx: SessionContext,
         val targetKm: Double,
@@ -853,12 +1028,16 @@ object Generator {
         val returning: Boolean,
         /** A lighter week that carries a time trial in place of its quality session. */
         val timeTrial: Boolean = false,
+        /** The longest training run so far: other runs stay at or under it. */
+        val longestKm: Double = longKm,
+        /** First weekday a hard session may fall on; later than Monday after a long tune-up race. */
+        val hardFrom: Weekday = 0,
     )
 
     private fun km(s: Session, paces: Paces) = measureSteps(s.steps, paces).metres / 1000
 
     /**
-     * Fills the remaining run days with easy runs so the week roughly reaches its target. An easy run
+     * Fills the remaining run days with easy runs so the week reaches its target. An easy run
      * stays well short of the long run (and at most 14 km): with few run days the week then falls
      * short of its target rather than turning easy days into extra long runs.
      */
@@ -867,19 +1046,20 @@ object Generator {
         w: WeekContext,
         days: List<Weekday>,
         finisher: Finisher? = null,
-        capKm: Double = min(14.0, w.longKm * 0.6),
+        capKm: Double = min(14.0, w.longKm * (if (w.runDays.size <= 3) 0.8 else 0.7)),
     ) {
         val used = sessions.values.sumOf { km(it, w.ctx.paces) }
         // Run days are days the runner *can* run. When the week's volume is already spent, extra days
-        // stay as rest; a week keeps at least four runs, or every available day if there are fewer.
+        // stay as rest; a week keeps at least three runs, or every available day if there are fewer.
         // Rest goes first to the day after a hard session.
-        val budgetDays = floor(max(0.0, w.targetKm - used) / w.minEasyKm).toInt()
-        val keep = min(days.size, max(budgetDays, 4 - sessions.size))
+        val budgetDays = floor(max(0.0, w.targetKm * 1.05 + 0.5 - used) / w.minEasyKm).toInt()
+        val keep = min(days.size, max(budgetDays, 3 - sessions.size))
         val hardDays = sessions.filterValues { it.type != WorkoutType.EASY }.keys
         fun afterHard(d: Weekday) = (d + 6) % 7 in hardDays
         val kept = days.sortedBy { if (afterHard(it)) 1 else 0 }.jsTake(keep).sortedBy { days.indexOf(it) }
         val each = min(max(w.minEasyKm, capKm), max(w.minEasyKm, (w.targetKm - used) / max(1, kept.size)))
-        kept.forEachIndexed { i, d -> sessions[d] = easyRun(each, w.ctx, if (i == 0) finisher else null) }
+        // Rounded down to half a kilometre: the finisher and the rounding stay inside the week's target.
+        kept.forEachIndexed { i, d -> sessions[d] = easyRun(max(w.minEasyKm, floor(each * 2) / 2), w.ctx, if (i == 0) finisher else null) }
     }
 
     private fun shakeout(w: WeekContext) = easyRun(min(5.0, w.minEasyKm), w.ctx, Finisher.STRIDES)
@@ -931,12 +1111,56 @@ object Generator {
             fillEasy(sessions, w, w.runDays.filter { it !in sessions })
             return sessions
         }
-        sessions[w.longRunDay] = longRun(w.longKm, w.phase, w.ctx)
-        val quality = (if (w.timeTrial) listOf(timeTrial(w.ctx)) else qualitySessions(w.phase, w.ctx))
-            .take(min(if (w.deload) 1 else Int.MAX_VALUE, w.qualityDays.size))
-        quality.forEachIndexed { i, q -> sessions[w.qualityDays[i]] = q }
-        fillEasy(sessions, w, w.runDays.filter { it !in sessions }, if (w.phase == Phase.BASE) Finisher.HILL_SPRINTS else Finisher.STRIDES)
+        val structured = w.maxHard > 0 && w.targetKm >= MIN_KM_FOR_QUALITY && structuredLong(w.phase, w.ctx, w.deload)
+        val long = longRun(w.longKm, w.phase, w.ctx, structured)
+        sessions[w.longRunDay] = long
+        val hard = hardSessions(w, long, structured)
+        val days = pickQualityDays(w.runDays.filter { it >= w.hardFrom || it == w.longRunDay }, w.longRunDay, hard.size)
+        days.zip(hard).forEach { (day, q) -> sessions[day] = q }
+        val hillSprints = !w.deload && if (w.phase == Phase.BASE) !hillWeek(w.ctx) else w.phase != Phase.TAPER && w.ctx.loadingLeft % 4 == 2
+        fillEasy(sessions, w, w.runDays.filter { it !in sessions }, if (hillSprints) Finisher.HILL_SPRINTS else Finisher.STRIDES)
         return sessions
+    }
+
+    /**
+     * The week's hard sessions besides the long run, cut to size. Three limits hold: the share of the
+     * week that may be faster than easy, the km the long run and the easy runs leave free, and the
+     * longest run so far. A session that would shrink below its useful minimum is left out, and its
+     * day becomes an easy run.
+     */
+    private fun hardSessions(w: WeekContext, long: Session, structured: Boolean): List<Session> {
+        val paces = w.ctx.paces
+        val slots = min(w.maxHard - (if (structured) 1 else 0), if (w.deload) 1 else 2)
+        val others = w.runDays.count { it != w.longRunDay }
+        if (slots <= 0 || others < 2 || w.targetKm < MIN_KM_FOR_QUALITY) return emptyList()
+        if (w.timeTrial) return listOf(timeTrial(w.ctx))
+        var hardLeft = w.targetKm * hardShare(w.phase, w.ctx.race, w.ctx.level) - hardKm(long.steps, paces)
+        var kmLeft = w.targetKm * 1.03 - km(long, paces)
+        val out = mutableListOf<Session>()
+        val scale = if (w.ctx.level == Level.BEGINNER) 0.8 else 1.0
+        // Four runs a week where the days allow it; a small week gives up one easy run rather than its only hard session.
+        fun add(key: KeySession, easyRuns: Int): Boolean {
+            val room = min(kmLeft - easyRuns * w.minEasyKm, max(w.longestKm, w.longKm))
+            var work = min(w.targetKm * key.share * scale, hardLeft)
+            var session = key.build(work)
+            val least = key.minKm * scale
+            while (km(session, paces) > room && work >= least) {
+                work *= 0.9
+                session = key.build(work)
+            }
+            // Sessions round up to whole reps, so the result is checked too, with half a km of slack.
+            if (work < least || km(session, paces) > room || hardKm(session.steps, paces) > hardLeft + 0.5) return false
+            out += session
+            hardLeft -= hardKm(session.steps, paces)
+            kmLeft -= km(session, paces)
+            return true
+        }
+        val keys = keySessions(w.phase, w.ctx, w.deload, structured)
+        for (key in keys) {
+            if (out.size < min(slots, others - 1)) add(key, min(others - out.size - 1, max(1, 2 - out.size)))
+        }
+        if (out.isEmpty() && others > 2) for (key in keys) if (add(key, 1)) break
+        return out
     }
 
     /**
@@ -975,7 +1199,10 @@ object Generator {
         val paces = if (state != null) PaceStates.paces(state) else PaceMath.planPaces(profile.recentRace)
         val firstMonday = Dates.mondayOf(profile.startDate)
         val blocks = buildBlocks(profile, firstMonday)
-        val volumes = weeklyVolumes(profile, blocks)
+        // The week after a half or marathon run as a tune-up is a lighter one, with any hard session late in it.
+        val afterLongRaces = races.filter { it.priority == RacePriority.B && it.distance.metres > 20000 }
+            .map { Dates.daysBetween(firstMonday, Dates.mondayOf(it.date)) / 7 + 1 }.toSet()
+        val volumes = weeklyVolumes(profile, blocks, afterLongRaces)
 
         // With a pace state, fitness grows through the plan: each loading week (base, build, peak)
         // adds an equal share of the expected gain, so paces get a little faster week by week.
@@ -995,7 +1222,8 @@ object Generator {
         // Weeks are numbered from the plan's first week; alternate days apply to every second one.
         fun runDaysFor(w: Int) = daySet(if (profile.altRunDays != null && w % 2 == 1) profile.altRunDays else profile.runDays)
         val usualDays = max(profile.runDays.size, profile.altRunDays?.size ?: 0)
-        val minEasyKm = if (profile.level == Level.BEGINNER) 3.0 else 5.0
+        // The shortest easy run grows with the week, so small weeks are not filled past their target.
+        fun minEasyKm(weekKm: Double) = if (profile.level == Level.BEGINNER) 3.0 else (floor(weekKm / 8 * 2) / 2).coerceIn(3.0, 5.0)
         val raceByWeek = races.associateBy { Dates.mondayOf(it.date) }
 
         val weeks = mutableListOf<PlanWeek>()
@@ -1007,14 +1235,14 @@ object Generator {
             val longCap = LONG_RUN_CAP_KM.getValue(block.target.distance) *
                 (if (profile.level == Level.BEGINNER && block.target.distance == RaceDistance.MARATHON) 0.94 else 1.0)
             val blockPeakKm = volumes.subList(block.from, block.to + 1).maxOf { it.km }
-            if (k > 0) prevLong = min(prevLong * 0.85, longCap)
+            if (k > 0) prevLong = min(prevLong * LONG_RUN_KEPT.getValue(blocks[k - 1].target.distance), longCap)
+            val loadingWeeks = block.phases.count { it == Phase.BASE || it == Phase.BUILD || it == Phase.PEAK }
             block.phases.forEachIndexed { i, phase ->
                 val w = block.from + i
                 val start = Dates.addDays(firstMonday, w * 7)
                 // Time off: drop blocked days and lay the week out on the days that are left. The long
                 // run keeps its day when free, otherwise moves to the latest free day.
                 val allRunDays = runDaysFor(w)
-                val qualityCount = if (profile.level == Level.BEGINNER || allRunDays.size < 4) 1 else 2
                 val resumeFrom = opts.resumeFrom
                 val resumeWeek = resumeFrom != null && resumeFrom > start && Dates.mondayOf(resumeFrom) == start
                 // Days free of time off set the week's volume; a resumed week then only uses the days still ahead.
@@ -1022,14 +1250,14 @@ object Generator {
                 val runDays = if (resumeWeek) freeDays.filter { Dates.addDays(start, it) >= resumeFrom!! } else freeDays
                 val blockedDays = allRunDays.size - freeDays.size
                 val longRunDay = if (profile.longRunDay in runDays) profile.longRunDay else runDays.lastOrNull() ?: profile.longRunDay
-                val qualityDays = pickQualityDays(runDays, longRunDay, min(qualityCount, max(0, runDays.size - 2)))
                 // Coming back from a week or more off: only easy running, and less of it.
                 val returning = runDays.any { isReturnDay(profile, Dates.addDays(start, it)) }
                 val (plannedKm, plannedDeload) = volumes[w]
+                val afterLongRace = w in afterLongRaces
                 val deload = plannedDeload || returning
                 // Fewer run days than usual (alternate weeks) means a little less volume; time off removes its share.
                 val dayFactor = (freeDays.size.toDouble() / allRunDays.size) * min(1.0, (allRunDays.size + 1).toDouble() / (usualDays + 1))
-                val targetKm = roundTo(plannedKm * dayFactor * (if (returning && !plannedDeload) 0.8 else 1.0), 1.0)
+                val targetKm = roundTo(plannedKm * dayFactor * (if (returning && !plannedDeload) DELOAD_FACTOR else 1.0), 1.0)
                 val fitness = fitnessAt(w)
                 weeks += PlanWeek(w, start, phase, deload, targetKm, block.target.id, fitness?.first, fitness?.second)
                 val weekPaces = pacesFor(w, goalOf(block.target))
@@ -1040,23 +1268,31 @@ object Generator {
                     paces = weekPaces,
                     race = block.target.distance,
                     level = profile.level,
-                    progress = if (phaseLen > 1) (i - phaseStart).toDouble() / (phaseLen - 1) else 1.0,
+                    progress = if (phaseLen > 1 && phase != Phase.TAPER) (i - phaseStart).toDouble() / (phaseLen - 1) else 1.0,
                     variant = w,
                     weeksToRace = block.to - w,
+                    weekKm = targetKm,
+                    loadingLeft = loadingWeeks - block.phases.take(i).count { it == Phase.BASE || it == Phase.BUILD || it == Phase.PEAK },
                     lang = opts.lang,
                 )
 
-                // Long run: grows by up to 1.5 km a loading week toward the race cap, never above half the week.
+                // Long run: grows by up to 10 % and 1.5 km a loading week toward the race cap. It stays under
+                // half the week, a little more late in a marathon block, and under about three hours.
+                val minEasyKm = minEasyKm(targetKm)
+                val longShare = if (block.target.distance == RaceDistance.MARATHON && profile.level != Level.BEGINNER) {
+                    when (phase) { Phase.BUILD -> 0.55; Phase.PEAK -> 0.58; else -> 0.5 }
+                } else 0.5
+                val limit = floor(minOf(longCap, targetKm * longShare, LONG_RUN_MAX_SEC / avgPace(weekPaces, PaceZone.EASY)) * 2) / 2
                 val longKm: Double
                 if (phase == Phase.RECOVERY) {
-                    longKm = max(minEasyKm, prevLong * 0.6)
+                    longKm = max(minEasyKm, min(limit, prevLong * 0.7))
                 } else if (phase == Phase.TAPER) {
-                    longKm = max(minEasyKm, prevLong * targetKm / blockPeakKm)
+                    longKm = max(minEasyKm, min(limit, prevLong * targetKm / blockPeakKm * 0.85))
                 } else if (deload || blockedDays > 0) {
-                    longKm = prevLong * (if (deload) 0.8 else 1.0)
+                    longKm = max(minEasyKm, min(limit, prevLong * (if (deload) DELOAD_FACTOR else 1.0)))
                 } else {
-                    longKm = min(longCap, max(prevLong, min(prevLong + 1.5, targetKm * 0.5)))
-                    prevLong = longKm
+                    longKm = max(minEasyKm, min(limit, floor(min(prevLong * 1.1, prevLong + 1.5) * 2) / 2))
+                    prevLong = max(prevLong, longKm)
                 }
 
                 // The week being resumed: only the volume that is left goes on its remaining days.
@@ -1070,10 +1306,18 @@ object Generator {
                 }
                 // A time trial in a lighter build week, at most one every 7 weeks, never in the last 4 weeks before the race.
                 val race = raceByWeek[start]
-                val timeTrial = opts.timeTrials && plannedDeload && !returning && !resumeWeek && race == null && phase == Phase.BUILD &&
-                    qualityDays.isNotEmpty() && ctx.weeksToRace >= 4 && w - lastTrialWeek >= 7
+                val timeTrial = opts.timeTrials && plannedDeload && !returning && !resumeWeek && !afterLongRace && race == null && phase == Phase.BUILD &&
+                    runDays.size >= 3 && targetKm >= MIN_KM_FOR_QUALITY && ctx.weeksToRace >= 4 && w - lastTrialWeek >= 7
                 if (timeTrial) lastTrialWeek = w
-                val wc = WeekContext(runDays, longRunDay, qualityDays, minEasyKm, ctx, sessionKm, phase, deload, if (returning) longKm * 0.7 else longKm, returning, timeTrial)
+                // After a marathon the first week has no running until Thursday.
+                val restFirst = k > 0 && i == 0 && phase == Phase.RECOVERY && blocks[k - 1].target.distance == RaceDistance.MARATHON
+                val wc = WeekContext(
+                    runDays = if (restFirst) runDays.filter { it >= 3 }.ifEmpty { runDays } else runDays,
+                    longRunDay = longRunDay, maxHard = if (profile.level == Level.BEGINNER) 1 else 2, minEasyKm = minEasyKm,
+                    ctx = ctx, targetKm = sessionKm, phase = phase, deload = deload,
+                    longKm = if (returning) max(minEasyKm, longKm * 0.7) else longKm, returning = returning, timeTrial = timeTrial,
+                    longestKm = prevLong, hardFrom = if (afterLongRace) 3 else 0,
+                )
                 var sessions = when {
                     runDays.isEmpty() && race == null -> LinkedHashMap()
                     race == block.target -> targetRaceWeek(wc, race, weekPaces)
@@ -1095,7 +1339,7 @@ object Generator {
 
         val sorted = workouts.sortedBy { it.date }
         val support = Strength.build(profile, weeks, sorted, opts.lang, opts.newId, opts.resumeFrom ?: profile.startDate)
-        return Plan(opts.now().toString(), profile, paces, weeks, sorted, supportSessions = support)
+        return Plan(opts.now().toString(), profile, paces, weeks, sorted, supportSessions = support, rules = RULES)
     }
 
     /** Recomputes distance and duration after a workout's steps were edited. */

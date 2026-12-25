@@ -196,7 +196,12 @@ data class Plan(
     val recovery: List<RecoveryPeriod>? = null,
     /** Strength and mobility sessions (not workouts: no distance, not in mileage or the plan check). */
     val supportSessions: List<SupportSession>? = null,
-)
+    /** Version of the training rules the plan was made with ([Generator.RULES]); null in plans from before it was recorded. */
+    val rules: Int? = null,
+) {
+    /** True when the app has newer training rules than this plan; regenerating brings them in. */
+    val hasOldRules: Boolean get() = (rules ?: 1) < Generator.RULES
+}
 
 /** A completed run, normalised from Garmin's activity summary. */
 @Serializable

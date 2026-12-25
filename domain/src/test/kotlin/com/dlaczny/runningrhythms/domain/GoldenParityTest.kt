@@ -19,47 +19,14 @@ import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.fail
 
 /**
- * Parity with the reference implementation: the golden files hold plans made by the original TypeScript generator
- * (shared/generator.ts and shared/fitness.ts) for fixed inputs. The Kotlin port must produce the
- * same plans, apart from the random workout ids and the creation time.
+ * The fitness estimate against the reference implementation it was ported from. The plan generator
+ * left its reference behind when its training rules changed; PlanStandardsTest guards it now.
  */
 class GoldenParityTest {
     private val json = Json { explicitNulls = false; ignoreUnknownKeys = false }
 
     private fun golden(name: String): JsonObject =
         json.parseToJsonElement(javaClass.getResource("/golden/$name")!!.readText()).jsonObject
-
-    @TestFactory
-    fun `plans match the reference implementation`(): List<DynamicTest> {
-        // "season" and "close-races" hold tune-up (B) races, whose weeks were rebuilt on purpose:
-        // the race replaces the long run and gets a warm-up and a pace rehearsal (see SeasonTest).
-        // "marathon-beginner-timeoff-alt" has a goal slower than its fitness; goals are now a minimum
-        // and no longer slow the plan down (see GoalMinimumTest).
-        // "half-intermediate", "10k-then-half" and "resume-midweek" differ in weekly volume only: it now
-        // climbs toward a ceiling over the last weeks and is never reset between races (see ContinuousVolumeTest).
-        val names = listOf(
-            "5k-advanced-7days",
-        )
-        return names.map { name ->
-            DynamicTest.dynamicTest(name) {
-                val g = golden("plan-$name.json")
-                val profile = json.decodeFromJsonElement<Profile>(g.getValue("profile"))
-                val opts = (g["opts"] as? JsonObject)?.let { o ->
-                    GenerateOptions(
-                        resumeFrom = o["resumeFrom"]?.jsonPrimitive?.content,
-                        done = o["done"]?.jsonArray?.map { DoneRun(it.jsonObject.getValue("date").jsonPrimitive.content, it.jsonObject.getValue("km").jsonPrimitive.double) }.orEmpty(),
-                    )
-                } ?: GenerateOptions()
-                // The reference generator has no time trials (see TimeTrialTest).
-                val plan = Generator.generatePlan(profile, opts.copy(lang = Lang.PL, timeTrials = false))
-                val expected = withoutVolatile(g.getValue("plan"))
-                val actual = withoutVolatile(json.encodeToJsonElement(plan))
-                assertSameJson(expected, actual, "plan")
-                // And the golden plan reads back into the Kotlin model .
-                json.decodeFromJsonElement<Plan>(g.getValue("plan"))
-            }
-        }
-    }
 
     @TestFactory
     fun `fitness estimate matches the reference implementation`(): List<DynamicTest> {
@@ -74,13 +41,6 @@ class GoldenParityTest {
                 assertSameJson(g.getValue("empty"), json.encodeToJsonElement(Fitness.estimate(emptyList(), today)), "empty")
             },
         )
-    }
-
-    /** Drops workout ids and the creation time, which are random or time-dependent. */
-    private fun withoutVolatile(e: JsonElement): JsonElement {
-        val o = e.jsonObject
-        val workouts = JsonArray(o.getValue("workouts").jsonArray.map { w -> JsonObject(w.jsonObject - "id") })
-        return JsonObject(o - "createdAt" + ("workouts" to workouts))
     }
 
     private fun assertSameJson(expected: JsonElement, actual: JsonElement, path: String) {
