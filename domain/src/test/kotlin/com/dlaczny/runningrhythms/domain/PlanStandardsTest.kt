@@ -86,6 +86,17 @@ class PlanStandardsTest {
     }
 
     @Test
+    fun `half and marathon plans have VO2max intervals in the build phase only`() {
+        for (c in cases.filter { (it.name.startsWith("HALF") || it.name.startsWith("MARATHON")) && it.plan.profile.level != Level.BEGINNER }) {
+            val with = c.plan.weeks.filter { w -> c.plan.week(w).any { "VO2max" in it.title } }
+            assertTrue(with.all { it.phase == Phase.BUILD && !it.deload }, c.name)
+            assertTrue(with.zipWithNext().all { (a, b) -> b.index - a.index >= 2 }, "${c.name}: weeks ${with.map { it.index }}")
+            val build = c.plan.weeks.count { it.phase == Phase.BUILD && !it.deload }
+            if (build >= 4 && c.plan.profile.currentWeeklyKm >= 20) assertTrue(with.isNotEmpty(), "${c.name}: none in $build build weeks")
+        }
+    }
+
+    @Test
     fun `no training run is much longer than the longest one before it`() {
         for (c in cases.filter { !it.name.startsWith("season") }) {
             var longest = c.plan.profile.longestRecentRunKm
