@@ -56,7 +56,7 @@ object Generator {
      * Version of the training rules in this file. A plan made with older rules (or none recorded)
      * works as before, but the app offers to regenerate it. Raise it when the rules change noticeably.
      */
-    const val RULES = 2
+    const val RULES = 3
 
     /** Volume factors relative to peak, the last entry being race week. */
     private val TAPER_WEEKS = mapOf(
@@ -360,7 +360,7 @@ object Generator {
         )
     }
 
-    /** VO2max intervals: 3-minute reps (2-minute ones in small weeks) with a jog almost as long. The key session for 5K and 10K. */
+    /** VO2max intervals: 3-minute reps (2-minute ones in small weeks) with a jog almost as long. The key session for 5K and 10K, a now-and-then one for longer races. */
     private fun vo2Intervals(ctx: SessionContext, workKm: Double): Session {
         val s = Stepper(ctx.paces)
         val min = if (workKm >= 3 * kmIn(ctx, 180.0, PaceZone.INTERVAL)) 3 else 2
@@ -645,17 +645,32 @@ object Generator {
                 }
                 RaceDistance.HALF -> when {
                     ctx.weeksToRace == 3 -> listOf(KeySession(0.24, 6.0) { raceReadyTest(ctx, it) })
+                    // The threshold run only steps in where the intervals don't fit.
+                    vo2Week(phase, ctx) -> listOf(vo2, if (structuredLong) threshold(0.14) else steady(0.08))
                     left % 4 == 1 -> listOf(threshold(0.14))
                     structuredLong -> listOf(KeySession(0.16, 3.0) { racePaceReps(ctx, it) })
                     else -> listOf(KeySession(0.17, 4.0) { overUnders(ctx, it) }, steady(0.08))
                 }
-                RaceDistance.MARATHON ->
-                    if (structuredLong) listOf(threshold(0.13))
-                    else listOf(KeySession(if (phase == Phase.PEAK) 0.24 else 0.18, 3.0) { marathonPace(ctx, it) }, threshold(0.08))
+                RaceDistance.MARATHON -> when {
+                    vo2Week(phase, ctx) -> listOf(vo2, threshold(0.13))
+                    structuredLong -> listOf(threshold(0.13))
+                    else -> listOf(KeySession(if (phase == Phase.PEAK) 0.24 else 0.18, 3.0) { marathonPace(ctx, it) }, threshold(0.08))
+                }
             }
             // One short session a week keeps the feel of race pace while volume drops.
             Phase.TAPER -> listOf(KeySession(0.14, 2.0) { if (ctx.race == RaceDistance.MARATHON) marathonPace(ctx, it) else racePaceReps(ctx, it) })
         }
+    }
+
+    /**
+     * Build weeks of a half or marathon plan with VO2max intervals: about every third week before a
+     * half and every fourth before a marathon, where threshold and race pace matter more. Lighter
+     * weeks fall on multiples of four, so none of these are lost to them.
+     */
+    private fun vo2Week(phase: Phase, ctx: SessionContext) = phase == Phase.BUILD && when (ctx.race) {
+        RaceDistance.HALF -> ctx.loadingLeft % 12 in setOf(3, 6, 9, 11)
+        RaceDistance.MARATHON -> ctx.loadingLeft % 4 == 1
+        else -> false
     }
 
     /** Base weeks whose hill contact is a full hill session; the others have hill sprints. */
