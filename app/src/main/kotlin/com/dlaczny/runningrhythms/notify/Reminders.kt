@@ -177,7 +177,7 @@ object Reminders {
         val done = Notifications.newlyDone(before, after, Dates.today())
         val runs = if (done.isEmpty()) emptyMap() else app.repository.activities().associateBy { it.id }
         for (w in done) {
-            val run = runs[w.completedActivityId] ?: continue
+            val run = w.run(runs) ?: continue
             post(app, Kind.DONE, Txt.s(R.string.notif_done_title, w.title), Compare.compare(w, run, currentLang()).summary, toWorkout(w), tag = w.id)
         }
         // The reminder of a workout that is done has served its purpose.

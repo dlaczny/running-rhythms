@@ -15,6 +15,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,6 +88,9 @@ fun GarminScreen(state: GarminState, activities: List<Activity>, lastSync: Strin
                 Muted(lastSync?.let { stringResource(R.string.gar_last_sync, fmtSyncTime(it)) } ?: stringResource(R.string.gar_no_sync))
             }
             PrimaryButton(busy ?: stringResource(R.string.gar_sync_runs), { model.syncRuns() }, enabled = busy == null)
+            val watch by model.watch.collectAsState()
+            LaunchedEffect(Unit) { model.reloadWatch() }
+            ListCard(listOf({ ListRow(stringResource(R.string.gar_auto_send), stringResource(R.string.gar_auto_send_sub, watch.days)) { Toggle(watch.autoSend, model::setAutoSend) } }))
             SecondaryButton(stringResource(R.string.common_push_7), { model.pushUpcoming(7) }, enabled = busy == null)
             SecondaryButton(stringResource(R.string.gar_disconnect), { model.signOut() }, enabled = busy == null)
         }

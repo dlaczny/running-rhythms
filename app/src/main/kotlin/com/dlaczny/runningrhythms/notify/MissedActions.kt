@@ -41,7 +41,7 @@ object MissedActions {
         val undo = button(app, UNDO, id, w.date, Txt.s(R.string.common_undo))
         when (intent.action) {
             MOVE -> {
-                val moved = w.copy(date = date)
+                val moved = w.movedTo(date)
                 repo.saveWorkouts(listOf(moved), summary = Txt.s(R.string.log_notif_move, w.title, fmtDayDot(date)), alwaysLog = true)
                 Reminders.missedHandled(app, Txt.s(R.string.notif_moved_title, fmtDayDot(date)), moved, undo)
             }
@@ -51,10 +51,9 @@ object MissedActions {
                 Reminders.missedHandled(app, Txt.s(R.string.notif_skipped_title), skipped, undo)
             }
             UNDO -> {
-                repo.saveWorkouts(listOf(w.copy(date = date, skipped = null)), summary = Txt.s(R.string.log_notif_undo, w.title), alwaysLog = true)
+                repo.saveWorkouts(listOf(w.movedTo(date).copy(skipped = null)), summary = Txt.s(R.string.log_notif_undo, w.title), alwaysLog = true)
                 Reminders.dismissMissed(app)
             }
         }
-        if (w.garmin != null) GarminDateWorker.enqueue(app, id)
     }
 }

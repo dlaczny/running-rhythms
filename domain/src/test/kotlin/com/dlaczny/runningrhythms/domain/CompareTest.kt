@@ -64,6 +64,24 @@ class CompareTest {
     }
 
     @Test
+    fun `an extra lap at the end does not stop the comparison`() {
+        val w = plan.workouts.first { it.type == WorkoutType.INTERVALS || it.type == WorkoutType.TEMPO }
+        val c = Compare.compare(w, run(1, w, laps = lapsFor(w) + Lap(230.0, 90.0)))
+        assertEquals(Compare.flatten(w.steps).size, c.steps.size)
+        assertTrue(c.steps.filter { it.verdict != null }.all { it.verdict == "ok" })
+    }
+
+    @Test
+    fun `a step split by a pressed lap button is put together again`() {
+        fun step(km: Double) = SimpleStep(SimpleStepKind.RUN, distanceM = km * 1000, pace = PaceRange(295, 305))
+        val w = Workout("s", "2027-02-02", WorkoutType.TEMPO, "Tempo", "", listOf(step(2.0), step(3.0), step(1.0)), 6.0, 1800.0)
+        fun lap(km: Double, index: Int) = Lap(km * 1000, km * 300, stepIndex = index)
+        // Garmin numbers the steps and gives both parts of a split one the same number.
+        val c = Compare.compare(w, run(1, w, laps = listOf(lap(2.0, 0), lap(1.4, 1), lap(1.6, 1), lap(1.0, 2))))
+        assertEquals(listOf("ok", "ok", "ok"), c.steps.map { it.verdict })
+    }
+
+    @Test
     fun `a missed quality session moves to a free day, a missed easy run is skipped`() {
         val today = "2027-02-03"
         val quality = plan.workouts.first { it.date < today && it.date > "2027-01-24" && it.type != WorkoutType.EASY && it.raceId == null }

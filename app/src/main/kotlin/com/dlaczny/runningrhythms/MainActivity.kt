@@ -122,12 +122,12 @@ class MainActivity : ComponentActivity() {
 private enum class Tab(@StringRes val label: Int) { TODAY(R.string.tab_today), CALENDAR(R.string.tab_calendar), PLAN(R.string.tab_plan), RACES(R.string.tab_races), PROGRESS(R.string.tab_progress) }
 
 /** Screens that open over the tabs. */
-private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, SHOES, SUPPORT, EXERCISES, BEST_TIME }
+private enum class Over { SETTINGS, GARMIN, HOST, HR, GUIDE, WEEKLY, REMINDERS, SHOES, SUPPORT, EXERCISES, BEST_TIME, BACKUP, CHANGES }
 
 @Composable
 private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
     val scope = rememberCoroutineScope()
-    val model = remember { AppModel(app.repository, app.garminClient, app.garmin, app.activitySync, scope) }
+    val model = remember { AppModel(app.repository, app.garminClient, app.garmin, app.activitySync, app.garminCalendar, runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull().orEmpty(), scope) }
     val plan by model.plan.collectAsState()
     val loaded by model.loaded.collectAsState()
     val activities by model.activities.collectAsState()
@@ -264,7 +264,7 @@ private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
                         onDone = { wizard = null; goTo(Tab.TODAY, null) },
                         onCancel = { wizard = null },
                     )
-                    open != null -> WorkoutScreen(open, activities.firstOrNull { it.id == open.completedActivityId }, garmin, model, busy, back)
+                    open != null -> WorkoutScreen(open, remember(open, activities) { open.run(activities.associateBy { it.id }) }, garmin, model, busy, back)
                     session != null -> com.dlaczny.runningrhythms.ui.SupportSessionScreen(session, plan!!, model, busy, back)
                     top == Over.SUPPORT -> com.dlaczny.runningrhythms.ui.SupportSettingsScreen(plan, model, onLibrary = { over = over + Over.EXERCISES }, onBack = back)
                     top == Over.EXERCISES -> com.dlaczny.runningrhythms.ui.ExerciseLibraryScreen(plan, back)
@@ -273,12 +273,14 @@ private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
                     top == Over.GUIDE -> GuideScreen(back)
                     top == Over.REMINDERS -> com.dlaczny.runningrhythms.ui.RemindersScreen(model, back, onBestTime = { over = over + Over.BEST_TIME })
                     top == Over.BEST_TIME -> com.dlaczny.runningrhythms.ui.BestTimeScreen(plan, model, app.bestTimes, back)
+                    top == Over.BACKUP -> com.dlaczny.runningrhythms.ui.BackupScreen(model, busy, back)
+                    top == Over.CHANGES -> com.dlaczny.runningrhythms.ui.ChangesScreen(model, busy, back)
                     top == Over.HOST -> HostServerScreen(app.host, back)
                     top == Over.HR -> HrZonesScreen(athlete, garmin.signedIn, model, busy, back)
                     top == Over.GARMIN -> GarminScreen(garmin, activities, lastSync, model, busy, back)
                     top == Over.SETTINGS -> SettingsScreen(
                         plan, garmin, lastSync, model, busy, back,
-                        onGarmin = { over = over + Over.GARMIN }, onHost = { over = over + Over.HOST }, onReminders = { over = over + Over.REMINDERS }, onEditPlan = { wizard = "edit" }, onHrZones = { over = over + Over.HR }, onGuide = { over = over + Over.GUIDE }, onShoes = { over = over + Over.SHOES }, onSupport = { over = over + Over.SUPPORT }, onBestTime = { over = over + Over.BEST_TIME },
+                        onGarmin = { over = over + Over.GARMIN }, onHost = { over = over + Over.HOST }, onReminders = { over = over + Over.REMINDERS }, onEditPlan = { wizard = "edit" }, onHrZones = { over = over + Over.HR }, onGuide = { over = over + Over.GUIDE }, onShoes = { over = over + Over.SHOES }, onSupport = { over = over + Over.SUPPORT }, onBestTime = { over = over + Over.BEST_TIME }, onBackup = { over = over + Over.BACKUP }, onChanges = { over = over + Over.CHANGES },
                     )
                     else -> tabStates.SaveableStateProvider(tabVisit) {
                         when (tab) {
@@ -290,7 +292,7 @@ private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
                             Tab.CALENDAR -> CalendarScreen(plan, model, busy, calendarWeek, onOpen = { openWorkoutId = it.id }, onNewPlan = { wizard = "new" }, onSupport = { openSupportId = it.id })
                             Tab.RACES -> RacesScreen(plan, races, activities, athlete, model, busy)
                             Tab.PLAN -> PlanScreen(plan, model, onWeek = { goTo(Tab.CALENDAR, it) }, onEdit = { wizard = "edit" }, onNew = { wizard = "new" }, onIllness = { model.reportIllness(it) }, onEndIllness = { model.endIllness(it) }, onTimeOff = { i, r -> model.changeTimeOff(i, r) })
-                            Tab.PROGRESS -> ProgressScreen(plan, activities, model.athlete.collectAsState().value, onOpen = { openWorkoutId = it.id }, onWeekly = { over = listOf(Over.WEEKLY) }, onReplanFromActual = { model.regenerateFromActual(it) }, insights = model.insights.collectAsState().value, onAcceptPace = { model.acceptPaceOffer(it) }, onDeclinePace = { o, r -> model.declinePaceOffer(o, r) })
+                            Tab.PROGRESS -> ProgressScreen(raceOffer = { com.dlaczny.runningrhythms.ui.RaceOfferCard(model, busy) }, plan = plan, activities = activities, athlete = model.athlete.collectAsState().value, onOpen = { openWorkoutId = it.id }, onWeekly = { over = listOf(Over.WEEKLY) }, onReplanFromActual = { model.regenerateFromActual(it) }, insights = model.insights.collectAsState().value, onAcceptPace = { model.acceptPaceOffer(it) }, onDeclinePace = { o, r -> model.declinePaceOffer(o, r) })
                         }
                     }
                 }

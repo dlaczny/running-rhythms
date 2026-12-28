@@ -2,6 +2,7 @@ package com.dlaczny.runningrhythms.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -31,6 +32,41 @@ class SeasonTest {
         assertEquals(1, kept.keptManual.size)
         val over = Replan.regenerate(old, profile, listOf(june, october), today, emptyList(), keepManual = false)
         assertTrue(over.plan.workouts.none { it.manual })
+    }
+
+    @Test
+    fun `replanning keeps moved workouts on their new day with new paces`() {
+        val today = "2027-02-03"
+        val w = plan.workouts.first { it.date > Dates.addDays(today, 7) && it.type != WorkoutType.EASY && it.type != WorkoutType.LONG && it.raceId == null }
+        val free = (1..6).map { Dates.addDays(w.date, it) }.first { d -> plan.workouts.none { it.date == d } }
+        val old = plan.copy(workouts = plan.workouts.map { if (it.id == w.id) it.movedTo(free) else it })
+        val r = Replan.regenerate(old, profile, profile.races, today, emptyList(), paceShift = mapOf(PaceSource.SPEED to 2.0), at = "t")
+        val moved = r.plan.workouts.single { it.date == free }
+        assertEquals(w.type, moved.type)
+        assertEquals(w.date, moved.movedFrom)
+        assertTrue(r.plan.workouts.none { it.date == w.date })
+        assertEquals(1, r.keptManual.size)
+        // Replanning once more changes nothing, and the runner can still ask for a clean plan.
+        assertEquals(free, Replan.regenerate(r.plan, profile, profile.races, today, emptyList()).plan.workouts.single { it.movedFrom != null }.date)
+        val clean = Replan.regenerate(old, profile, profile.races, today, emptyList(), keepManual = false).plan
+        assertTrue(clean.workouts.any { it.date == w.date } && clean.workouts.none { it.movedFrom != null })
+    }
+
+    @Test
+    fun `replanning keeps two swapped workouts swapped`() {
+        val today = "2027-02-03"
+        val (a, b) = plan.workouts.filter { it.date > today && it.raceId == null }.let { ws ->
+            val first = ws.first { it.type != WorkoutType.EASY && it.type != WorkoutType.LONG }
+            first to ws.first { it.type == WorkoutType.EASY && Dates.mondayOf(it.date) == Dates.mondayOf(first.date) }
+        }
+        val old = plan.copy(workouts = plan.workouts.map { when (it.id) { a.id -> a.movedTo(b.date); b.id -> b.movedTo(a.date); else -> it } }.sortedBy { it.date })
+        val re = Replan.regenerate(old, profile, profile.races, today, emptyList()).plan
+        val plain = Replan.regenerate(plan, profile, profile.races, today, emptyList()).plan
+        fun Plan.on(d: IsoDate) = workouts.single { it.date == d }.title
+        assertNotEquals(plain.on(a.date), plain.on(b.date))
+        assertEquals(plain.on(a.date), re.on(b.date))
+        assertEquals(plain.on(b.date), re.on(a.date))
+        assertEquals(plain.workouts.size, re.workouts.size)
     }
 
     @Test

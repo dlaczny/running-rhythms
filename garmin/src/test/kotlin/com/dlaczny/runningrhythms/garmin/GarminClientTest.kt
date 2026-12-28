@@ -181,6 +181,17 @@ class GarminClientTest {
     }
 
     @Test
+    fun `a workout that could not be scheduled is deleted again`() {
+        val c = client()
+        c.signIn("me@example.com", "pw".toCharArray())
+        apiStatus = { if (it.startsWith("/workout-service/schedule/")) 500 else 200 }
+        val w = Workout("w1", "2026-12-23", WorkoutType.EASY, "5km Easy Run", "", listOf(SimpleStep(SimpleStepKind.RUN, distanceM = 5000.0)), 5.0, 1800.0)
+        seen.clear()
+        assertThrows<GarminException> { GarminService(c).push(w) }
+        assertEquals("DELETE /workout-service/workout/777", seen.last())
+    }
+
+    @Test
     fun `reads runs and skips broken entries`() {
         val c = client()
         c.signIn("me@example.com", "pw".toCharArray())

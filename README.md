@@ -12,12 +12,12 @@ No accounts, no subscription, no cloud. Everything lives on your phone. The app 
 - **Two pace states**: speed (from 5K/10K) and endurance (from half/marathon) drive the pace of each session type.
 - **Calendar and Home**: weekly progress, race countdown, move or swap workouts, pick alternatives for a session, shorten a long run.
 - **Strength and mobility**: two short sessions a week placed around your running, filled from the equipment you have (bands, dumbbells, kettlebell, step, roller, or nothing), with an offline animation for every exercise.
-- **Garmin**: read your runs and laps from your phone (automatically when you open the app, at most once an hour, and before the weekly plan check), compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore).
+- **Garmin**: read your runs and laps from your phone (automatically when you open the app, at most once an hour, and before the weekly plan check), compare a finished run with its workout step by step, send workouts to your watch through Garmin Connect (tokens stored encrypted with the Android Keystore). When the plan changes, workouts already on the watch are updated or removed; optionally the coming days are sent by themselves. A clearly better race or time trial result comes with an offer of new paces.
 - **Missed workouts**: get a suggestion to reschedule or drop them.
 - **Notifications**: today's workout, a summary when a run is done, a missed workout with buttons to move or skip it, races, the weekly plan check, an expired Garmin sign-in and (off by default) tomorrow's workout. Each has its own switch.
 - **Best hour for a run**: the workout notification suggests when to go out, from the hourly weather, daylight and (if you allow it) busy times in your phone's calendar: light and dry hours in winter, cooler hours around sunset in the heat. You type in your town once; the app does not use GPS.
 - **Widgets**: next workouts, today's workout, race countdown.
-- **Backup**: Android Auto Backup of your plan and history (Garmin and Host server tokens are excluded), plus a JSON file you can save wherever you like. After restoring on a new phone the app asks you to sign in to Garmin again; the same message appears when Garmin stops accepting the saved sign-in (about once a year). See [docs/backup-restore-test.md](docs/backup-restore-test.md).
+- **Backup**: Android Auto Backup of your plan and history (Garmin and Host server tokens are excluded), plus a JSON file you can save wherever you like and restore from (Settings → Backup). After restoring on a new phone the app asks you to sign in to Garmin again; the same message appears when Garmin stops accepting the saved sign-in (about once a year). See [docs/backup-restore-test.md](docs/backup-restore-test.md).
 - **Host server**: API and MCP server on your home network so an AI can use every feature of the app (see below).
 - **Languages**: English and Polish. The app follows the phone language and uses English for any other language.
 
@@ -62,7 +62,7 @@ The keystore is never committed (`*.jks` is git-ignored). Keep in mind that APKs
 
 In the app open **Start → Host server for AI**. The server runs only while that screen is open (the screen stays awake), listens only on the phone's address on your private Wi-Fi, and requires a secret token that you can regenerate at any time. The screen shows the address (for example `192.168.1.24:8765`) and the token.
 
-The AI can read everything (plan, workouts, runs, laps, races, Garmin data, change log, an app guide) and can change **only the future**: workouts, races, goals, settings, availability. Past and completed workouts are read-only; the rule is enforced in code. Every AI change is logged with a reason and can be undone from the app or by the AI itself.
+The AI can read everything (plan, workouts, runs, laps, races, Garmin data, change log, an app guide) and can change **only the future**: workouts, races, goals, settings, availability. Past and completed workouts are read-only; the rule is enforced in code. Every change that affects the plan, the AI's with a reason, is in the change history and can be undone from the app (Settings → Change history) or by the AI itself.
 
 > **Security.** The server speaks plain HTTP, so the token travels unencrypted. Use it only on a network you trust (your home Wi-Fi), never on public, hotel, work or guest Wi-Fi. Anyone on the same network who knows the token can read and change your future plan, so treat it like a password: do not share it or paste it into chats, and press **New** to replace it if it leaked. The token is not included in backups.
 

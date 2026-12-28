@@ -30,18 +30,24 @@ User-facing text exists in English (default) and Polish. The app follows the pho
 
 ## Design rules
 
-- **Everything on the phone.** Local database, Garmin straight from the phone, backups as a file you choose.
+- **Everything on the phone.** Local database, Garmin straight from the phone, backups through Android and as a file you choose.
 - **Everything an AI can do, the app can do, and the other way around.** Every feature is readable and controllable through the host server (MCP/REST), not only through the UI.
 - **AI writes only to the future.** Past and completed workouts are read-only for AI. The boundary is enforced in code (`host/Policy.kt`), not just in tool descriptions. Every AI change is logged with the plan before the change and can be undone.
 - **Host server on demand.** Started manually, runs only while its screen is open, listens only on the phone's private network address and requires a secret token.
 
 ## Backup
 
-The whole database is exported as one JSON file with a format version, written through the system file picker (Storage Access Framework) to any folder, for example on Google Drive. No Google Cloud project or OAuth keys are needed. Garmin tokens and API keys are never part of a backup.
+Android Auto Backup saves the database (limit 25 MB). To stay far below it, the change log keeps the last 100 entries, each with a compressed copy of the plan before the change.
+
+The runner can also save everything as one JSON file with a format version (`data/BackupFormat.kt`), written through the system file picker (Storage Access Framework) to any folder, for example on Google Drive, and restore it. No Google Cloud project or OAuth keys are needed. The file has the plan, races, runs, shoes and settings; Garmin tokens, the Host server token and the change log are never part of it. A restore is logged, so the plan before it can be brought back.
 
 ## Updates
 
-The app is distributed as an APK from GitHub releases rather than Google Play. It checks for new releases, verifies a checksum and asks Android to install the update (one system confirmation).
+The app is distributed as an APK from GitHub releases rather than Google Play. It checks for new releases and opens the release page for the download; Android installs an update only when it has the same signature.
+
+## Garmin calendar
+
+`domain/Watch.kt` decides what the Garmin calendar needs: each sent workout keeps a key of its title and steps, so a move or an edit marks the copy as outdated, and workouts that leave the plan are queued for deletion. `app/GarminCalendar.kt` does the sending, one update at a time, after every plan change (through WorkManager, so it waits for a connection). Workouts never sent before go out only when the runner or the AI asks, or when automatic sending is on (off by default).
 
 ## Garmin notes
 

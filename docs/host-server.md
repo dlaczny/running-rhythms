@@ -39,7 +39,10 @@ The server listens only on the phone's address on the private network (not on al
 | Weekly summary | read | `get_weekly_summary` (done, missed, planned vs actual km, deviations per Garmin, marathon forecast change) |
 | Race forecast | read | `get_race_forecast` (time today and expected on race day against the goal, with a verdict: realistic, stretch, unrealistic; a marathon also gets a likely range) |
 | First start (no plan yet) | creates the first plan | `get_onboarding` (works without a plan; `get_overview` answers the same), `create_plan` (`races` or `goal`, plus level, run days and an optional current result; only while there is no plan), `complete_onboarding` (ends the welcome screens) |
-| Races, goals, regenerating the plan | changes the plan | `get_races` (`planOutdated` is also true when the app has newer training rules than the plan), `save_race`, `delete_race`, `regenerate_plan` (`manual_changes`: `keep` preserves hand-made swaps, `overwrite` replaces them; logged and undoable via `undo_change`) |
+| Races, goals, regenerating the plan | changes the plan | `get_races` (`planOutdated` is also true when the app has newer training rules than the plan), `save_race`, `delete_race`, `regenerate_plan` (`manual_changes`: `keep` preserves hand-made swaps and moved workouts, `overwrite` replaces them; logged and undoable via `undo_change`) |
+| Garmin calendar (the watch) | edit; signing in to Garmin is only the runner's | `get_watch_status` (each workout: `current`, `outdated`, `not_sent`), `send_to_watch` (`ids` or `days`), `remove_from_watch`, `set_watch_settings` (`auto_send`, `days`). Workouts on the watch that change or leave the plan are updated automatically |
+| Paces after a race or time trial, and Pace Insights | edit | `get_pace_insights` (`raceOffer` when a result was clearly better than the plan expected), `accept_pace_offer`, `decline_pace_offer` (`source`: `speed`, `endurance` or `race`) |
+| Backup | read; restoring changes only what lies ahead | `export_backup`, or raw `GET /api/backup`; `import_backup` (past and completed workouts and runs stay as they are) |
 | Notifications | edit, saved immediately | `get_notification_settings`, `set_notification_settings` |
 | Best hour for a run | edit, saved immediately; the calendar permission itself is only the runner's to give | `get_best_run_time` (today to two days ahead), `get_best_time_settings`, `set_best_time_settings` (`place` is a town name; when several match, the answer lists them for `place_index`). Calendar events are used as busy or free only; titles are never read |
 | Shoes | not part of the plan | `get_shoes` (mileage, notes, recommendations, runs without a shoe), `save_shoe`, `delete_shoe`, `set_shoe_recommendation` (which runs suit the shoe, with a reason), `set_run_shoe` (adds a run's distance to the shoe). The app applies no rules of its own: the AI decides and the app only stores and shows. Logged and undoable with `undo_change`; the runner can also add and edit shoes by hand in the app, but the recommendations are only set by the AI |
@@ -53,7 +56,7 @@ The boundary is enforced by code (`host/Policy.kt`), not by tool descriptions: a
 
 ## Change log and undo
 
-Every AI change is stored in the change log together with the plan before the change. The app shows the changes of the current session (and a summary after the server stops) with an "Undo" button. Undoing restores the plan from before that change, so it also removes later changes. The AI can undo the same way (`undo_change` with any id), including changes to the race list. `list_changes` shows old → new differences for each entry.
+Every AI change, and every change the runner makes that rebuilds or moves workouts, is stored in the change log together with the plan before the change (the last 100). The app shows the changes of the current session (and a summary after the server stops) with an "Undo" button. Undoing restores the plan from before that change, so it also removes later changes. The AI can undo the same way (`undo_change` with any id), including changes to the race list. `list_changes` shows old → new differences for each entry.
 
 ## REST
 
@@ -71,6 +74,5 @@ Refusals are HTTP 422 with an explanation.
 
 ## Open items
 
-- After a workout that was already sent to the watch is changed, the tool only warns that it must be sent again; flagging it for re-sending depends on the Garmin sending logic.
 - AI proposals live in memory until the end of the session; approving them is manual.
 - Testing on a real phone: the Ktor CIO server passes the JVM tests and builds into the APK, but is still being exercised on devices.

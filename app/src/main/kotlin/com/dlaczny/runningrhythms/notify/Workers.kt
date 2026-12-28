@@ -16,6 +16,7 @@ import com.dlaczny.runningrhythms.RrApp
 import com.dlaczny.runningrhythms.SyncOutcome
 import com.dlaczny.runningrhythms.domain.Dates
 import com.dlaczny.runningrhythms.domain.Notifications
+import com.dlaczny.runningrhythms.garmin.GarminSignInRequired
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
@@ -72,30 +73,29 @@ class MissedWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
-/** After a workout on the Garmin calendar changed its day from a notification: puts it on the new day there too. */
-class GarminDateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+/** Brings the Garmin calendar in line with the plan after a change, and on its own for the days that come up. */
+class GarminCalendarWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
         val app = applicationContext as RrApp
-        val id = inputData.getString(ID) ?: return@withContext Result.success()
-        val w = app.repository.plan()?.workouts?.firstOrNull { it.id == id }
-        val link = w?.garmin
-        if (w == null || link == null || w.completedActivityId != null || link.scheduledDate == w.date || !app.garminClient.signedIn) return@withContext Result.success()
-        val new = try {
-            // Moved back to a day that has passed: nothing left to run there.
-            if (w.date < Dates.today()) { app.garmin.remove(link.workoutId); null } else app.garmin.push(w)
-        } catch (_: Exception) {
-            return@withContext if (runAttemptCount < 5) Result.retry() else Result.failure()
-        }
-        app.repository.plan()?.workouts?.firstOrNull { it.id == id }?.let { app.repository.saveWorkouts(listOf(it.copy(garmin = new))) }
-        Result.success()
+        val error = withContext(Dispatchers.IO) { app.garminCalendar.update().error } ?: return Result.success()
+        // Without a sign-in there is nothing to retry; signing in starts this again.
+        return if (error is GarminSignInRequired) Result.success() else if (runAttemptCount < 5) Result.retry() else Result.failure()
     }
 
     companion object {
-        private const val ID = "id"
+        private const val DAILY = "garmin-calendar-daily"
 
-        fun enqueue(context: Context, workoutId: String) {
-            val request = OneTimeWorkRequestBuilder<GarminDateWorker>().setConstraints(online).setInputData(workDataOf(ID to workoutId)).build()
-            WorkManager.getInstance(context).enqueueUniqueWork("garmin-date-$workoutId", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        /** Soon, not at once: the AI often makes several changes in a row, and the screens update the calendar themselves. */
+        fun enqueue(context: Context) {
+            val request = OneTimeWorkRequestBuilder<GarminCalendarWorker>().setConstraints(online).setInitialDelay(15, TimeUnit.SECONDS).build()
+            WorkManager.getInstance(context).enqueueUniqueWork("garmin-calendar", ExistingWorkPolicy.REPLACE, request)
+        }
+
+        /** While the coming days are sent by themselves, a new day has to be sent every day. */
+        fun scheduleDaily(context: Context, on: Boolean) {
+            val wm = WorkManager.getInstance(context)
+            if (!on) { wm.cancelUniqueWork(DAILY); return }
+            wm.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<GarminCalendarWorker>(12, TimeUnit.HOURS).setConstraints(online).build())
         }
     }
 }

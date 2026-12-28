@@ -3,6 +3,7 @@ package com.dlaczny.runningrhythms.garmin
 import com.dlaczny.runningrhythms.domain.Activity
 import com.dlaczny.runningrhythms.domain.GarminLink
 import com.dlaczny.runningrhythms.domain.IsoDate
+import com.dlaczny.runningrhythms.domain.Watch
 import com.dlaczny.runningrhythms.domain.Workout
 import java.time.Instant
 import kotlinx.serialization.json.JsonArray
@@ -27,8 +28,14 @@ class GarminService(private val client: GarminClient, private val now: () -> Ins
         w.garmin?.let { remove(it.workoutId) }
         val created = client.apiJson("POST", "/workout-service/workout", WorkoutFormat.toGarmin(w)) as? JsonObject
         val id = created?.get("workoutId")?.jsonPrimitive?.longOrNull ?: throw GarminException("Garmin did not return an id for the new workout.")
-        client.apiJson("POST", "/workout-service/schedule/$id", buildJsonObject { put("date", w.date) })
-        return GarminLink(id, w.date, now().toString())
+        try {
+            client.apiJson("POST", "/workout-service/schedule/$id", buildJsonObject { put("date", w.date) })
+        } catch (e: Exception) {
+            // Without a date it would stay in the workout list with nothing pointing at it.
+            runCatching { remove(id) }
+            throw e
+        }
+        return GarminLink(id, w.date, now().toString(), Watch.contentKey(w))
     }
 
     /** Deletes a workout this app created. One already deleted in Garmin Connect counts as removed. */

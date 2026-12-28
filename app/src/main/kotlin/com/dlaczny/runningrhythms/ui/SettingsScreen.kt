@@ -27,7 +27,7 @@ import com.dlaczny.runningrhythms.domain.Plan
 @Composable
 fun SettingsScreen(
     plan: Plan?, garmin: GarminState, lastSync: String?, model: AppModel, busy: String?,
-    onBack: () -> Unit, onGarmin: () -> Unit, onHost: () -> Unit, onReminders: () -> Unit, onEditPlan: () -> Unit, onHrZones: () -> Unit, onGuide: () -> Unit, onShoes: () -> Unit = {}, onSupport: () -> Unit = {}, onBestTime: () -> Unit = {},
+    onBack: () -> Unit, onGarmin: () -> Unit, onHost: () -> Unit, onReminders: () -> Unit, onEditPlan: () -> Unit, onHrZones: () -> Unit, onGuide: () -> Unit, onShoes: () -> Unit = {}, onSupport: () -> Unit = {}, onBestTime: () -> Unit = {}, onBackup: () -> Unit = {}, onChanges: () -> Unit = {},
 ) {
     val athlete by model.athlete.collectAsState()
     val notif by model.notifications.collectAsState()
@@ -52,7 +52,8 @@ fun SettingsScreen(
             },
             { ListRow(stringResource(R.string.host_title), stringResource(R.string.set_host_sub), onClick = onHost) },
             { ListRow(stringResource(R.string.rem_title), if (notif.anyEnabled) stringResource(R.string.rem_sub_on, listOf(notif.workoutEnabled, notif.tomorrowEnabled, notif.doneEnabled, notif.missedEnabled, notif.raceEnabled, notif.weeklyEnabled, notif.garminEnabled).count { it }) else stringResource(R.string.rem_sub_off), onClick = onReminders) },
-            { ListRow(stringResource(R.string.set_backup), stringResource(R.string.set_backup_sub)) { } },
+            { ListRow(stringResource(R.string.set_backup), stringResource(R.string.set_backup_sub), onClick = onBackup) },
+            { ListRow(stringResource(R.string.chg_title), stringResource(R.string.chg_sub), onClick = onChanges) },
         ))
         Label(stringResource(R.string.set_training))
         ListCard(listOfNotNull(

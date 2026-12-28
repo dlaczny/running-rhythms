@@ -68,6 +68,34 @@ interface PlanAccess {
     suspend fun declinePaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.PaceOffer, reason: String): Unit =
         throw UnsupportedOperationException("Pace offers are not supported here.")
 
+    /** Applies what a race or time trial showed about fitness ([offer]) and rebuilds the plan from today, as an AI change. Returns what happened. */
+    suspend fun acceptRaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.RaceOffer, summary: String): String =
+        throw UnsupportedOperationException("Race offers are not supported here.")
+
+    /** Records that [offer] was declined; it does not come back. */
+    suspend fun declineRaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.RaceOffer): Unit =
+        throw UnsupportedOperationException("Race offers are not supported here.")
+
+    /** Whether the coming days go to the watch by themselves. */
+    suspend fun watchSettings(): com.dlaczny.runningrhythms.domain.WatchSettings = com.dlaczny.runningrhythms.domain.WatchSettings()
+
+    suspend fun saveWatchSettings(settings: com.dlaczny.runningrhythms.domain.WatchSettings) {}
+
+    /** Workouts still to be deleted from the Garmin calendar because they are no longer in the plan. */
+    suspend fun watchRemovalsLeft(): Int = 0
+
+    /** Updates the Garmin calendar: everything changed or moved, the workouts [ids], and all workouts up to [until]. Returns how many were sent. */
+    suspend fun sendToWatch(ids: List<String>, until: IsoDate?): Int = throw UnsupportedOperationException("Garmin is not available here.")
+
+    /** Takes a workout off the Garmin calendar; the plan keeps it. */
+    suspend fun removeFromWatch(id: String): Unit = throw UnsupportedOperationException("Garmin is not available here.")
+
+    /** The whole backup file as JSON text. */
+    suspend fun exportBackup(): String = throw UnsupportedOperationException("Backups are not available here.")
+
+    /** Restores the plan ahead, races, shoes and settings from a backup, as an AI change; history stays. Throws [ToolException] when it cannot be read. */
+    suspend fun importBackupByAi(text: String, summary: String): Unit = throw UnsupportedOperationException("Backups are not available here.")
+
     /** What the Garmin account says about the runner: predictions, VO2max, records, heart rate. */
     suspend fun athlete(): Athlete?
 

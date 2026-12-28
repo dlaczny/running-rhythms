@@ -86,7 +86,7 @@ fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: A
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton(if (w.skipped != null) stringResource(R.string.common_restore) else stringResource(R.string.common_skip), { model.setSkipped(w, w.skipped == null) }, Modifier.weight(1f), enabled = busy == null)
                     if (garmin.signedIn) {
-                        val stale = w.garmin != null && w.garmin?.scheduledDate != w.date
+                        val stale = com.dlaczny.runningrhythms.domain.Watch.state(w) == com.dlaczny.runningrhythms.domain.WatchState.OUTDATED
                         PrimaryButton(
                             busy ?: when { w.garmin == null -> stringResource(R.string.wk_send); stale -> stringResource(R.string.wk_resend); else -> stringResource(R.string.wk_send_again) },
                             { model.push(w) }, Modifier.weight(1.6f), enabled = busy == null && w.skipped == null,
@@ -116,7 +116,7 @@ fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: A
         if (swapped != null) {
             RrCard {
                 Text(swapped.summary, fontSize = 14.sp, color = C.Text)
-                TextButton({ model.undoSwap(swapped.id, w.id) }, enabled = busy == null) { Text(stringResource(R.string.common_undo), color = C.Orange) }
+                TextButton({ model.undoChange(swapped.id) }, enabled = busy == null) { Text(stringResource(R.string.common_undo), color = C.Orange) }
             }
         }
 
@@ -184,13 +184,17 @@ fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: A
             activity != null -> {}
             !garmin.signedIn -> Muted(stringResource(R.string.wk_connect_hint))
             w.garmin != null -> RrCard {
-                val stale = w.garmin?.scheduledDate != w.date
+                val moved = w.garmin?.scheduledDate != w.date
+                val stale = com.dlaczny.runningrhythms.domain.Watch.state(w) == com.dlaczny.runningrhythms.domain.WatchState.OUTDATED
                 Text(
-                    if (stale) stringResource(R.string.wk_stale, fmtDayDot(w.garmin!!.scheduledDate), fmtDayDot(w.date))
+                    if (moved) stringResource(R.string.wk_stale, fmtDayDot(w.garmin!!.scheduledDate), fmtDayDot(w.date))
+                    else if (stale) stringResource(R.string.wk_outdated)
                     else stringResource(R.string.wk_on_watch, fmtDayDot(w.date)),
                     fontSize = 14.sp, color = if (stale) C.Orange else C.GreenText,
                 )
-                TextButton({ model.removeFromGarmin(w) }, enabled = busy == null) { Text(stringResource(R.string.wk_remove), color = C.Red) }
+                // While the coming days are sent by themselves it would only come back; skipping takes it off.
+                val watch by model.watch.collectAsState()
+                if (!watch.autoSend) TextButton({ model.removeFromGarmin(w) }, enabled = busy == null) { Text(stringResource(R.string.wk_remove), color = C.Red) }
             }
             else -> Muted(stringResource(R.string.wk_will_go))
         }
