@@ -120,7 +120,13 @@ enum class WorkoutType {
 }
 
 @Serializable
-data class GarminLink(val workoutId: Long, val scheduledDate: IsoDate, val pushedAt: String)
+data class GarminLink(
+    val workoutId: Long,
+    val scheduledDate: IsoDate,
+    val pushedAt: String,
+    /** What was sent ([Watch.contentKey]); null for workouts sent before it was recorded, "" when the copy on Garmin may be gone. */
+    val content: String? = null,
+)
 
 /** What an eased workout replaced, so it can be restored. */
 @Serializable
@@ -148,6 +154,8 @@ data class Workout(
     val estDurationSec: Double,
     /** Set when a synced Garmin activity was matched to this workout. */
     val completedActivityId: Long? = null,
+    /** Further runs of the same day that belong to this workout, when it was run in parts. */
+    val moreActivityIds: List<Long>? = null,
     val garmin: GarminLink? = null,
     /** Set on a race-day workout: the race it is. */
     val raceId: String? = null,
@@ -158,7 +166,22 @@ data class Workout(
     val manual: Boolean = false,
     /** The runner's (or the AI's) own note on this day: how it felt, what to watch. Kept through replans and swaps. */
     val note: String? = null,
-)
+    /** The day the plan had this workout on, when it was moved to another; a replan moves the new workout the same way. */
+    val movedFrom: IsoDate? = null,
+) {
+    /** This workout on [day], remembering where the plan had it. Moving it back forgets the move. */
+    fun movedTo(day: IsoDate): Workout = copy(date = day, movedFrom = (movedFrom ?: date).takeIf { it != day })
+
+    /** Every run that belongs to this workout. */
+    val activityIds: List<Long> get() = listOfNotNull(completedActivityId) + moreActivityIds.orEmpty()
+
+    /** The run of this workout from [byId]; one done in parts comes back as a single run. */
+    fun run(byId: Map<Long, Activity>): Activity? {
+        val main = byId[completedActivityId ?: return null] ?: return null
+        val more = moreActivityIds.orEmpty().mapNotNull { byId[it] }
+        return if (more.isEmpty()) main else Matching.join(main, more)
+    }
+}
 
 @Serializable
 enum class Phase {

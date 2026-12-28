@@ -18,6 +18,12 @@ class RrApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Txt.init(this)
+        // Whoever changes the plan (the app, the AI, a notification button), the watch follows.
+        repository.onPlanChanged = { ioScope.launch { runCatching { watchFollows() } } }
+        ioScope.launch {
+            runCatching { repository.tidyChangeLog() }
+            runCatching { watchFollows() }
+        }
         com.dlaczny.runningrhythms.widget.WidgetUpdater.start(this, repository)
         repository.onNotificationSettingsChanged = {
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
@@ -62,6 +68,13 @@ class RrApp : Application() {
     /** Suggests the hour for a run from the weather, daylight and the phone's calendar. */
     val bestTimes: BestTimeFinder by lazy { BestTimeFinder(this) }
     val garmin: GarminService by lazy { GarminService(garminClient) }
+    val garminCalendar: GarminCalendar by lazy { GarminCalendar(repository, garminClient, garmin) }
+
+    /** Starts an update of the Garmin calendar when the plan and the watch differ. */
+    suspend fun watchFollows() {
+        com.dlaczny.runningrhythms.notify.GarminCalendarWorker.scheduleDaily(this, repository.watchSettings().autoSend)
+        if (garminCalendar.pending()) com.dlaczny.runningrhythms.notify.GarminCalendarWorker.enqueue(this)
+    }
     /** One for the whole app, so automatic syncs never overlap. */
     val activitySync: ActivitySync by lazy { ActivitySync(repository, garmin) }
 
@@ -83,7 +96,7 @@ class RrApp : Application() {
     }
 
     val host: HostController by lazy {
-        HostController(this, repository, Replanner(repository, garminClient, garmin), activitySync, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(), { garminClient.signedIn }, { appStatus() }, bestTimes)
+        HostController(this, repository, Replanner(repository, garminCalendar), garminCalendar, activitySync, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(), { garminClient.signedIn }, { appStatus() }, bestTimes)
     }
 
     /** For the host server: the app's version, whether Garmin needs a new sign-in, and whether a newer release exists. */

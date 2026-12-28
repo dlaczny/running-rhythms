@@ -84,7 +84,7 @@ object WeeklySummary {
         val inWeek = plan.workouts.filter { it.date in start..end }.sortedBy { it.date }
 
         fun item(w: Workout, status: String): WeekItem {
-            val a = w.completedActivityId?.let { byId[it] }
+            val a = w.run(byId)
             if (status != "done" || a == null) return WeekItem(w.id, w.date, w.title, w.type, w.plannedKm, status)
             val c = Compare.compare(w, a)
             val judged = c.steps.filter { it.verdict != null }
@@ -108,7 +108,7 @@ object WeeklySummary {
                 else -> upcoming += item(w, "upcoming")
             }
         }
-        val linked = inWeek.mapNotNull { it.completedActivityId }.toSet()
+        val linked = plan.workouts.flatMap { it.activityIds }.toSet()
         val extra = runs.filter { it.id !in linked }.sortedBy { it.startLocal }
             .map { ExtraRun(it.id, it.date, it.name, round1(it.distanceM / 1000)) }
 

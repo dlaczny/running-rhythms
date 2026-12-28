@@ -13,9 +13,9 @@ data class ReplanResult(val plan: Plan, val outside: List<Race>, val keptManual:
  */
 object Replan {
 
-    /** Upcoming workouts changed by hand (swapped or edited) that a replan would otherwise overwrite. */
+    /** Upcoming workouts changed by hand (swapped, edited or moved) that a replan would otherwise overwrite. */
     fun manualChanges(old: Plan?, today: IsoDate): List<Workout> =
-        old?.workouts.orEmpty().filter { it.manual && it.date >= today && it.completedActivityId == null && it.skipped == null && it.raceId == null }
+        old?.workouts.orEmpty().filter { (it.manual || it.movedFrom != null) && it.date >= today && it.completedActivityId == null && it.skipped == null && it.raceId == null }
 
     fun races(old: Plan?, races: List<Race>, today: IsoDate, restart: Boolean = false): Pair<List<Race>, List<Race>> {
         val start = startFor(old, races, today, restart)
@@ -44,7 +44,7 @@ object Replan {
         lang: Lang = Lang.EN,
         /** False when [profile] carries a new fitness (a new current result) that must not be replaced. */
         carryFitness: Boolean = true,
-        /** True keeps hand-made swaps and edits on their days; false lets the new plan overwrite them. */
+        /** True keeps hand-made swaps, edits and moves; false lets the new plan overwrite them. */
         keepManual: Boolean = true,
         /** True starts the plan again today, at the volume in [profile] (see [PlanChecks]), instead of continuing the old plan's weeks. */
         restart: Boolean = false,
@@ -81,14 +81,14 @@ object Replan {
 
         val kept = old?.workouts.orEmpty().filter { it.date < resume || it.completedActivityId != null }
         val keptDates = kept.filter { it.completedActivityId != null }.map { it.date }.toSet()
-        val manual = if (keepManual) manualChanges(old, resume).filter { it.date >= resume && it.date !in keptDates && it.date <= (gen.workouts.maxOfOrNull { g -> g.date } ?: it.date) } else emptyList()
-        val manualDates = manual.map { it.date }.toSet()
+        val last = gen.workouts.maxOfOrNull { it.date } ?: resume
+        val changes = if (keepManual) manualChanges(old, resume).filter { it.date !in keptDates && it.date <= last } else emptyList()
+        val moved = Moves.apply(gen.workouts.filter { it.date >= resume && it.date !in keptDates }, changes, resume, keptDates, p.timeOff.orEmpty())
         // Notes belong to the day: a regenerated workout on a day that had a note keeps it.
         val notes = old?.workouts.orEmpty().filter { !it.note.isNullOrBlank() }.associate { it.date to it.note }
-        val added = gen.workouts.filter { it.date >= resume && it.date !in keptDates && it.date !in manualDates }
-            .map { w -> if (w.note == null && notes[w.date] != null) w.copy(note = notes[w.date]) else w }
-        val merged = gen.copy(workouts = (kept + manual + added).sortedBy { it.date }, sickDays = old?.sickDays, recovery = old?.recovery, supportSessions = Strength.merge(old, gen.supportSessions, resume))
-        return ReplanResult(Recovery.apply(merged, today, lang).plan, outside, manual)
+        val added = moved.workouts.map { w -> if (w.note == null && notes[w.date] != null) w.copy(note = notes[w.date]) else w }
+        val merged = gen.copy(workouts = (kept + added).sortedBy { it.date }, sickDays = old?.sickDays, recovery = old?.recovery, supportSessions = Strength.merge(old, gen.supportSessions, resume))
+        return ReplanResult(Recovery.apply(merged, today, lang).plan, outside, moved.kept)
     }
 }
 

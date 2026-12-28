@@ -73,8 +73,8 @@ class ActivitySync(private val repo: Repository, private val garmin: GarminServi
             // Laps only for runs matched to a workout in the last month: one request each, a few at most.
             val since = Dates.addDays(Dates.today(), -30)
             val byId = repo.activities().associateBy { it.id }
-            val need = matched.filter { it.date >= since && it.completedActivityId != null }
-                .mapNotNull { byId[it.completedActivityId] }.filter { it.laps.isEmpty() }.take(12)
+            val need = matched.filter { it.date >= since }.flatMap { it.activityIds }
+                .mapNotNull { byId[it] }.filter { it.laps.isEmpty() }.take(12)
             for (a in need) {
                 val laps = runCatching { garmin.laps(a.id) }.getOrNull().orEmpty()
                 if (laps.isEmpty()) continue

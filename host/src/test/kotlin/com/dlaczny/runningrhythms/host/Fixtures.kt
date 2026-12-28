@@ -79,6 +79,28 @@ class FakeAccess(var plan: Plan?, var runs: List<Activity> = emptyList(), var ra
         insights = com.dlaczny.runningrhythms.domain.PaceInsights.afterDecision(plan!!, insights, offer, "declined", com.dlaczny.runningrhythms.domain.ChangeAuthor.AI, "t", TODAY, reason)
     }
 
+    var watch = com.dlaczny.runningrhythms.domain.WatchSettings()
+    val sent = mutableListOf<Pair<List<String>, String?>>()
+    override suspend fun watchSettings() = watch
+    override suspend fun saveWatchSettings(settings: com.dlaczny.runningrhythms.domain.WatchSettings) { watch = settings }
+    override suspend fun sendToWatch(ids: List<String>, until: String?): Int { sent += ids to until; return ids.size }
+    override suspend fun removeFromWatch(id: String) {
+        plan = plan!!.copy(workouts = plan!!.workouts.map { if (it.id == id) it.copy(garmin = null) else it })
+    }
+    var imported: String? = null
+    override suspend fun exportBackup() = """{"formatVersion":1}"""
+    override suspend fun importBackupByAi(text: String, summary: String) { record("ai", summary); imported = text }
+    override suspend fun acceptRaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.RaceOffer, summary: String): String {
+        val p = plan ?: error("no plan")
+        record("ai", summary)
+        plan = com.dlaczny.runningrhythms.domain.Replan.regenerate(p, p.profile, raceList, TODAY, runs, paceShift = offer.shifts).plan
+        insights = com.dlaczny.runningrhythms.domain.RaceResults.afterDecision(p, insights, offer, true, com.dlaczny.runningrhythms.domain.ChangeAuthor.AI, "t", TODAY)
+        return "ok"
+    }
+    override suspend fun declineRaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.RaceOffer) {
+        insights = com.dlaczny.runningrhythms.domain.RaceResults.afterDecision(plan!!, insights, offer, false, com.dlaczny.runningrhythms.domain.ChangeAuthor.AI, "t", TODAY)
+    }
+
     var onboarding = false
     var garmin = false
     override suspend fun onboardingDone() = onboarding

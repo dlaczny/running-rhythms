@@ -138,11 +138,14 @@ class PlanToolsTest {
     }
 
     @Test
-    fun `a change to a workout on the watch says it must be sent again`() {
+    fun `a change to a workout on the watch keeps its link and says it is updated there`() {
         val w = future.first().copy(garmin = GarminLink(5, future.first().date, "2026-12-20T10:00:00Z"))
         access.plan = original.copy(workouts = original.workouts.map { if (it.id == w.id) w else it })
         val out = call("move_workout", "id" to w.id, "date" to "2026-12-31", "reason" to "x").jsonObject
-        assertTrue(out["note"]!!.jsonPrimitive.content.contains("sent again"))
+        assertTrue(out["note"]!!.jsonPrimitive.content.contains("updated automatically"))
+        val after = access.plan!!.workouts.first { it.id == w.id }
+        assertEquals(5L, after.garmin!!.workoutId)
+        assertEquals(w.date, after.movedFrom)
     }
 
     @Test

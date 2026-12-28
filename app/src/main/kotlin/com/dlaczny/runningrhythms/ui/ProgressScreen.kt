@@ -34,7 +34,7 @@ import com.dlaczny.runningrhythms.domain.Workout
 
 /** How training goes: kilometres planned and done, predictions and best times, recent runs. */
 @Composable
-fun ProgressScreen(plan: Plan?, activities: List<Activity>, athlete: com.dlaczny.runningrhythms.domain.Athlete?, onOpen: (Workout) -> Unit, onWeekly: () -> Unit = {}, onReplanFromActual: (Double) -> Unit = {}, insights: com.dlaczny.runningrhythms.domain.InsightsState = com.dlaczny.runningrhythms.domain.InsightsState(), onAcceptPace: (com.dlaczny.runningrhythms.domain.PaceOffer) -> Unit = {}, onDeclinePace: (com.dlaczny.runningrhythms.domain.PaceOffer, String) -> Unit = { _, _ -> }) {
+fun ProgressScreen(plan: Plan?, activities: List<Activity>, athlete: com.dlaczny.runningrhythms.domain.Athlete?, onOpen: (Workout) -> Unit, onWeekly: () -> Unit = {}, raceOffer: @Composable () -> Unit = {}, onReplanFromActual: (Double) -> Unit = {}, insights: com.dlaczny.runningrhythms.domain.InsightsState = com.dlaczny.runningrhythms.domain.InsightsState(), onAcceptPace: (com.dlaczny.runningrhythms.domain.PaceOffer) -> Unit = {}, onDeclinePace: (com.dlaczny.runningrhythms.domain.PaceOffer, String) -> Unit = { _, _ -> }) {
     val today = Dates.today()
     Screen(header = { H1(stringResource(R.string.tab_progress), 26.sp) }) {
         if (plan != null) {
@@ -52,6 +52,7 @@ fun ProgressScreen(plan: Plan?, activities: List<Activity>, athlete: com.dlaczny
                     }
                 }
             }
+            raceOffer()
             PaceInsightsCard(plan, activities, athlete, insights, today, onAcceptPace, onDeclinePace)
             RrCard(onClick = onWeekly) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -123,7 +124,7 @@ fun ProgressScreen(plan: Plan?, activities: List<Activity>, athlete: com.dlaczny
         if (activities.isEmpty()) Muted(stringResource(R.string.prog_no_runs))
         else ListCard(activities.take(8).map { a ->
             {
-                val w = plan?.workouts?.firstOrNull { it.completedActivityId == a.id }
+                val w = plan?.workouts?.firstOrNull { a.id in it.activityIds }
                 ListRow(
                     w?.title ?: a.name,
                     "${fmtDate(a.date)} · ${fmtKm(Math.round(a.distanceM / 100) / 10.0)} · ${Durations.formatDuration(a.durationSec)}" +

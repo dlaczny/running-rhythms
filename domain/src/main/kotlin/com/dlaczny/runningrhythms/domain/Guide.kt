@@ -122,7 +122,7 @@ object Guide {
                 "• Z Garmina pobieram biegi (dystans, czas, tętno), prognozy czasów zegarka, VO2max, rekordy życiowe i strefy tętna.",
                 "• Z biegów z ostatnich tygodni kreator liczy Twój kilometraż, liczbę biegów, najdłuższy bieg i najlepsze czasy. Prognozy zegarka wchodzą same tylko wtedy, gdy w ostatnich 6 miesiącach nie było biegu na dystansie startu, bo bywają optymistyczne.",
                 "• Rekordy życiowe z całej historii Garmina widać w kreatorze i w Postępie, ale do poziomu i temp nie wchodzą: liczy się tylko ostatnie pół roku.",
-                "• Treningi wysyłasz na zegarek pojedynczo albo cały tydzień. Trafiają do kalendarza Garmin Connect z krokami i tempami.",
+                "• Treningi wysyłasz na zegarek pojedynczo albo cały tydzień. Trafiają do kalendarza Garmin Connect z krokami i tempami. Gdy plan się zmieni, wysłane treningi aktualizują się same. W ustawieniach Garmina możesz włączyć automatyczne wysyłanie najbliższych dni.",
             ),
         ),
         GuideSection(
@@ -144,7 +144,7 @@ object Guide {
                 "• AI czyta tygodniowe podsumowanie: co zrobione i pominięte, kilometraż w planie i wykonany oraz zmianę prognozy na maraton.",
                 "• Ręcznie zmienione treningi (zamienniki, edycje) zostają przy przeliczeniu planu; aplikacja i AI pytają, zanim je nadpiszą.",
                 "• Wykonane biegi, historia i połączenie z Garminem są tylko do odczytu.",
-                "Każda zmiana AI trafia do dziennika zmian. Możesz cofnąć dowolny wpis: cofa on też wszystkie późniejsze zmiany.",
+                "Każda zmiana AI trafia do historii zmian (Ustawienia, Historia zmian), tak samo jak Twoje przeliczenia i przesunięcia. Możesz cofnąć dowolny wpis: cofa on też wszystkie późniejsze zmiany.",
             ),
         ),
         GuideSection(

@@ -57,7 +57,6 @@
     <string name="replan_kept">Kept manual workout changes: %1$d.</string>
     <string name="replan_overwritten">Overwrote manual workout changes: %1$d.</string>
     <string name="replan_swapped">Replaced %1$d workouts in Garmin.</string>
-    <string name="replan_failed">Could not remove %1$d old workouts from Garmin.</string>
     <string name="replan_outside">Races too far away to fit in the plan: %1$d.</string>
     <string name="widget_upcoming_desc">The three nearest workouts and the week\'s progress</string>
     <string name="widget_today_desc">Today\'s workout</string>
@@ -276,7 +275,7 @@
     <string name="notif_weekly_title">Plan check: %1$s</string>
     <string name="notif_weekly_stale">Could not download the latest runs from Garmin, so recent workouts may be missing here.</string>
     <string name="set_backup">Backup</string>
-    <string name="set_backup_sub">Google Drive · coming soon</string>
+    <string name="set_backup_sub">Automatic, or to your own file</string>
     <string name="set_training">Training</string>
     <string name="set_current_result">Current result</string>
     <string name="set_current_sub">%1$s in %2$s · change it in “Adjust”</string>
@@ -434,7 +433,6 @@
     <string name="log_swap">Replaced workout %1$s “%2$s” → “%3$s” (%4$s)</string>
     <string name="msg_swapped">Replaced: %1$s.</string>
     <string name="msg_updated_garmin">Updated in Garmin.</string>
-    <string name="msg_resend_needed">It needs to be sent to the watch again.</string>
     <string name="msg_restored">The previous workout was restored.</string>
     <string name="msg_signed_in">Signed in to Garmin Connect.</string>
     <string name="msg_mfa">Garmin sent a verification code. Enter it below.</string>
@@ -617,10 +615,6 @@
     <plurals name="msg_pushed_n">
         <item quantity="one">Sent %1$d workout to Garmin.</item>
         <item quantity="other">Sent %1$d workouts to Garmin.</item>
-    </plurals>
-    <plurals name="garmin_remove_failed">
-        <item quantity="one">Could not remove %1$d old workout from Garmin.</item>
-        <item quantity="other">Could not remove %1$d old workouts from Garmin.</item>
     </plurals>
     <plurals name="wiz_plan_length">
         <item quantity="one">Plan: %1$d week, until %2$s.</item>
@@ -859,4 +853,43 @@
     <string name="bt_preview_loading">Checking…</string>
     <string name="bt_no_weather">The weather could not be downloaded.</string>
     <string name="bt_credit">Weather: Open-Meteo.com (CC BY 4.0). Only the approximate position of your town (about 1 km) is sent there. The AI can change these settings too.</string>
+    <string name="watch_later">The watch will be updated as soon as Garmin can be reached.</string>
+    <string name="log_new_plan">New plan created</string>
+    <string name="log_move">Moved “%1$s” from %2$s to %3$s</string>
+    <string name="log_backup">Backup from %1$s restored</string>
+    <string name="log_race_accepted">Paces updated from the result of “%1$s”</string>
+    <string name="wk_outdated">The workout has changed since it was sent. The watch still has the old version; it is updated as soon as Garmin can be reached.</string>
+    <string name="home_watch_outdated">The watch has an older version</string>
+    <string name="gar_auto_send">Send workouts automatically</string>
+    <string name="gar_auto_send_sub">Keeps the next %1$d days on the watch</string>
+    <string name="race_offer_title">New fitness from a race result</string>
+    <string name="chg_title">Change history</string>
+    <string name="chg_sub">What changed the plan, with undo</string>
+    <string name="chg_intro">Undoing takes the plan, races and shoes back to how they were before that change. Completed runs stay.</string>
+    <string name="chg_empty">No changes yet.</string>
+    <string name="chg_you">you</string>
+    <string name="chg_ai">AI</string>
+    <string name="chg_insights">Pace Insights</string>
+    <string name="chg_undone">undone</string>
+    <string name="chg_ask_title">Undo this change?</string>
+    <string name="bak_auto_title">Automatic backup</string>
+    <string name="bak_auto_body">Android saves the plan, races and runs to your Google account when backup is on in the phone\'s settings (System → Backup). They come back when you install the app on a new phone.</string>
+    <string name="bak_file_title">Your own file</string>
+    <string name="bak_file_body">Save everything to one file, for example on Google Drive or a computer, and restore it whenever you like.</string>
+    <string name="bak_save">Save backup to a file</string>
+    <string name="bak_restore">Restore from a file</string>
+    <string name="bak_not_included">The file does not contain the Garmin sign-in, the server token or the change history. It does contain your runs and heart rate, so keep it private.</string>
+    <string name="bak_reading">Reading the backup…</string>
+    <string name="bak_saved">Backup saved.</string>
+    <string name="bak_restored">Backup restored.</string>
+    <string name="bak_cannot_open">the file cannot be opened</string>
+    <string name="bak_too_new">This backup was made by a newer version of the app. Update the app first.</string>
+    <string name="bak_not_backup">This is not a Running Rhythms backup, or the file is damaged.</string>
+    <string name="bak_confirm_title">Restore this backup?</string>
+    <string name="bak_confirm_body">Backup from %1$s: %2$d workouts, %3$d runs, %4$d races. It replaces the current plan, races, shoes and settings. The plan can be brought back from the change history.</string>
+    <string name="bak_confirm_yes">Restore</string>
+    <plurals name="chg_ask_later">
+        <item quantity="one">%1$d later change will be undone too.</item>
+        <item quantity="other">%1$d later changes will be undone too.</item>
+    </plurals>
 </resources>

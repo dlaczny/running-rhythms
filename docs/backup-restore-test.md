@@ -14,3 +14,10 @@ What a restored phone should do: open with the plan, races and history intact, s
 Android only restores a backup into the same or a newer app version, so a restore never loads a newer database into an older app.
 
 Without a computer: Settings → System → Backup shows the last backup; setting up a new phone with "restore from old phone" runs the same restore.
+
+## Backup file
+
+1. Settings → Backup → **Save backup to a file**, pick a folder.
+2. Change the plan (for example move a workout), then **Restore from a file** and pick that file. The dialog shows its date and contents.
+3. Check that the plan, races, shoes and settings are as they were, and that Settings → Change history has a "Backup restored" entry whose **Undo** brings back the changed plan.
+4. Pick some other file: the app says it is not a backup and changes nothing.

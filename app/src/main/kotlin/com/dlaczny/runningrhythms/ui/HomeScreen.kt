@@ -56,6 +56,7 @@ fun HomeScreen(
         actions = { IconButton(stringResource(R.string.settings_title), onSettings) { GearIcon() } },
     ) {
         val races by model.races.collectAsState()
+        RaceOfferCard(model, busy)
         if (garmin.needsSignIn) RrCard(onClick = onGarmin) {
             Text(stringResource(R.string.home_garmin_relogin), fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = C.Orange)
             Muted(stringResource(R.string.gar_relogin_title))
@@ -108,7 +109,7 @@ fun HomeScreen(
         if (upcoming.isNotEmpty() || week != null) UpNext(upcoming, week?.targetKm, monday, activities, onOpen, onCalendar)
 
         activities.firstOrNull()?.let { a ->
-            val w = plan.workouts.firstOrNull { it.completedActivityId == a.id }
+            val w = plan.workouts.firstOrNull { a.id in it.activityIds }
             RrCard(onClick = w?.let { { onOpen(it) } }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (w != null) androidx.compose.ui.graphics.Color(0xFF1E3A2B) else C.Card2), contentAlignment = Alignment.Center) {
@@ -168,10 +169,11 @@ fun HeroCard(w: Workout, activities: List<Activity>, whenLabel: String, onOpen: 
         Text(w.title, style = Display, fontSize = 28.sp, lineHeight = 30.sp, color = C.Text)
         Text(stepSummary(w), fontSize = 15.sp, lineHeight = 21.sp, color = C.Text.copy(alpha = 0.85f))
         StepBars(w)
-        val done = w.completedActivityId?.let { id -> activities.firstOrNull { it.id == id } }
+        val done = androidx.compose.runtime.remember(w, activities) { w.run(activities.associateBy { it.id }) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
             when {
                 done != null -> { Dot(C.Green, 8.dp); Text(stringResource(R.string.home_done_detail, fmtKm(Math.round(done.distanceM / 100) / 10.0), Durations.formatDuration(done.durationSec)), fontSize = 14.sp, color = C.GreenText) }
+                com.dlaczny.runningrhythms.domain.Watch.state(w) == com.dlaczny.runningrhythms.domain.WatchState.OUTDATED -> { Dot(C.Orange, 8.dp); Text(stringResource(R.string.home_watch_outdated), fontSize = 14.sp, color = C.Orange) }
                 w.garmin != null -> { Dot(C.Green, 8.dp); Text(stringResource(R.string.home_on_watch_gc), fontSize = 14.sp, color = C.GreenText) }
                 else -> { Dot(C.Dim, 8.dp); Text(stringResource(R.string.home_not_on_watch, fmtKm(w.plannedKm)), fontSize = 14.sp, color = C.Muted) }
             }

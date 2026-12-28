@@ -19,6 +19,9 @@ import com.dlaczny.runningrhythms.domain.Plan
 import com.dlaczny.runningrhythms.domain.RepeatStep
 import com.dlaczny.runningrhythms.domain.SimpleStep
 import com.dlaczny.runningrhythms.domain.Step
+import com.dlaczny.runningrhythms.domain.Watch
+import com.dlaczny.runningrhythms.domain.WatchSettings
+import com.dlaczny.runningrhythms.domain.WatchState
 import com.dlaczny.runningrhythms.domain.Workout
 import com.dlaczny.runningrhythms.domain.WorkoutType
 import java.util.UUID
@@ -182,7 +185,8 @@ class PlanTools(
             "get_pace_insights",
             "Pace Insights: whether the planned paces still fit the runner, from the last hard sessions with Garmin laps and heart rate, separately for speed paces and endurance paces. " +
                 "Status per source: monitoring (too few sessions), on_point, ahead / review (an offer with a new base race time is included, with the runs it rests on), variable or hold (pace and heart rate disagree: nothing is proposed). " +
-                "A proposal needs at least 3 sessions over 10+ days, heart rate for all of them, and stays small. Also returns the history of accepted and declined offers. Call refresh_runs first.",
+                "A proposal needs at least 3 sessions over 10+ days, heart rate for all of them, and stays small. Also returns the history of accepted and declined offers. " +
+                "raceOffer is there when a race or time trial of the last 28 days was clearly better than the plan expected; it is accepted or declined with source race. Call refresh_runs first.",
             schema(),
         ) { paceInsights() },
         write(
@@ -190,7 +194,7 @@ class PlanTools(
             "Accepts the current Pace Insights offer for a source (speed or endurance): its base race time changes and the plan is rebuilt from today, so only the paces of upcoming workouts change. " +
                 "Structure and schedule stay. It goes into the change log and can be undone (undo_change), which also restores the old base time. Monitoring of that source restarts.",
             schema(
-                "source" to prop("string", "speed or endurance"),
+                "source" to prop("string", "speed, endurance, or race for raceOffer"),
                 "reason" to prop("string", "Short reason"),
                 required = listOf("source", "reason"),
             ),
@@ -199,7 +203,7 @@ class PlanTools(
             "decline_pace_offer",
             "Declines the current Pace Insights offer for a source and restarts its monitoring (a new offer needs new sessions and 14 days).",
             schema(
-                "source" to prop("string", "speed or endurance"),
+                "source" to prop("string", "speed, endurance, or race for raceOffer"),
                 "reason" to prop("string", "Why: too_hard, too_easy, dont_trust, recording_issue, overtraining_worry or other"),
                 required = listOf("source", "reason"),
             ),
@@ -443,7 +447,7 @@ class PlanTools(
         write(
             "regenerate_plan",
             "Recalculates the plan from today according to the race list. The past and completed runs stay; workouts sent to the watch are replaced. " +
-                "Manual workout changes (alternatives, edits; the manual field on a workout) stay on their days by default. " +
+                "Manual workout changes (alternatives, edits, added workouts; the manual field on a workout) stay on their days by default, and moved workouts (movedFrom) are moved again. " +
                 "The change goes into the log and can be undone (undo_change).",
             schema(
                 "reason" to prop("string", "Short reason"),
@@ -451,6 +455,41 @@ class PlanTools(
                 required = listOf("reason"),
             ),
         ) { regenerate(it) },
+        read(
+            "get_watch_status",
+            "What is on the Garmin calendar (and so on the watch): signedIn, autoSend with its days, and for each workout of the next 14 days its state: current, outdated (changed or moved since it was sent) or not_sent. " +
+                "Outdated workouts and ones removed from the plan (removalsLeft) are updated on Garmin automatically when the phone is online.",
+            schema(),
+        ) { watchStatus() },
+        write(
+            "send_to_watch",
+            "Sends workouts to the Garmin calendar now: the given ids, or every workout of the next days (default 7). Anything outdated there is updated too. Needs the runner to be signed in to Garmin in the app.",
+            schema(
+                "ids" to buildJsonObject { put("type", "array"); put("description", "Workout ids (from today on)"); put("items", buildJsonObject { put("type", "string") }) },
+                "days" to prop("integer", "Today and the days after it, 1-14 (default 7 when no ids are given)"),
+            ),
+        ) { sendToWatch(it) },
+        write(
+            "remove_from_watch",
+            "Takes a workout off the Garmin calendar. The plan keeps it. While autoSend is on it would be sent again, so skip or remove the workout instead.",
+            schema("id" to prop("string", "Workout id"), required = listOf("id")),
+        ) { removeFromWatch(it) },
+        write(
+            "set_watch_settings",
+            "Turns on or off sending the coming days to the watch automatically, and how many days ahead.",
+            schema("auto_send" to prop("boolean", "Send the coming days automatically"), "days" to prop("integer", "How many days ahead, 1-14")),
+        ) { setWatchSettings(it) },
+        read(
+            "export_backup",
+            "The whole app as one backup file (JSON in `backup`): plan, races, runs, shoes, settings. No Garmin sign-in or server token. The same file can be fetched raw from GET /api/backup.",
+            schema(),
+        ) { buildJsonObject { put("ok", true); put("backup", backup()) } },
+        write(
+            "import_backup",
+            "Restores a backup made by export_backup or in the app: the workouts from today on, races, shoes and settings replace the current ones. Past and completed workouts and runs stay as they are. " +
+                "Only when the runner asks for it. It goes into the change log; undo_change brings the plan, races and shoes back, not the settings.",
+            schema("backup" to prop("string", "The backup file's text"), "reason" to prop("string", "Short reason"), required = listOf("backup", "reason")),
+        ) { importBackup(it) },
         read(
             "get_athlete",
             "Data from the Garmin account: the watch's race predictions, VO2max, personal records, max/resting/threshold heart rate and heart rate zones (lower bounds of Z1–Z5).",
@@ -748,9 +787,11 @@ class PlanTools(
         if (w.manual) put("manual", true)
         w.note?.let { put("note", it) }
         w.completedActivityId?.let { put("activityId", it) }
+        w.moreActivityIds?.let { ids -> putJsonArray("moreActivityIds") { ids.forEach { add(JsonPrimitive(it)) } } }
+        w.movedFrom?.let { put("movedFrom", it) }
         if (w.skipped != null) put("skipped", w.skipped)
         if (w.raceId != null) put("race", true)
-        if (w.garmin != null) put("onWatch", true)
+        if (w.garmin != null) { put("onWatch", true); if (Watch.state(w) == WatchState.OUTDATED) put("watchOutdated", true) }
         put("editable", editLock(w) == null)
     }
 
@@ -776,7 +817,7 @@ class PlanTools(
     private suspend fun compareWorkout(args: JsonObject): JsonElement {
         val plan = requirePlan()
         val w = find(plan, str(args, "id"))
-        val a = w.completedActivityId?.let { id -> access.activities().firstOrNull { it.id == id } }
+        val a = w.run(access.activities().associateBy { it.id })
             ?: return buildJsonObject {
                 put("matched", false)
                 put("workout", summary(w))
@@ -961,7 +1002,7 @@ class PlanTools(
     }
 
     private suspend fun paceReport(): com.dlaczny.runningrhythms.domain.PaceInsightsReport =
-        com.dlaczny.runningrhythms.domain.PaceInsights.evaluate(requirePlan(), access.activities(), access.insightsState(), guard.today(), access.lang, access.athlete())
+        com.dlaczny.runningrhythms.domain.PaceInsights.evaluate(requirePlan(), access.activities(), access.insightsState(), guard.today(), access.lang, access.athlete(), access.races())
 
     private suspend fun paceInsights(): JsonElement =
         HostJson.encodeToJsonElement(com.dlaczny.runningrhythms.domain.PaceInsightsReport.serializer(), paceReport())
@@ -969,11 +1010,22 @@ class PlanTools(
     private fun paceSource(args: JsonObject): com.dlaczny.runningrhythms.domain.PaceSource = when (val s = args.opt("source")?.lowercase()) {
         "speed" -> com.dlaczny.runningrhythms.domain.PaceSource.SPEED
         "endurance" -> com.dlaczny.runningrhythms.domain.PaceSource.ENDURANCE
-        else -> throw ToolException("source: pass speed or endurance, not \"$s\".")
+        else -> throw ToolException("source: pass speed, endurance or race, not \"$s\".")
     }
+
+    private suspend fun raceOffer() = paceReport().raceOffer ?: throw ToolException("There is no race offer right now (see get_pace_insights).")
 
     private suspend fun acceptPaceOffer(args: JsonObject): JsonElement = writeLock.withLock {
         val reason = reason(args)
+        if (args.opt("source")?.lowercase() == "race") {
+            val o = raceOffer()
+            val message = try {
+                access.acceptRaceOfferByAi(o, "AI: paces updated from the result of \"${o.title}\". Reason: $reason")
+            } catch (e: PlanInputException) {
+                throw ToolException(e.message ?: "The plan cannot be built.")
+            }
+            return@withLock buildJsonObject { put("ok", true); put("source", "race"); put("message", message) }
+        }
         val offer = try { com.dlaczny.runningrhythms.domain.PaceInsights.offer(paceReport(), paceSource(args)) } catch (e: com.dlaczny.runningrhythms.domain.PaceStateException) { throw ToolException(e.message ?: "No offer.") }
         val message = try {
             access.acceptPaceOfferByAi(offer, "AI: base ${offer.distance.label} time ${com.dlaczny.runningrhythms.domain.Durations.formatDuration(offer.currentTimeSec)} → ${com.dlaczny.runningrhythms.domain.Durations.formatDuration(offer.proposedTimeSec)} (${offer.source.name.lowercase()} paces). Reason: $reason")
@@ -984,6 +1036,10 @@ class PlanTools(
     }
 
     private suspend fun declinePaceOffer(args: JsonObject): JsonElement = writeLock.withLock {
+        if (args.opt("source")?.lowercase() == "race") {
+            access.declineRaceOfferByAi(raceOffer())
+            return@withLock buildJsonObject { put("ok", true); put("source", "race") }
+        }
         val offer = try { com.dlaczny.runningrhythms.domain.PaceInsights.offer(paceReport(), paceSource(args)) } catch (e: com.dlaczny.runningrhythms.domain.PaceStateException) { throw ToolException(e.message ?: "No offer.") }
         val reason = try { com.dlaczny.runningrhythms.domain.PaceInsights.validReason(args.opt("reason")) } catch (e: com.dlaczny.runningrhythms.domain.PaceStateException) { throw ToolException(e.message ?: "Bad reason.") }
         access.declinePaceOfferByAi(offer, reason)
@@ -1038,7 +1094,7 @@ class PlanTools(
             put("ok", true); put("period", recoveryJson(period)); put("workoutsEased", r.changed)
             put("racesInside", buildJsonArray { r.racesInside.forEach { add(summary(it)) } })
             if (r.racesInside.isNotEmpty()) put("note", "A race falls in this period; races are not changed. Consider changing the race plan.")
-            if (r.plan.workouts.any { it.eased != null && it.garmin != null }) put("garmin", "Some eased workouts were sent to the watch: they need to be sent again.")
+            if (r.plan.workouts.any { it.eased != null && it.garmin != null }) put("garmin", "Some eased workouts were on the watch: they are updated there automatically.")
         }
     }
 
@@ -1086,11 +1142,11 @@ class PlanTools(
                     ?: throw ToolException("No free day to move it to: ${suggestion.reason} Pass date or use action=skip.")
                 guard.whyBadTarget(target)?.let { throw ToolException(it) }
                 if (plan.workouts.any { it.date == target && it.id != w.id }) throw ToolException("There is already a workout on $target. Pick a free day.")
-                val moved = w.copy(date = target, garmin = null)
+                val moved = w.movedTo(target)
                 save(plan, plan.workouts.map { if (it.id == w.id) moved else it }, "Moved missed workout \"${w.title}\" from ${w.date} to $target", reason)
                 buildJsonObject {
                     put("ok", true); put("workout", summary(moved))
-                    if (w.garmin != null) put("note", "The workout was sent to the watch: it needs to be sent again.")
+                    garminNote(listOf(w))?.let { put("note", it) }
                 }
             }
             else -> throw ToolException("action: pass move or skip, not \"$action\".")
@@ -1225,7 +1281,7 @@ class PlanTools(
         if (w.raceId != null) throw ToolException("A race cannot be moved. Change the race date with save_race, then regenerate_plan.")
         guard.whyBadTarget(date)?.let { throw ToolException(it) }
         if (date == w.date) throw ToolException("The workout is already on that day.")
-        val moved = w.copy(date = date)
+        val moved = w.movedTo(date)
         save(plan, plan.workouts.map { if (it.id == w.id) moved else it }, "Moved \"${w.title}\" from ${w.date} to $date", reason)
         changed(moved, w)
     }
@@ -1240,8 +1296,8 @@ class PlanTools(
             editLock(w)?.let { throw ToolException(it) }
             if (w.raceId != null) throw ToolException("A race cannot be moved.")
         }
-        val na = a.copy(date = b.date)
-        val nb = b.copy(date = a.date)
+        val na = a.movedTo(b.date)
+        val nb = b.movedTo(a.date)
         save(
             plan, plan.workouts.map { if (it.id == a.id) na else if (it.id == b.id) nb else it },
             "Swapped \"${a.title}\" (${a.date}) with \"${b.title}\" (${b.date})", reason,
@@ -1258,7 +1314,7 @@ class PlanTools(
         val title = str(args, "title").ifBlank { throw ToolException("title must not be empty") }
         val steps = parseSteps(args["steps"] ?: throw ToolException("Missing field steps"))
         val w = Generator.remeasure(
-            Workout(newId(), date, type, title, args.opt("description").orEmpty(), steps, 0.0, 0.0), plan.paces,
+            Workout(newId(), date, type, title, args.opt("description").orEmpty(), steps, 0.0, 0.0, manual = true), plan.paces,
         )
         save(plan, (plan.workouts + w).sortedBy { it.date }, "Added workout $date \"$title\"", reason)
         buildJsonObject { put("ok", true); put("workout", summary(w)) }
@@ -1508,6 +1564,85 @@ class PlanTools(
         buildJsonObject { put("ok", true); put("message", message) }
     }
 
+    private suspend fun watchStatus(): JsonElement {
+        val plan = requirePlan()
+        val s = access.watchSettings()
+        val today = guard.today()
+        return buildJsonObject {
+            put("signedIn", access.garminConnected())
+            put("autoSend", s.autoSend); put("days", s.days)
+            put("removalsLeft", access.watchRemovalsLeft())
+            put("workouts", buildJsonArray {
+                plan.workouts.filter { it.date >= today && it.date < Dates.addDays(today, WatchSettings.MAX_DAYS) && it.completedActivityId == null && it.skipped == null }.sortedBy { it.date }.forEach { w ->
+                    add(buildJsonObject { put("id", w.id); put("date", w.date); put("title", w.title); put("state", Watch.state(w).name.lowercase()) })
+                }
+            })
+        }
+    }
+
+    private suspend fun requireGarmin() {
+        if (!access.garminConnected()) throw ToolException("The runner is not signed in to Garmin. Only the runner can sign in (Settings → Garmin in the app).")
+    }
+
+    private fun days(args: JsonObject): Int? = args["days"]?.takeIf { it !is JsonNull }?.let { e ->
+        e.intOrNullSafe()?.takeIf { it in 1..WatchSettings.MAX_DAYS } ?: throw ToolException("days: 1 to ${WatchSettings.MAX_DAYS}")
+    }
+
+    private suspend fun sendToWatch(args: JsonObject): JsonElement = writeLock.withLock {
+        requireGarmin()
+        val plan = requirePlan()
+        val ids = args["ids"]?.takeIf { it !is JsonNull }?.let { e ->
+            (e as? JsonArray ?: throw ToolException("ids: a list of workout ids")).map { (it as? JsonPrimitive)?.contentOrNull ?: throw ToolException("ids: a list of workout ids") }
+        }.orEmpty()
+        for (id in ids) {
+            val w = find(plan, id)
+            editLock(w)?.let { throw ToolException(it) }
+            if (w.skipped != null) throw ToolException("Workout \"${w.title}\" (${w.date}) is skipped.")
+        }
+        val n = days(args) ?: if (ids.isEmpty()) WatchSettings.DEFAULT_DAYS else null
+        val sent = garmin { access.sendToWatch(ids, n?.let { Dates.addDays(guard.today(), it - 1) }) }
+        buildJsonObject { put("ok", true); put("sent", sent) }
+    }
+
+    private suspend fun removeFromWatch(args: JsonObject): JsonElement = writeLock.withLock {
+        requireGarmin()
+        val w = find(requirePlan(), str(args, "id"))
+        editLock(w)?.let { throw ToolException(it) }
+        if (w.garmin == null) throw ToolException("Workout \"${w.title}\" (${w.date}) is not on the watch.")
+        garmin { access.removeFromWatch(w.id) }
+        buildJsonObject { put("ok", true) }
+    }
+
+    private suspend fun <T> garmin(work: suspend () -> T): T = try {
+        work()
+    } catch (e: ToolException) {
+        throw e
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw ToolException("Garmin: ${e.message ?: e::class.simpleName}")
+    }
+
+    private suspend fun setWatchSettings(args: JsonObject): JsonElement = writeLock.withLock {
+        val old = access.watchSettings()
+        val on = args["auto_send"]?.takeIf { it !is JsonNull }?.let { (it as? JsonPrimitive)?.booleanOrNull ?: throw ToolException("auto_send: true or false") }
+        val s = WatchSettings(on ?: old.autoSend, days(args) ?: old.days)
+        if (s == old) throw ToolException("Nothing changes: pass auto_send or days.")
+        access.saveWatchSettings(s)
+        buildJsonObject { put("ok", true); put("autoSend", s.autoSend); put("days", s.days) }
+    }
+
+    /** The backup file's text (also served raw at GET /api/backup). */
+    suspend fun backup(): String = access.exportBackup()
+
+    private suspend fun importBackup(args: JsonObject): JsonElement = writeLock.withLock {
+        val reason = reason(args)
+        // The file may come as text or, from some clients, as the JSON itself.
+        val text = (args["backup"] as? JsonObject)?.toString() ?: str(args, "backup")
+        access.importBackupByAi(text, "AI: backup restored. Reason: $reason")
+        buildJsonObject { put("ok", true) }
+    }
+
     private suspend fun getAthlete(): JsonElement =
         access.athlete()?.let { HostJson.encodeToJsonElement(Athlete.serializer(), it) }
             ?: buildJsonObject { put("note", "No Garmin data. The runner can download it in the app (Settings → Heart rate zones, or the wizard).") }
@@ -1522,7 +1657,7 @@ class PlanTools(
         buildJsonObject {
             put("ok", true); put("undone", entry.summary)
             putJsonArray("alsoUndone") { later.forEach { add(JsonPrimitive(it.summary)) } }
-            put("note", "Workouts sent to the watch earlier may need to be sent again.")
+            put("note", "Workouts on the watch are updated automatically.")
         }
     }
 
@@ -1578,7 +1713,7 @@ class PlanTools(
     }
 
     private fun garminNote(ws: List<Workout>): String? =
-        if (ws.any { it.garmin != null }) "This workout was sent to the watch: it needs to be sent again." else null
+        if (ws.any { it.garmin != null }) "The copy on the watch is updated automatically within a minute or so, when the phone is online and signed in to Garmin." else null
 
     // ---------- checks and parsing ----------
 

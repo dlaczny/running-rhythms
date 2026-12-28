@@ -3,6 +3,8 @@ package com.dlaczny.runningrhythms.hostmode
 import com.dlaczny.runningrhythms.currentLang
 
 import android.content.Context
+import com.dlaczny.runningrhythms.data.BackupException
+import com.dlaczny.runningrhythms.data.BackupFormat
 import com.dlaczny.runningrhythms.data.Repository
 import com.dlaczny.runningrhythms.domain.Activity
 import com.dlaczny.runningrhythms.domain.ChangeAuthor
@@ -21,6 +23,7 @@ import com.dlaczny.runningrhythms.host.HostStatus
 import com.dlaczny.runningrhythms.host.PlanAccess
 import com.dlaczny.runningrhythms.host.PlanTools
 import com.dlaczny.runningrhythms.host.ProposalBox
+import com.dlaczny.runningrhythms.host.ToolException
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,10 +36,11 @@ import kotlinx.coroutines.withContext
 
 /** The phone's plan, as the host server sees it. Changes by the AI are logged with the plan before them. */
 class RepositoryAccess(
-    private val repo: Repository, private val replanner: Replanner, private val sync: com.dlaczny.runningrhythms.ActivitySync,
+    private val repo: Repository, private val replanner: Replanner, private val calendar: com.dlaczny.runningrhythms.GarminCalendar, private val sync: com.dlaczny.runningrhythms.ActivitySync,
     private val garminSignedIn: () -> Boolean = { false },
     private val appStatus: suspend () -> com.dlaczny.runningrhythms.host.AppStatusInfo = { com.dlaczny.runningrhythms.host.AppStatusInfo() },
     private val bestTimes: com.dlaczny.runningrhythms.BestTimeFinder? = null,
+    private val version: String = "",
 ) : PlanAccess {
     private val paceOffers = com.dlaczny.runningrhythms.PaceOffers(repo, replanner)
     override val lang: Lang get() = currentLang()
@@ -69,6 +73,30 @@ class RepositoryAccess(
         paceOffers.accept(offer, ChangeAuthor.AI, summary)
     override suspend fun declinePaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.PaceOffer, reason: String) =
         paceOffers.decline(offer, ChangeAuthor.AI, reason)
+    override suspend fun acceptRaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.RaceOffer, summary: String): String = paceOffers.accept(offer, ChangeAuthor.AI, summary)
+    override suspend fun declineRaceOfferByAi(offer: com.dlaczny.runningrhythms.domain.RaceOffer) = paceOffers.decline(offer, ChangeAuthor.AI)
+    override suspend fun watchSettings() = repo.watchSettings()
+    override suspend fun saveWatchSettings(settings: com.dlaczny.runningrhythms.domain.WatchSettings) = repo.saveWatchSettings(settings)
+    override suspend fun watchRemovalsLeft(): Int = repo.watchQueue().remove.size
+    override suspend fun sendToWatch(ids: List<String>, until: String?): Int {
+        for (id in ids) calendar.push(id)
+        val r = calendar.update(until)
+        r.error?.let { throw it }
+        return ids.size + r.sent
+    }
+    override suspend fun removeFromWatch(id: String) { calendar.remove(id) }
+    override suspend fun exportBackup(): String = BackupFormat.encode(repo.exportBackup(version))
+    override suspend fun importBackupByAi(text: String, summary: String) {
+        val b = try { BackupFormat.decode(text) } catch (e: BackupException) { throw ToolException(e.message ?: "The backup cannot be read.") }
+        val restored = b.plan ?: throw ToolException("The backup has no plan.")
+        // History is read-only for the AI: only what lies ahead comes from the backup.
+        val today = Dates.today()
+        val past = repo.plan()?.workouts.orEmpty().filter { it.date < today || it.completedActivityId != null }
+        val doneDays = past.filter { it.completedActivityId != null }.map { it.date }.toSet()
+        val ahead = restored.workouts.filter { it.date >= today && it.date !in doneDays && it.completedActivityId == null }
+        val plan = restored.copy(workouts = (past + ahead).distinctBy { it.id }.sortedBy { it.date })
+        repo.importBackup(b.copy(plan = plan, activities = emptyList(), athlete = null, insights = null), ChangeAuthor.AI, summary)
+    }
     override suspend fun athlete(): Athlete? = repo.athlete()
     override suspend fun syncRuns(): String = sync.sync().message
     override suspend fun onboardingDone(): Boolean = repo.onboardingDone()
@@ -100,7 +128,7 @@ class RepositoryAccess(
  * notification, nothing in the background.
  */
 class HostController(
-    context: Context, private val repo: Repository, private val replanner: Replanner, private val sync: com.dlaczny.runningrhythms.ActivitySync, private val version: String,
+    context: Context, private val repo: Repository, private val replanner: Replanner, private val calendar: com.dlaczny.runningrhythms.GarminCalendar, private val sync: com.dlaczny.runningrhythms.ActivitySync, private val version: String,
     private val garminSignedIn: () -> Boolean = { false },
     private val appStatus: suspend () -> com.dlaczny.runningrhythms.host.AppStatusInfo = { com.dlaczny.runningrhythms.host.AppStatusInfo() },
     private val bestTimes: com.dlaczny.runningrhythms.BestTimeFinder? = null,
@@ -129,7 +157,7 @@ class HostController(
     suspend fun start() = withContext(Dispatchers.IO) {
         if (server != null) return@withContext
         val s = HostServer(
-            PlanTools(RepositoryAccess(repo, replanner, sync, garminSignedIn, appStatus, bestTimes), FutureGuard { Dates.today() }, proposals),
+            PlanTools(RepositoryAccess(repo, replanner, calendar, sync, garminSignedIn, appStatus, bestTimes, version), FutureGuard { Dates.today() }, proposals),
             token(),
             version,
         )

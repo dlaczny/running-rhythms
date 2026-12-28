@@ -68,6 +68,9 @@ class AppModel(
     private val client: GarminClient,
     private val garmin: GarminService,
     private val activitySync: ActivitySync,
+    private val calendar: com.dlaczny.runningrhythms.GarminCalendar,
+    /** Version of the app, written into backups. */
+    private val appVersion: String,
     private val scope: CoroutineScope,
 ) {
     val plan: StateFlow<Plan?> = repo.observePlan().stateIn(scope, SharingStarted.Eagerly, null)
@@ -100,7 +103,7 @@ class AppModel(
     val athlete: StateFlow<Athlete?> = _athlete.asStateFlow()
     val shoes: StateFlow<com.dlaczny.runningrhythms.domain.ShoeData> = repo.shoesFlow.map { it ?: com.dlaczny.runningrhythms.domain.ShoeData() }.stateIn(scope, SharingStarted.Eagerly, com.dlaczny.runningrhythms.domain.ShoeData())
     private val athleteReader = GarminAthlete(client)
-    private val replanner = com.dlaczny.runningrhythms.Replanner(repo, client, garmin)
+    private val replanner = com.dlaczny.runningrhythms.Replanner(repo, calendar)
     private val paceOffers = com.dlaczny.runningrhythms.PaceOffers(repo, replanner)
 
     private val _insights = MutableStateFlow(com.dlaczny.runningrhythms.domain.InsightsState())
@@ -127,7 +130,7 @@ class AppModel(
         scope.launch {
             withContext(Dispatchers.IO) {
                 val existing = repo.plan()
-                _lastSync.value = repo.lastSyncAt(); _athlete.value = repo.athlete(); _insights.value = repo.insightsState(); loadRaces(); _notifications.value = repo.notificationSettings(); repo.loadShoes()
+                _lastSync.value = repo.lastSyncAt(); _athlete.value = repo.athlete(); _insights.value = repo.insightsState(); loadRaces(); _notifications.value = repo.notificationSettings(); _watch.value = repo.watchSettings(); repo.loadShoes()
                 // Someone who already has a plan (an update of an older install) never sees the welcome screens.
                 if (existing != null && !repo.onboardingDone()) repo.setOnboardingDone(true)
                 _welcomeDone.value = existing != null || repo.onboardingDone()
@@ -149,7 +152,7 @@ class AppModel(
         _garmin.value = withContext(Dispatchers.IO) {
             val signedIn = client.signedIn
             var link = repo.garminLink()
-            if (signedIn && link != GarminSignInState.ON) { repo.setGarminLink(GarminSignInState.ON); link = GarminSignInState.ON }
+            if (signedIn && link != GarminSignInState.ON) { repo.setGarminLink(GarminSignInState.ON); link = GarminSignInState.ON; repo.onPlanChanged?.invoke() }
             GarminState(signedIn, client.mfaPending, GarminSignInState.needsSignIn(link, signedIn, repo.lastSyncAt()))
         }
     }
@@ -201,6 +204,7 @@ class AppModel(
         is GarminSignInRequired -> Txt.s(R.string.err_sign_in_again)
         is GarminAuthException -> Txt.s(R.string.err_auth, e.message ?: "")
         is GarminException -> Txt.s(R.string.err_garmin, e.message ?: "")
+        is com.dlaczny.runningrhythms.data.BackupException -> Txt.s(if (e.reason == com.dlaczny.runningrhythms.data.BackupException.Reason.TOO_NEW) R.string.bak_too_new else R.string.bak_not_backup)
         is IllegalArgumentException -> e.message ?: Txt.s(R.string.err_invalid_data)
         else -> Txt.s(R.string.err_generic, e.message ?: e.javaClass.simpleName)
     }
@@ -215,24 +219,21 @@ class AppModel(
             support = profile.support ?: repo.plan()?.profile?.support,
         )
         val plan = Generator.generatePlan(withPaces, GenerateOptions(lang = currentLang()))
-        var failed = 0
-        val old = repo.plan()
-        if (old != null && client.signedIn) {
-            for (w in old.workouts) {
-                val link = w.garmin ?: continue
-                if (w.completedActivityId != null || w.date < Dates.today()) continue
-                try { garmin.remove(link.workoutId) } catch (e: Exception) { failed++ }
-            }
-        }
         val matched = plan.copy(workouts = Matching.matchActivities(plan.workouts, repo.activities()))
-        repo.savePlan(matched)
+        repo.savePlan(matched, summary = Txt.s(R.string.log_new_plan), alwaysLog = repo.plan() != null)
         repo.setOnboardingDone(true)
         _welcomeDone.value = true
         // The wizard's races (including ones too far away for this plan) replace the upcoming ones in the race list; past races stay.
         setRaces(repo.racesFlow.value.orEmpty().filter { it.date < Dates.today() && raceList.none { r -> r.id == it.id } } + raceList)
         withContext(Dispatchers.Main) { onDone() }
-        Txt.s(R.string.plan_ready, plan.weeks.size, plan.workouts.size) +
-            if (failed > 0) " " + Txt.n(R.plurals.garmin_remove_failed, failed, failed) else ""
+        Txt.s(R.string.plan_ready, plan.weeks.size, plan.workouts.size) + watchNote()
+    }
+
+    /** Updates the Garmin calendar right after a change and says so; empty when there was nothing to update. */
+    private suspend fun watchNote(): String {
+        if (!calendar.pending()) return ""
+        val r = calendar.update()
+        return " " + Txt.s(if (r.error != null) R.string.watch_later else R.string.msg_updated_garmin)
     }
 
     /** The newest log entries, for "cofnij" under a workout that was just replaced. */
@@ -248,29 +249,22 @@ class AppModel(
         val cur = plan.workouts.firstOrNull { it.id == w.id } ?: return@run Txt.s(R.string.msg_workout_gone)
         if (cur.completedActivityId != null || cur.date < Dates.today()) return@run Txt.s(R.string.msg_workout_locked)
         val alt = Alternatives.find(cur, plan.paces, altId, plan.profile.longRunDay, currentLang()) ?: return@run Txt.s(R.string.msg_alt_gone)
-        var next = alt.workout.copy(manual = true)
+        val next = alt.workout.copy(manual = true)
         repo.saveWorkouts(
             listOf(next), ChangeAuthor.USER,
             Txt.s(R.string.log_swap, cur.date, cur.title, next.title, alt.label), alwaysLog = true,
         )
-        var resent = false
-        if (cur.garmin != null && client.signedIn) {
-            next = next.copy(garmin = garmin.push(next))
-            repo.saveWorkouts(listOf(next))
-            resent = true
-        }
-        Txt.s(R.string.msg_swapped, next.title) + if (resent) " " + Txt.s(R.string.msg_updated_garmin) else if (cur.garmin != null) " " + Txt.s(R.string.msg_resend_needed) else ""
+        Txt.s(R.string.msg_swapped, next.title) + watchNote()
     }
 
-    /** Undoes the log entry [changeId] (and later ones); a workout [workoutId] that was on the watch is sent again. */
-    fun undoSwap(changeId: Long, workoutId: String) = run(Txt.s(R.string.busy_undoing)) {
+    /** Undoes the log entry [changeId] and every later one. */
+    fun undoChange(changeId: Long) = run(Txt.s(R.string.busy_undoing)) {
         repo.undo(changeId)
-        val w = repo.plan()?.workouts?.firstOrNull { it.id == workoutId }
-        if (w?.garmin != null && client.signedIn && w.date >= Dates.today()) {
-            repo.saveWorkouts(listOf(w.copy(garmin = garmin.push(w))))
-        }
-        Txt.s(R.string.msg_restored)
+        Txt.s(R.string.msg_restored) + watchNote()
     }
+
+    /** The change log, newest first. */
+    fun changeLog(): kotlinx.coroutines.flow.Flow<List<com.dlaczny.runningrhythms.data.LoggedChange>> = repo.observeChanges(100)
 
     /** Not feeling well: eases the coming workouts and rebuilds gradually (see [com.dlaczny.runningrhythms.domain.Recovery]). */
     fun reportIllness(severity: Int) = run(Txt.s(R.string.busy_saving)) {
@@ -278,8 +272,8 @@ class AppModel(
         val today = Dates.today()
         val period = com.dlaczny.runningrhythms.domain.RecoveryPeriod(java.util.UUID.randomUUID().toString(), today, severity, com.dlaczny.runningrhythms.domain.Recovery.defaultSickDays(severity))
         val r = com.dlaczny.runningrhythms.domain.Recovery.start(plan, period, today, currentLang())
-        repo.savePlan(r.plan, ChangeAuthor.USER, Txt.s(R.string.log_illness, severity))
-        Txt.s(R.string.msg_illness_set, r.changed)
+        repo.savePlan(r.plan, ChangeAuthor.USER, Txt.s(R.string.log_illness, severity), alwaysLog = true)
+        Txt.s(R.string.msg_illness_set, r.changed) + watchNote()
     }
 
     /** Adds ([remove] false) or removes a time off period and rebuilds the plan from today, like the AI's settings change. */
@@ -291,8 +285,8 @@ class AppModel(
 
     fun endIllness(id: String) = run(Txt.s(R.string.busy_saving)) {
         val plan = repo.plan() ?: return@run null
-        repo.savePlan(com.dlaczny.runningrhythms.domain.Recovery.end(plan, id, Dates.today()), ChangeAuthor.USER, Txt.s(R.string.log_illness_end))
-        Txt.s(R.string.msg_illness_ended)
+        repo.savePlan(com.dlaczny.runningrhythms.domain.Recovery.end(plan, id, Dates.today()), ChangeAuthor.USER, Txt.s(R.string.log_illness_end), alwaysLog = true)
+        Txt.s(R.string.msg_illness_ended) + watchNote()
     }
 
     private val supportLock = kotlinx.coroutines.sync.Mutex()
@@ -338,7 +332,7 @@ class AppModel(
 
     fun setSkipped(w: Workout, skipped: Boolean) = run(Txt.s(R.string.busy_saving)) {
         repo.saveWorkouts(listOf(w.copy(skipped = if (skipped) "skipped" else null)))
-        null
+        watchNote().trim().ifEmpty { null }
     }
 
     /** Saves the runner's note on a workout; blank clears it. */
@@ -435,48 +429,70 @@ class AppModel(
         if (date == w.date) return@run null
         val plan = repo.plan() ?: return@run null
         val other = plan.workouts.firstOrNull { it.date == date && it.id != w.id && it.completedActivityId == null }
-        val moved = listOfNotNull(w.copy(date = date), other?.copy(date = w.date))
-        repo.saveWorkouts(moved)
-        var resent = 0
-        if (client.signedIn) {
-            for (m in moved) {
-                if (m.garmin == null) continue
-                repo.saveWorkouts(listOf(m.copy(garmin = garmin.push(m))))
-                resent++
-            }
-        }
-        (if (other != null) Txt.s(R.string.msg_swapped_with, other.title) else Txt.s(R.string.msg_moved_to, fmtDate(date))) +
-            if (resent > 0) " " + Txt.s(R.string.msg_updated_garmin) else ""
+        val moved = listOfNotNull(w.movedTo(date), other?.movedTo(w.date))
+        repo.saveWorkouts(moved, summary = Txt.s(R.string.log_move, w.title, w.date, date), alwaysLog = true)
+        (if (other != null) Txt.s(R.string.msg_swapped_with, other.title) else Txt.s(R.string.msg_moved_to, fmtDate(date))) + watchNote()
     }
 
-    fun push(w: Workout) =run(Txt.s(R.string.busy_pushing)) {
-        val link = garmin.push(w)
-        repo.saveWorkouts(listOf(w.copy(garmin = link)))
+    fun push(w: Workout) = run(Txt.s(R.string.busy_pushing)) {
+        calendar.push(w.id)
         Txt.s(R.string.msg_pushed, fmtDate(w.date))
     }
 
     fun removeFromGarmin(w: Workout) = run(Txt.s(R.string.busy_removing)) {
-        val link = w.garmin ?: return@run null
-        garmin.remove(link.workoutId)
-        repo.saveWorkouts(listOf(w.copy(garmin = null)))
+        calendar.remove(w.id)
         Txt.s(R.string.msg_removed)
     }
 
-    /** Sends every workout of the next [days] days that is not on the Garmin calendar yet, or moved since. */
+    /** Sends every workout of the next [days] days that is not on the Garmin calendar yet or changed since it was sent. */
     fun pushUpcoming(days: Int = 7) = run(Txt.s(R.string.busy_pushing_upcoming)) {
-        val plan = repo.plan() ?: return@run Txt.s(R.string.replan_need_plan)
-        val today = Dates.today()
-        val until = Dates.addDays(today, days - 1)
-        val todo = plan.workouts.filter {
-            it.date in today..until && it.completedActivityId == null && it.skipped == null && it.garmin?.scheduledDate != it.date
+        if (repo.plan() == null) return@run Txt.s(R.string.replan_need_plan)
+        val r = calendar.update(sendUntil = Dates.addDays(Dates.today(), days - 1))
+        r.error?.let { throw it }
+        if (r.sent == 0) Txt.s(R.string.msg_all_pushed, days) else Txt.n(R.plurals.msg_pushed_n, r.sent, r.sent)
+    }
+
+    private val _watch = MutableStateFlow(com.dlaczny.runningrhythms.domain.WatchSettings())
+    /** Whether the coming days go to the watch by themselves. */
+    val watch: StateFlow<com.dlaczny.runningrhythms.domain.WatchSettings> = _watch.asStateFlow()
+
+    /** Reads the setting again: the AI may have changed it. */
+    fun reloadWatch() { scope.launch { _watch.value = withContext(Dispatchers.IO) { repo.watchSettings() } } }
+
+    fun setAutoSend(on: Boolean) {
+        _watch.value = _watch.value.copy(autoSend = on)
+        scope.launch(Dispatchers.IO) { repo.saveWatchSettings(_watch.value) }
+    }
+
+    // ---------- backup file ----------
+
+    /** Writes everything the app knows to [out]; the file is the one the runner picked. */
+    fun exportBackup(out: () -> java.io.OutputStream?) = run(Txt.s(R.string.busy_saving)) {
+        val text = com.dlaczny.runningrhythms.data.BackupFormat.encode(repo.exportBackup(appVersion))
+        (out() ?: throw java.io.IOException(Txt.s(R.string.bak_cannot_open))).use { it.write(text.toByteArray()) }
+        Txt.s(R.string.bak_saved)
+    }
+
+    private val _backup = MutableStateFlow<com.dlaczny.runningrhythms.data.Backup?>(null)
+    /** A backup that was read and waits for the runner's yes. */
+    val backup: StateFlow<com.dlaczny.runningrhythms.data.Backup?> = _backup.asStateFlow()
+
+    fun readBackup(input: () -> java.io.InputStream?) = run(Txt.s(R.string.bak_reading)) {
+        val text = (input() ?: throw java.io.IOException(Txt.s(R.string.bak_cannot_open))).use { it.readBytes().decodeToString() }
+        _backup.value = com.dlaczny.runningrhythms.data.BackupFormat.decode(text)
+        null
+    }
+
+    fun dismissBackup() { _backup.value = null }
+
+    fun restoreBackup() {
+        val b = _backup.value ?: return
+        _backup.value = null
+        run(Txt.s(R.string.busy_saving)) {
+            repo.importBackup(b, ChangeAuthor.USER, Txt.s(R.string.log_backup, fmtDate(b.createdAt.take(10))))
+            _athlete.value = repo.athlete(); _insights.value = repo.insightsState(); _notifications.value = repo.notificationSettings(); _watch.value = repo.watchSettings()
+            Txt.s(R.string.bak_restored)
         }
-        var sent = 0
-        for (w in todo) {
-            val link = garmin.push(w)
-            repo.saveWorkouts(listOf(w.copy(garmin = link)))
-            sent++
-        }
-        if (sent == 0) Txt.s(R.string.msg_all_pushed, days) else Txt.n(R.plurals.msg_pushed_n, sent, sent)
     }
 
     // ---------- races ----------
@@ -494,7 +510,7 @@ class AppModel(
 
     /** Keeps the plan as it is and stops offering the new training rules for it. The next regeneration uses them anyway. */
     fun keepOldRules() = run(Txt.s(R.string.busy_saving)) {
-        repo.plan()?.let { repo.savePlan(it.copy(rules = Generator.RULES), ChangeAuthor.USER, Txt.s(R.string.log_rules_kept)) }
+        repo.plan()?.let { repo.savePlan(it.copy(rules = Generator.RULES), ChangeAuthor.USER, Txt.s(R.string.log_rules_kept), alwaysLog = true) }
         null
     }
 
@@ -543,6 +559,24 @@ class AppModel(
         val text = paceOffers.accept(offer, ChangeAuthor.INSIGHTS, Txt.s(R.string.log_pace_accepted, offer.distance.label, Durations.formatDuration(offer.currentTimeSec), Durations.formatDuration(offer.proposedTimeSec)))
         _insights.value = repo.insightsState()
         text
+    }
+
+    /** A recent race or time trial that showed better fitness than the plan expects. */
+    val raceOffer: StateFlow<com.dlaczny.runningrhythms.domain.RaceOffer?> = combine(plan, activities, _insights, races) { p, runs, state, list ->
+        val today = Dates.today()
+        if (p == null || list.none { it.date >= today }) null else com.dlaczny.runningrhythms.domain.RaceResults.offer(p, runs, state, today, currentLang())
+    }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    fun acceptRaceOffer(offer: com.dlaczny.runningrhythms.domain.RaceOffer) = run(Txt.s(R.string.busy_replanning)) {
+        val text = paceOffers.accept(offer, ChangeAuthor.USER, Txt.s(R.string.log_race_accepted, offer.title))
+        _insights.value = repo.insightsState()
+        text
+    }
+
+    fun declineRaceOffer(offer: com.dlaczny.runningrhythms.domain.RaceOffer) = run(Txt.s(R.string.busy_saving)) {
+        paceOffers.decline(offer, ChangeAuthor.USER)
+        _insights.value = repo.insightsState()
+        null
     }
 
     fun declinePaceOffer(offer: com.dlaczny.runningrhythms.domain.PaceOffer, reason: String) = run(Txt.s(R.string.busy_saving)) {

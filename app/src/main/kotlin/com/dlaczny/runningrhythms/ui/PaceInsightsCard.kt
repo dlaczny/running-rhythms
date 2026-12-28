@@ -5,6 +5,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,21 @@ fun PaceInsightsCard(
             text = { Column { reasons.forEach { (code, res) -> TextButton(onClick = { onDecline(o, code); declining = null }) { Text(stringResource(res)) } } } },
             confirmButton = { TextButton(onClick = { declining = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
+    }
+}
+
+/** Offers new paces after a race or time trial that went better than the plan expected; empty when there is no such result. */
+@Composable
+fun RaceOfferCard(model: AppModel, busy: String?) {
+    val offer by model.raceOffer.collectAsState()
+    offer?.let { o ->
+        RrCard {
+            Label(stringResource(R.string.race_offer_title), C.Text)
+            Muted(o.text)
+            Column { o.examples.forEach { e -> Muted("${stringResource(zoneRes(e.zone))}: ${fmtPaceSec(e.nowPace.toDouble())} \u2192 ${fmtPaceSec(e.newPace.toDouble())}") } }
+            TextButton(onClick = { model.acceptRaceOffer(o) }, enabled = busy == null) { Text(stringResource(R.string.pi_accept), color = C.Lime) }
+            TextButton(onClick = { model.declineRaceOffer(o) }, enabled = busy == null) { Text(stringResource(R.string.pi_decline), color = C.Muted) }
+        }
     }
 }
 

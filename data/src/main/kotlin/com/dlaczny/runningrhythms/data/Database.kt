@@ -67,10 +67,13 @@ data class ChangeRow(
     /** "user", "ai" or "insights". */
     val author: String,
     val summary: String,
-    /** The plan before the change, as JSON; null when there was none. */
+    /** The state before the change, packed by [SnapshotCodec]; null when there was none. */
     @ColumnInfo(name = "before_json") val beforeJson: String?,
     val undone: Boolean = false,
 )
+
+/** A log entry without the state it keeps, for lists. */
+data class ChangeHead(val id: Long, val at: String, val author: String, val summary: String, val undone: Boolean)
 
 @Dao
 interface PlanDao {
@@ -86,6 +89,7 @@ interface PlanDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putPlan(row: PlanRow)
     @Insert suspend fun putWeeks(rows: List<WeekRow>)
     @Insert suspend fun putWorkouts(rows: List<WorkoutRow>)
+    @Query("SELECT * FROM workout WHERE id = :id") suspend fun workout(id: String): WorkoutRow?
     @Upsert suspend fun upsertWorkouts(rows: List<WorkoutRow>)
     @Query("DELETE FROM workout WHERE id IN (:ids)") suspend fun deleteWorkouts(ids: List<String>)
 
@@ -126,8 +130,16 @@ interface SettingDao {
 interface ChangeDao {
     @Insert suspend fun add(row: ChangeRow): Long
     @Query("SELECT * FROM change_log ORDER BY id DESC LIMIT :limit") suspend fun latest(limit: Int): List<ChangeRow>
-    @Query("SELECT * FROM change_log ORDER BY id DESC LIMIT :limit") fun observeLatest(limit: Int): Flow<List<ChangeRow>>
-    @Query("UPDATE change_log SET undone = 1 WHERE id = :id") suspend fun markUndone(id: Long)
+    @Query("SELECT id, at, author, summary, undone FROM change_log ORDER BY id DESC LIMIT :limit") suspend fun latestHeads(limit: Int): List<ChangeHead>
+    @Query("SELECT id, at, author, summary, undone FROM change_log ORDER BY id DESC LIMIT :limit") fun observeLatest(limit: Int): Flow<List<ChangeHead>>
+    @Query("SELECT * FROM change_log WHERE id = :id") suspend fun byId(id: Long): ChangeRow?
+    @Query("SELECT COUNT(*) FROM change_log WHERE id > :id AND undone = 0") suspend fun countLater(id: Long): Int
+    /** Marks entry [id] and every later one up to [last] as undone. */
+    @Query("UPDATE change_log SET undone = 1 WHERE id BETWEEN :id AND :last") suspend fun markUndone(id: Long, last: Long)
+    @Query("SELECT id FROM change_log WHERE before_json IS NOT NULL AND before_json NOT LIKE 'gz:%'") suspend fun unpacked(): List<Long>
+    @Query("UPDATE change_log SET before_json = :json WHERE id = :id") suspend fun setBefore(id: Long, json: String)
+    /** Keeps only the newest [keep] entries. */
+    @Query("DELETE FROM change_log WHERE id NOT IN (SELECT id FROM change_log ORDER BY id DESC LIMIT :keep)") suspend fun prune(keep: Int): Int
 }
 
 @Database(

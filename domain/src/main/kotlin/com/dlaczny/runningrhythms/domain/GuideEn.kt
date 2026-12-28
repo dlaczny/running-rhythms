@@ -109,7 +109,7 @@ internal val guideEn: List<GuideSection> = listOf(
             "• From Garmin I pull your runs (distance, time, heart rate), the watch's race predictions, VO2max, personal records and heart rate zones.",
             "• From the runs of recent weeks the wizard works out your mileage, number of runs, longest run and best times. The watch's predictions are used automatically only when you have not run the race distance in the last 6 months, because they can be optimistic.",
             "• Personal records from your whole Garmin history show in the wizard and in Progress, but they do not feed into level and paces: only the last six months count.",
-            "• You send workouts to the watch one at a time or a whole week. They land in your Garmin Connect calendar with steps and paces.",
+            "• You send workouts to the watch one at a time or a whole week. They land in your Garmin Connect calendar with steps and paces. When the plan changes, workouts already sent are updated by themselves. In the Garmin settings you can turn on sending the coming days automatically.",
         ),
     ),
     GuideSection(
@@ -131,7 +131,7 @@ internal val guideEn: List<GuideSection> = listOf(
             "• AI reads the weekly summary: what was done and missed, planned and actual mileage and the change in the marathon forecast.",
             "• Workouts changed by hand (swaps, edits) are kept when the plan is recalculated; the app and AI ask before overwriting them.",
             "• Completed runs, history and the Garmin connection are read-only.",
-            "Every AI change goes into the change log. You can undo any entry: that also undoes all later changes.",
+            "Every AI change goes into the change history (Settings, Change history), and so do your own regenerated plans and moves. You can undo any entry: that also undoes all later changes.",
         ),
     ),
     GuideSection(

@@ -133,6 +133,19 @@ class HostServer(
                     }
                 }
             }
+            get("/api/backup") {
+                handled(call) {
+                    try {
+                        val text = tools.backup()
+                        record("export_backup", true)
+                        call.response.header("Content-Disposition", "attachment; filename=\"running-rhythms-backup.json\"")
+                        json(call, HttpStatusCode.OK, text)
+                    } catch (e: Exception) {
+                        record("export_backup", false)
+                        json(call, HttpStatusCode.InternalServerError, error(e.message ?: "Error in the app"))
+                    }
+                }
+            }
             post("/api/tools/{name}") {
                 handled(call) {
                     val name = call.parameters["name"].orEmpty()

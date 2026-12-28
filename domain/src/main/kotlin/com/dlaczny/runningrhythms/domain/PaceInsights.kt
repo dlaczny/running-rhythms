@@ -95,6 +95,8 @@ data class InsightsState(
     /** Sessions before this date are not counted for the source (set when an offer was accepted or declined). */
     val resetFrom: Map<PaceSource, IsoDate> = emptyMap(),
     val records: List<OfferRecord> = emptyList(),
+    /** Races and time trials (their activity ids) whose offer was accepted or declined. */
+    val raceDecisions: List<Long> = emptyList(),
 )
 
 @Serializable
@@ -105,6 +107,8 @@ data class PaceInsightsReport(
     val sources: List<SourceInsight>,
     val history: List<OfferRecord>,
     val text: String,
+    /** A recent race or time trial that shows clearly better fitness than the plan expects. */
+    val raceOffer: RaceOffer? = null,
 )
 
 object PaceInsights {
@@ -187,7 +191,7 @@ object PaceInsights {
         fun afterIllness(d: IsoDate) = sick.any { it <= d && Dates.daysBetween(it, d) <= SICK_BUFFER_DAYS }
         return plan.workouts.filter { it.date >= start && it.completedActivityId != null && !afterIllness(it.date) }
             .sortedBy { it.date }
-            .mapNotNull { w -> byId[w.completedActivityId]?.let { signal(w, it, source, lang, maxHr) } }
+            .mapNotNull { w -> w.run(byId)?.let { signal(w, it, source, lang, maxHr) } }
     }
 
     private fun median(xs: List<Double>): Double {
@@ -195,13 +199,15 @@ object PaceInsights {
         return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
     }
 
-    fun evaluate(plan: Plan, activities: List<Activity>, state: InsightsState, today: IsoDate, lang: Lang = Lang.EN, athlete: Athlete? = null): PaceInsightsReport {
+    fun evaluate(plan: Plan, activities: List<Activity>, state: InsightsState, today: IsoDate, lang: Lang = Lang.EN, athlete: Athlete? = null, races: List<Race> = plan.profile.races): PaceInsightsReport {
         val maxHr = athlete?.heartRate?.maxHr ?: athlete?.heartRate?.zoneFloors?.getOrNull(4)?.let { (it / 0.9).roundToInt() }
         val sources = PaceSource.entries.map { insight(plan, activities, state, today, it, lang, maxHr) }
-        val combined = listOf(InsightStatus.AHEAD, InsightStatus.REVIEW).firstOrNull { s -> sources.any { it.status == s && it.offer != null } }
+        // Accepting rebuilds the plan, which needs a race still to come.
+        val race = if (races.any { it.date >= today }) RaceResults.offer(plan, activities, state, today, lang) else null
+        val combined = if (race != null) InsightStatus.AHEAD else listOf(InsightStatus.AHEAD, InsightStatus.REVIEW).firstOrNull { s -> sources.any { it.status == s && it.offer != null } }
             ?: listOf(InsightStatus.HOLD, InsightStatus.VARIABLE, InsightStatus.ON_POINT, InsightStatus.MONITORING).first { s -> sources.any { it.status == s } }
-        val text = sources.joinToString(" ") { it.text }
-        return PaceInsightsReport(today, combined, sources, state.records.takeLast(20), text)
+        val text = (listOfNotNull(race?.text) + sources.map { it.text }).joinToString(" ")
+        return PaceInsightsReport(today, combined, sources, state.records.takeLast(20), text, race)
     }
 
     private fun insight(plan: Plan, activities: List<Activity>, state: InsightsState, today: IsoDate, source: PaceSource, lang: Lang, maxHr: Int?): SourceInsight {

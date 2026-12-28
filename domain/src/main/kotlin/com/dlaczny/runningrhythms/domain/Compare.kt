@@ -94,11 +94,11 @@ object Compare {
         if (a.laps.isEmpty()) return emptyList<StepResult>() to tr(lang, "No laps from Garmin: comparing the whole run only.", "Brak okrążeń z Garmina: porównanie tylko całego biegu.")
         val flat = flatten(w.steps)
         if (flat.isEmpty()) return emptyList<StepResult>() to null
-        // A run that followed the structured workout has one lap per step, in order.
-        if (a.laps.size != flat.size) {
+        val laps = alignLaps(w.steps, a.laps)
+        if (laps == null) {
             return emptyList<StepResult>() to tr(lang, "Laps (${a.laps.size}) do not match the workout's steps (${flat.size}): comparing the whole run only.", "Okrążenia (${a.laps.size}) nie pasują do kroków treningu (${flat.size}): porównanie tylko całego biegu.")
         }
-        val out = flat.zip(a.laps).map { (step, lap) ->
+        val out = flat.zip(laps).map { (step, lap) ->
             val actualPace = if (lap.distanceM > 0 && lap.durationSec > 0) lap.durationSec / (lap.distanceM / 1000) else null
             val target = step.pace
             var verdict: String? = null
@@ -113,6 +113,70 @@ object Compare {
             StepResult(stepLabel(step, lang), step.distanceM, step.timeSec, target, lap.distanceM, lap.durationSec, actualPace, verdict, off, lap.avgHr)
         }
         return out to null
+    }
+
+    /** How far (share of the plan) a lap may be from its step's length and still be taken for that step. */
+    private const val LAP_TOLERANCE = 0.1
+
+    /**
+     * One lap per step, in order, or null when the laps do not fit [steps]. Garmin says which workout step a lap
+     * belongs to, so a step split by extra laps is put back together and laps run outside the workout are left
+     * out. Without that, laps after the last step are left out when the ones before fit the steps' lengths.
+     */
+    fun alignLaps(steps: List<Step>, laps: List<Lap>): List<Lap>? {
+        val flat = flatten(steps)
+        return byStepIndex(stepIds(steps), laps) ?: laps.takeIf { it.size == flat.size }
+            ?: laps.take(flat.size).takeIf { it.size == flat.size && it.zip(flat).all { (lap, step) -> fits(step, lap) } }
+    }
+
+    private fun stepIds(steps: List<Step>): List<Int> {
+        var n = 0
+        return steps.flatMap { s ->
+            when (s) {
+                is SimpleStep -> listOf(n++)
+                is RepeatStep -> { val ids = s.steps.map { n++ }; List(s.times) { ids }.flatten() }
+            }
+        }
+    }
+
+    private fun fits(step: SimpleStep, lap: Lap): Boolean {
+        val m = step.distanceM
+        val s = step.timeSec
+        return when {
+            step.untilLap == true -> true
+            m != null -> abs(lap.distanceM - m) <= m * LAP_TOLERANCE
+            s != null -> abs(lap.durationSec - s) <= s * LAP_TOLERANCE
+            else -> true
+        }
+    }
+
+    /** Laps grouped by the workout step Garmin ran them for; [ids] number the steps as written, a repeated step keeping its number. */
+    private fun byStepIndex(ids: List<Int>, laps: List<Lap>): List<Lap>? {
+        val groups = runs(laps.filter { it.stepIndex != null }) { it.stepIndex }
+        if (groups.isEmpty()) return null
+        fun inOrder(expected: List<Int>) = expected.size == groups.size &&
+            (1 until groups.size).none { expected[it] > expected[it - 1] && groups[it].first().stepIndex!! <= groups[it - 1].first().stepIndex!! }
+        if (inOrder(ids)) return groups.map(::joinLaps)
+        // A repeat of a single step gives several laps in a row for the same step: there each lap is one repetition.
+        val repeated = runs(ids) { it }
+        if (!inOrder(repeated.map { it.first() })) return null
+        return repeated.zip(groups).flatMap { (reps, group) ->
+            if (reps.size == 1) listOf(joinLaps(group)) else if (group.size == reps.size) group else return null
+        }
+    }
+
+    /** [list] cut into stretches with the same [key]. */
+    private fun <T> runs(list: List<T>, key: (T) -> Int?): List<List<T>> {
+        val out = mutableListOf<MutableList<T>>()
+        for (x in list) if (out.isNotEmpty() && key(out.last().last()) == key(x)) out.last() += x else out += mutableListOf(x)
+        return out
+    }
+
+    private fun joinLaps(parts: List<Lap>): Lap {
+        if (parts.size == 1) return parts.single()
+        val sec = parts.sumOf { it.durationSec }
+        val hr = if (sec > 0 && parts.all { it.avgHr != null }) parts.sumOf { it.avgHr!! * it.durationSec } / sec else null
+        return parts.first().copy(distanceM = parts.sumOf { it.distanceM }, durationSec = sec, avgHr = hr)
     }
 
     private fun summary(
