@@ -2,6 +2,7 @@ package com.dlaczny.runningrhythms.host
 
 import com.dlaczny.runningrhythms.domain.Activity
 import com.dlaczny.runningrhythms.domain.GarminLink
+import com.dlaczny.runningrhythms.domain.WorkoutType
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -43,6 +44,16 @@ class PlanToolsTest {
         assertTrue(list.all { it.jsonObject["editable"]!!.jsonPrimitive.content.toBoolean() || it.jsonObject["race"] != null })
         val withPast = call("get_workouts", "from" to "2026-12-14").jsonArray
         assertTrue(withPast.any { it.jsonObject["editable"]!!.jsonPrimitive.content == "false" })
+    }
+
+    @Test
+    fun `an uphill workout tells which hill to look for, others do not`() {
+        val hills = original.workouts.first { it.type == WorkoutType.HILLS }
+        val hill = call("get_workout", "id" to hills.id).jsonObject["hill"]!!.jsonObject
+        assertEquals("4", hill["gradeMin"]!!.jsonPrimitive.content)
+        assertTrue(hill["idealLengthM"]!!.jsonPrimitive.content.toInt() > hill["minLengthM"]!!.jsonPrimitive.content.toInt())
+        val long = original.workouts.first { it.type == WorkoutType.LONG }
+        assertFalse("hill" in call("get_workout", "id" to long.id).jsonObject)
     }
 
     @Test

@@ -74,6 +74,21 @@ private fun StepRow(s: SimpleStep, color: Color) {
     }
 }
 
+/** The hill to look for on a map before a workout with uphill reps. */
+@Composable
+private fun HillCard(h: com.dlaczny.runningrhythms.domain.HillAdvice) {
+    Label(stringResource(R.string.wk_hill))
+    RrCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile(stringResource(R.string.wk_hill_grade), "${h.gradeMin}–${h.gradeMax}%", Modifier.weight(1f), C.Card2)
+            StatTile(stringResource(R.string.wk_hill_length), "min. ${h.minLengthM} m", Modifier.weight(1.4f), C.Card2)
+        }
+        val rep = h.repSec?.let { "$it\u00a0s" } ?: "${h.repM}\u00a0m"
+        Body(stringResource(R.string.wk_hill_text, rep, h.idealLengthM, h.climbMinM, h.climbMaxM))
+        Muted(stringResource(R.string.wk_hill_note))
+    }
+}
+
 /** One workout: its steps with paces, why it is in the plan, and sending it to the watch. */
 @Composable
 fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: AppModel, busy: String?, onBack: () -> Unit) {
@@ -156,6 +171,8 @@ fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: A
                 }
             }
         }
+
+        if (activity == null) plan?.let { p -> remember(w, p) { com.dlaczny.runningrhythms.domain.Hills.advice(w, p) } }?.let { HillCard(it) }
 
         Label(stringResource(R.string.wk_steps))
         RrCard(padding = 12.dp) {
