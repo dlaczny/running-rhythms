@@ -6,6 +6,8 @@ import com.dlaczny.runningrhythms.domain.Dates
 import com.dlaczny.runningrhythms.domain.Athlete
 import com.dlaczny.runningrhythms.domain.Durations
 import com.dlaczny.runningrhythms.domain.Guide
+import com.dlaczny.runningrhythms.domain.HillAdvice
+import com.dlaczny.runningrhythms.domain.Hills
 import com.dlaczny.runningrhythms.domain.PlanInputException
 import com.dlaczny.runningrhythms.domain.Race
 import com.dlaczny.runningrhythms.domain.RaceDistance
@@ -34,6 +36,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
@@ -139,7 +142,8 @@ class PlanTools(
                 "to" to prop("string", "End date YYYY-MM-DD, inclusive"),
             ),
         ) { getWorkouts(it) },
-        read("get_workout", "The full workout with all its steps.", schema("id" to prop("string", "Workout id"), required = listOf("id"))) { getWorkout(it) },
+        read("get_workout", "The full workout with all its steps. Workouts with uphill reps also have hill: the hill to look for on a map (gradient in %, minimum and ideal length and climb in metres), " +
+            "worked out from the longest uphill rep and the runner's paces, so it follows the steps when they change.", schema("id" to prop("string", "Workout id"), required = listOf("id"))) { getWorkout(it) },
         read(
             "get_activities",
             "Completed runs from Garmin (newest first): distance, time, heart rate, best segments. Read-only.",
@@ -800,9 +804,14 @@ class PlanTools(
         val w = find(plan, str(args, "id"))
         return buildJsonObject {
             put("workout", HostJson.encodeToJsonElement(Workout.serializer(), w))
+            putHill(w, plan)
             put("editable", editLock(w) == null)
             editLock(w)?.let { put("lockedBecause", it) }
         }
+    }
+
+    private fun JsonObjectBuilder.putHill(w: Workout, plan: Plan) {
+        Hills.advice(w, plan)?.let { put("hill", HostJson.encodeToJsonElement(HillAdvice.serializer(), it)) }
     }
 
     private suspend fun getActivities(args: JsonObject): JsonElement {
@@ -1252,6 +1261,7 @@ class PlanTools(
                     put("workout", summary(a.workout))
                     put("title", a.workout.title)
                     put("description", a.workout.description)
+                    putHill(a.workout, plan)
                     put("steps", HostJson.encodeToJsonElement(ListSerializer(StepSerializer), a.workout.steps))
                 })
             })

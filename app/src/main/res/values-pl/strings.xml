@@ -193,6 +193,11 @@
     <string name="wk_plan_pace">plan %1$s</string>
     <string name="wk_faster">%1$d s/km szybciej</string>
     <string name="wk_slower">%1$d s/km wolniej</string>
+    <string name="wk_hill">Jakiej górki szukać</string>
+    <string name="wk_hill_grade">Nachylenie</string>
+    <string name="wk_hill_length">Długość</string>
+    <string name="wk_hill_text">Tyle, żeby zmieścił się najdłuższy odcinek (%1$s). Wygodnie będzie od ok. %2$d\u00a0m. Na mapie droga powinna się wznosić o ok. %3$d–%4$d\u00a0m na odcinku %2$d\u00a0m.</string>
+    <string name="wk_hill_note">Długość to szacunek z Twoich temp. Dłuższy podbieg też będzie dobry.</string>
     <string name="wk_steps">Kroki</string>
     <string name="wk_why">Po co ten trening</string>
     <string name="wk_connect_hint">Połącz Garmina w ustawieniach, żeby wysłać ten trening na zegarek.</string>

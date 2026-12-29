@@ -51,6 +51,7 @@ The server listens only on the phone's address on the private network (not on al
 | Training settings: days, level, current form, time off | edit | `update_settings` (re-plans from today immediately) |
 | Strength and mobility | edit future sessions; the settings refill them immediately | `get_support_sessions`, `list_exercises` (by kind and equipment), `update_support_settings` (on/off, the equipment the runner has, and whether it is one weight or a pair), `save_support_session`, `delete_support_session`, `complete_support_session`. Logged and undoable with `undo_change` |
 | Completed runs and history | read only | `get_overview`, `get_workouts`, `get_workout`, `get_activities`, `list_changes` |
+| Which hill to look for | worked out from the steps and paces, so it changes with them | `hill` in `get_workout` and `list_alternatives`, for workouts with uphill reps |
 
 The boundary is enforced by code (`host/Policy.kt`), not by tool descriptions: a past or completed workout cannot be changed, a race workout changes only through the race list (`save_race` then `regenerate_plan`), and every change needs a short `reason`.
 

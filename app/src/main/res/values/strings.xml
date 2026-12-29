@@ -193,6 +193,11 @@
     <string name="wk_plan_pace">plan %1$s</string>
     <string name="wk_faster">%1$d s/km faster</string>
     <string name="wk_slower">%1$d s/km slower</string>
+    <string name="wk_hill">The hill to look for</string>
+    <string name="wk_hill_grade">Gradient</string>
+    <string name="wk_hill_length">Length</string>
+    <string name="wk_hill_text">Long enough for the longest rep (%1$s); around %2$d\u00a0m or more is comfortable. On a map, the road should climb about %3$d–%4$d\u00a0m over %2$d\u00a0m.</string>
+    <string name="wk_hill_note">The length is an estimate from your paces. A longer hill is fine too.</string>
     <string name="wk_steps">Steps</string>
     <string name="wk_why">Why this workout</string>
     <string name="wk_connect_hint">Connect Garmin in settings to send this workout to your watch.</string>
