@@ -19,17 +19,17 @@ class NotificationToolsTest {
     @Test
     fun `all but the evening reminder are on by default and the AI can change each one`() {
         val shown = call("get_notification_settings").jsonObject.mapValues { it.value.jsonPrimitive.content }
-        assertEquals(13, shown.size)
+        assertEquals(14, shown.size)
         assertEquals(setOf("tomorrowEnabled"), shown.filterValues { it == "false" }.keys)
         call(
             "set_notification_settings",
             listOf("workout", "done", "missed", "race", "weekly", "garmin").associate { "${it}_enabled" to JsonPrimitive(false) } +
-                mapOf("tomorrow_enabled" to JsonPrimitive(true), "weekly_day" to JsonPrimitive(6)) +
+                mapOf("strava_title" to JsonPrimitive(false), "tomorrow_enabled" to JsonPrimitive(true), "weekly_day" to JsonPrimitive(6)) +
                 listOf("workout", "tomorrow", "missed", "race", "weekly").associate { "${it}_time" to JsonPrimitive("06:30") },
         )
         assertEquals(
             NotificationSettings(
-                workoutEnabled = false, workoutTime = "06:30", tomorrowEnabled = true, tomorrowTime = "06:30", doneEnabled = false,
+                workoutEnabled = false, workoutTime = "06:30", tomorrowEnabled = true, tomorrowTime = "06:30", doneEnabled = false, stravaTitle = false,
                 missedEnabled = false, missedTime = "06:30", raceEnabled = false, raceTime = "06:30",
                 weeklyEnabled = false, weeklyDay = 6, weeklyTime = "06:30", garminEnabled = false,
             ),

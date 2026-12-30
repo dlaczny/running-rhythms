@@ -242,6 +242,10 @@
     <string name="rem_tomorrow_sub">The evening before</string>
     <string name="rem_done">Workout done</string>
     <string name="rem_done_sub">A short summary once your run arrives from Garmin. On workout days the app checks about every hour until 10 pm.</string>
+    <string name="strava_setting">Title for Strava</string>
+    <string name="strava_setting_sub">A button on a finished workout, in the app and in its notification: copies the workout title and opens Strava, where you paste it. Shown when Strava is installed.</string>
+    <string name="strava_button">Copy title, open Strava</string>
+    <string name="strava_copied">Title copied</string>
     <string name="rem_missed">Missed workout</string>
     <string name="rem_missed_sub">The next day, with buttons to move or skip it. Needs Garmin.</string>
     <string name="rem_race">Races</string>
@@ -752,13 +756,14 @@
     <string name="off_remove">Remove</string>
     <string name="off_save">Save</string>
     <string name="log_time_off">Time off changed (%1$s – %2$s)</string>
+    <string name="wk_shoes">Shoes</string>
     <string name="shoes_title">Shoes</string>
     <string name="shoes_sub">Mileage and AI advice on which run suits which pair</string>
     <string name="shoes_intro">Add your shoes here or let your AI assistant do it. Only the AI recommends which shoes suit which runs; the app just shows it.</string>
     <string name="shoes_empty">No shoes yet. Ask your AI assistant to add your shoes and recommend them for your runs.</string>
     <string name="shoes_retired">Retired</string>
-    <string name="shoes_km">%1$s km</string>
-    <string name="shoes_km_of">%1$s of %2$s km</string>
+    <string name="shoes_km">%1$s</string>
+    <string name="shoes_km_of">%1$s of %2$s</string>
     <string name="shoes_for">For: %1$s</string>
     <string name="shoes_all_runs">all runs</string>
     <string name="shoes_add">Add shoes</string>

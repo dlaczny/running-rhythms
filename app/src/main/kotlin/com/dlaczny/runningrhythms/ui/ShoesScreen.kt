@@ -57,7 +57,7 @@ fun ShoesScreen(model: AppModel, onBack: () -> Unit) {
         SecondaryButton(stringResource(R.string.shoes_add), { editing = Shoe(UUID.randomUUID().toString(), "") })
         if (data.shoes.any { !it.retired } && unassigned.isNotEmpty()) {
             Label(stringResource(R.string.shoes_unassigned))
-            ListCard(unassigned.map { a -> { ListRow(a.name, a.date + " · " + fmtKm(a.distanceM / 1000.0) + " km", onClick = { picking = a }) } })
+            ListCard(unassigned.map { a -> { ListRow(a.name, a.date + " · " + fmtKm(a.distanceM / 1000.0), onClick = { picking = a }) } })
         }
     }
     editing?.let { s ->

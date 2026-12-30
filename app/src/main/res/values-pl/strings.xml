@@ -242,6 +242,10 @@
     <string name="rem_tomorrow_sub">Wieczorem dzień wcześniej</string>
     <string name="rem_done">Trening zaliczony</string>
     <string name="rem_done_sub">Krótkie podsumowanie, gdy bieg pojawi się w Garminie. W dni treningowe aplikacja sprawdza to mniej więcej co godzinę, do 22:00.</string>
+    <string name="strava_setting">Tytuł do Stravy</string>
+    <string name="strava_setting_sub">Przycisk przy zaliczonym treningu, w aplikacji i w powiadomieniu: kopiuje tytuł treningu i otwiera Stravę, a Ty go wklejasz. Widoczny, gdy Strava jest zainstalowana.</string>
+    <string name="strava_button">Skopiuj tytuł i otwórz Stravę</string>
+    <string name="strava_copied">Tytuł skopiowany</string>
     <string name="rem_missed">Ominięty trening</string>
     <string name="rem_missed_sub">Następnego dnia, z przyciskami przeniesienia i pominięcia. Wymaga Garmina.</string>
     <string name="rem_race">Starty</string>
@@ -776,13 +780,14 @@
     <string name="off_remove">Usuń</string>
     <string name="off_save">Zapisz</string>
     <string name="log_time_off">Zmieniono urlop (%1$s – %2$s)</string>
+    <string name="wk_shoes">Buty</string>
     <string name="shoes_title">Buty</string>
     <string name="shoes_sub">Przebieg i zalecenia AI, które buty do których biegów</string>
     <string name="shoes_intro">Buty możesz dodać tutaj albo przez asystenta AI. Tylko AI zaleca, które buty pasują do których biegów; aplikacja to tylko pokazuje.</string>
     <string name="shoes_empty">Na razie brak butów. Poproś asystenta AI, żeby dodał Twoje buty i zalecił je do biegów.</string>
     <string name="shoes_retired">Wycofane</string>
-    <string name="shoes_km">%1$s km</string>
-    <string name="shoes_km_of">%1$s z %2$s km</string>
+    <string name="shoes_km">%1$s</string>
+    <string name="shoes_km_of">%1$s z %2$s</string>
     <string name="shoes_for">Do: %1$s</string>
     <string name="shoes_all_runs">wszystkich biegów</string>
     <string name="shoes_add">Dodaj buty</string>

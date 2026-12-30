@@ -56,6 +56,7 @@ fun HomeScreen(
         actions = { IconButton(stringResource(R.string.settings_title), onSettings) { GearIcon() } },
     ) {
         val races by model.races.collectAsState()
+        val shoes by model.shoes.collectAsState()
         RaceOfferCard(model, busy)
         if (garmin.needsSignIn) RrCard(onClick = onGarmin) {
             Text(stringResource(R.string.home_garmin_relogin), fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = C.Orange)
@@ -91,7 +92,7 @@ fun HomeScreen(
         val support = plan.supportSessions.orEmpty().filter { it.date == today }
         val next = plan.workouts.firstOrNull { it.date > today && it.skipped == null && it.completedActivityId == null }
         if (todays.isNotEmpty()) {
-            todays.forEach { w -> HeroCard(w, activities, stringResource(R.string.home_today_lc), onOpen) }
+            todays.forEach { w -> HeroCard(w, activities, stringResource(R.string.home_today_lc), shoes, onOpen) }
             support.forEach { s -> SupportCard(s, plan) { onSupport(s) } }
         } else {
             if (plan.weeks.isNotEmpty() && plan.weeks.first().start > today) {
@@ -100,7 +101,7 @@ fun HomeScreen(
                 RrCard { Body(stringResource(R.string.home_rest_day)); Muted(stringResource(R.string.home_rest_hint)) }
             }
             support.forEach { s -> SupportCard(s, plan) { onSupport(s) } }
-            next?.let { HeroCard(it, activities, fmtDayDot(it.date), onOpen) }
+            next?.let { HeroCard(it, activities, fmtDayDot(it.date), shoes, onOpen) }
         }
 
         // The next two workouts after the one on the big card, in a short list.
@@ -158,7 +159,7 @@ fun HomeScreen(
 
 /** The big card for one workout, tinted with its colour. */
 @Composable
-fun HeroCard(w: Workout, activities: List<Activity>, whenLabel: String, onOpen: (Workout) -> Unit) {
+fun HeroCard(w: Workout, activities: List<Activity>, whenLabel: String, shoes: com.dlaczny.runningrhythms.domain.ShoeData, onOpen: (Workout) -> Unit) {
     val light = typeLight(w.type)
     RrCard(color = typeTint(w.type), onClick = { onOpen(w) }, padding = 20.dp) {
         Row {
@@ -169,6 +170,8 @@ fun HeroCard(w: Workout, activities: List<Activity>, whenLabel: String, onOpen: 
         Text(w.title, style = Display, fontSize = 28.sp, lineHeight = 30.sp, color = C.Text)
         Text(stepSummary(w), fontSize = 15.sp, lineHeight = 21.sp, color = C.Text.copy(alpha = 0.85f))
         StepBars(w)
+        val advised = if (w.completedActivityId == null) shoes.recommendedFor(w.type) else emptyList()
+        if (advised.isNotEmpty()) Text(stringResource(R.string.wk_shoes) + ": " + advised.joinToString(", ") { it.first.name }, fontSize = 14.sp, color = C.Text.copy(alpha = 0.85f))
         val done = androidx.compose.runtime.remember(w, activities) { w.run(activities.associateBy { it.id }) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
             when {
