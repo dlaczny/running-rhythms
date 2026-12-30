@@ -116,6 +116,7 @@ class MainActivity : ComponentActivity() {
         const val OPEN_GARMIN = "garmin"
         const val OPEN_RACES = "races"
         const val OPEN_PROGRESS = "progress"
+        const val OPEN_SHOES = "shoes"
     }
 }
 
@@ -186,6 +187,7 @@ private fun App(app: RrApp, openRequest: MutableStateFlow<String?>) {
             r.startsWith(MainActivity.OPEN_WORKOUT) -> openWorkoutId = r.removePrefix(MainActivity.OPEN_WORKOUT)
             r == MainActivity.OPEN_GARMIN -> over = listOf(Over.GARMIN)
             r == MainActivity.OPEN_RACES -> goTo(Tab.RACES, null)
+            r == MainActivity.OPEN_SHOES -> over = listOf(Over.SHOES)
             r == MainActivity.OPEN_PROGRESS -> goTo(Tab.PROGRESS, null)
         }
     }

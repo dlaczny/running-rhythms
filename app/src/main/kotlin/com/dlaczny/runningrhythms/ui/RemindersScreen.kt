@@ -28,6 +28,8 @@ import com.dlaczny.runningrhythms.domain.NotificationSettings
 import com.dlaczny.runningrhythms.domain.Notifications
 import com.dlaczny.runningrhythms.notify.Reminders
 
+private val SHOE_KM = listOf(50, 100, 150, 200)
+
 /** Every notification with its own switch and, where it comes at a fixed hour, its own time. */
 @Composable
 fun RemindersScreen(model: AppModel, onBack: () -> Unit, onBestTime: () -> Unit = {}) {
@@ -67,6 +69,15 @@ fun RemindersScreen(model: AppModel, onBack: () -> Unit, onBestTime: () -> Unit 
             s.missedTime, { pickTime(s.missedTime) { change(s.copy(missedTime = it)) } })
         ReminderCard(stringResource(R.string.rem_race), stringResource(R.string.rem_race_sub), s.raceEnabled, { change(s.copy(raceEnabled = it)) },
             s.raceTime, { pickTime(s.raceTime) { change(s.copy(raceTime = it)) } })
+        ReminderCard(stringResource(R.string.rem_shoes), stringResource(R.string.rem_shoes_sub, s.shoesKm), s.shoesEnabled, { change(s.copy(shoesEnabled = it)) },
+            s.shoesTime, { pickTime(s.shoesTime) { change(s.copy(shoesTime = it)) } })
+        if (s.shoesEnabled) {
+            Label(stringResource(R.string.rem_shoes_km))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // The AI may have set another number; it is shown too.
+                for (km in (SHOE_KM + s.shoesKm).toSortedSet()) DayToggle(km.toString(), s.shoesKm == km, { change(s.copy(shoesKm = km)) }, Modifier.weight(1f))
+            }
+        }
         ReminderCard(stringResource(R.string.rem_garmin), stringResource(R.string.rem_garmin_sub), s.garminEnabled, { change(s.copy(garminEnabled = it)) })
         ReminderCard(stringResource(R.string.rem_weekly), stringResource(R.string.rem_weekly_sub), s.weeklyEnabled, { change(s.copy(weeklyEnabled = it)) },
             s.weeklyTime, { pickTime(s.weeklyTime) { change(s.copy(weeklyTime = it)) } })

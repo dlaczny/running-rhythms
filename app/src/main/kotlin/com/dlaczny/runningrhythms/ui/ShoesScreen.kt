@@ -32,8 +32,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dlaczny.runningrhythms.R
+import com.dlaczny.runningrhythms.Txt
 import com.dlaczny.runningrhythms.domain.Activity
+import com.dlaczny.runningrhythms.domain.Dates
 import com.dlaczny.runningrhythms.domain.Shoe
+import com.dlaczny.runningrhythms.domain.ShoeForecast
 import com.dlaczny.runningrhythms.domain.ShoeRecommendation
 import java.util.UUID
 
@@ -46,13 +49,14 @@ fun ShoesScreen(model: AppModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val data by model.shoes.collectAsState()
     val activities by model.activities.collectAsState()
+    val plan by model.plan.collectAsState()
     var editing by remember { mutableStateOf<Shoe?>(null) }
     var picking by remember { mutableStateOf<Activity?>(null) }
     val unassigned = activities.filter { it.id.toString() !in data.runShoes }.take(10)
     Screen(title = stringResource(R.string.shoes_title), onBack = onBack) {
         Muted(stringResource(if (data.shoes.isEmpty()) R.string.shoes_empty else R.string.shoes_intro))
         data.shoes.sortedBy { it.retired }.forEach { s ->
-            ShoeCard(s, data.km(s, activities), data.recommendations.firstOrNull { it.shoeId == s.id }) { editing = s }
+            ShoeCard(s, data.km(s, activities), data.recommendations.firstOrNull { it.shoeId == s.id }, data.forecast(s, activities, plan, Dates.today())) { editing = s }
         }
         SecondaryButton(stringResource(R.string.shoes_add), { editing = Shoe(UUID.randomUUID().toString(), "") })
         if (data.shoes.any { !it.retired } && unassigned.isNotEmpty()) {
@@ -79,8 +83,9 @@ fun ShoesScreen(model: AppModel, onBack: () -> Unit) {
 private fun ShoeDialog(shoe: Shoe, isNew: Boolean, onDismiss: () -> Unit, onSave: (Shoe) -> Unit, onDelete: () -> Unit) {
     var name by remember { mutableStateOf(shoe.name) }
     var brand by remember { mutableStateOf(shoe.brand.orEmpty()) }
-    var start by remember { mutableStateOf(if (shoe.startKm > 0) fmtKm(shoe.startKm) else "") }
-    var limit by remember { mutableStateOf(shoe.retireAtKm?.let { fmtKm(it) }.orEmpty()) }
+    val startShown = if (shoe.startKm > 0) fmtNum(shoe.startKm) else ""
+    var start by remember { mutableStateOf(startShown) }
+    var limit by remember { mutableStateOf(shoe.retireAtKm?.let { fmtNum(it) }.orEmpty()) }
     var notes by remember { mutableStateOf(shoe.notes.orEmpty()) }
     var retired by remember { mutableStateOf(shoe.retired) }
     fun num(s: String) = s.replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }
@@ -102,7 +107,9 @@ private fun ShoeDialog(shoe: Shoe, isNew: Boolean, onDismiss: () -> Unit, onSave
         },
         confirmButton = {
             TextButton(enabled = name.isNotBlank(), onClick = {
-                onSave(Shoe(shoe.id, name.trim(), brand.trim().ifEmpty { null }, notes.trim().ifEmpty { null }, num(start) ?: 0.0, num(limit)?.takeIf { it > 0 }, retired))
+                // Fields show one decimal: an untouched one keeps the exact value.
+                val startKm = if (start == startShown) shoe.startKm else num(start) ?: 0.0
+                onSave(shoe.copy(name = name.trim(), brand = brand.trim().ifEmpty { null }, notes = notes.trim().ifEmpty { null }, startKm = startKm, retireAtKm = num(limit)?.takeIf { it > 0 }, retired = retired))
             }) { Text(stringResource(R.string.shoes_save), color = C.Lime) }
         },
         dismissButton = {
@@ -128,8 +135,16 @@ private fun TextBox(label: String, value: String, onChange: (String) -> Unit, ty
     }
 }
 
+/** When the shoe is due for replacement, in one sentence; also used by the notification. */
+fun shoeForecastText(f: ShoeForecast): String = when {
+    f.worn -> Txt.s(R.string.shoes_fc_worn)
+    f.replaceDate != null -> Txt.s(R.string.shoes_fc_date, fmtDotYear(f.replaceDate!!))
+    f.plannedKm > 0 && f.planEnd != null -> Txt.s(R.string.shoes_fc_beyond, fmtDotYear(f.planEnd!!), fmtKm(Math.round(f.kmLeft - f.plannedKm).toDouble()))
+    else -> Txt.s(R.string.shoes_fc_none)
+}
+
 @Composable
-private fun ShoeCard(s: Shoe, km: Double, rec: ShoeRecommendation?, onClick: () -> Unit) {
+private fun ShoeCard(s: Shoe, km: Double, rec: ShoeRecommendation?, forecast: ShoeForecast?, onClick: () -> Unit) {
     RrCard(onClick = onClick) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -145,6 +160,10 @@ private fun ShoeCard(s: Shoe, km: Double, rec: ShoeRecommendation?, onClick: () 
                 fontSize = 15.sp, color = C.Text,
             )
             if (limit != null && limit > 0) ProgressBar((km / limit).coerceIn(0.0, 1.0).toFloat(), Modifier.fillMaxWidth(), color = if (km >= limit) C.Red else C.Lime)
+            forecast?.let {
+                Body(shoeForecastText(it), size = 14.sp)
+                if (it.unrecordedKm >= 0.05) Muted(stringResource(R.string.shoes_fc_unrecorded, fmtKm(it.unrecordedKm)))
+            }
             rec?.let {
                 val types = if (it.types.isEmpty()) stringResource(R.string.shoes_all_runs) else it.types.joinToString(", ") { t -> typeLabel(t) }
                 Label(stringResource(R.string.shoes_for, types), color = C.Lime)

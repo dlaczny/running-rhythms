@@ -233,7 +233,7 @@
     <string name="set_host_sub">Na żądanie, w domowym Wi-Fi</string>
     <string name="rem_title">Powiadomienia</string>
     <string name="rem_sub_off">Wyłączone</string>
-    <string name="rem_sub_on">Włączone: %1$d z 7</string>
+    <string name="rem_sub_on">Włączone: %1$d z 8</string>
     <string name="rem_workout">Dzisiejszy trening</string>
     <string name="rem_workout_sub">Codziennie, gdy jest trening jeszcze niewykonany</string>
     <string name="rem_weekly">Cotygodniowa ocena planu</string>
@@ -252,6 +252,9 @@
     <string name="rem_race_sub">7 dni wcześniej, dzień wcześniej i w dniu startu</string>
     <string name="rem_garmin">Garmin wymaga logowania</string>
     <string name="rem_garmin_sub">Gdy zapisane logowanie wygaśnie i biegi przestaną się pobierać</string>
+    <string name="rem_shoes">Buty do wymiany</string>
+    <string name="rem_shoes_sub">Raz dla każdej pary, gdy do limitu zostaje mniej niż %1$d km</string>
+    <string name="rem_shoes_km">Ile km wcześniej</string>
     <string name="rem_time">Godzina</string>
     <string name="rem_day">Dzień</string>
     <string name="rem_blocked">Powiadomienia tej aplikacji są wyłączone w ustawieniach telefonu, więc żadne się nie pokaże.</string>
@@ -262,6 +265,7 @@
     <string name="notif_channel_missed">Ominięty trening</string>
     <string name="notif_channel_race">Starty</string>
     <string name="notif_channel_garmin">Logowanie do Garmina</string>
+    <string name="notif_channel_shoes">Buty do wymiany</string>
     <string name="notif_tomorrow_title">Jutro: %1$s</string>
     <string name="notif_done_title">Zrobione: %1$s</string>
     <string name="notif_missed_title">Nie widzę wczorajszego biegu</string>
@@ -275,6 +279,8 @@
     <string name="notif_race_no_goal">Powodzenia!</string>
     <string name="notif_garmin_title">Zaloguj się ponownie do Garmina</string>
     <string name="notif_garmin_text">Logowanie wygasło, więc nie widzę Twoich nowych biegów.</string>
+    <string name="notif_shoes_title">Buty do wymiany: %1$s</string>
+    <string name="notif_shoes_left">Zostało ok. %1$s z %2$s.</string>
     <string name="log_notif_move">Przeniesiono ominięty trening „%1$s”: %2$s</string>
     <string name="log_notif_skip">Pominięto ominięty trening „%1$s”</string>
     <string name="log_notif_undo">Cofnięto zmianę ominiętego treningu „%1$s”</string>
@@ -801,6 +807,11 @@
     <string name="shoes_delete">Usuń</string>
     <string name="shoes_unassigned">Biegi bez butów, dotknij, aby przypisać</string>
     <string name="shoes_pick">Które buty?</string>
+    <string name="shoes_fc_date">Według planu do wymiany ok. %1$s.</string>
+    <string name="shoes_fc_worn">Limit osiągnięty, czas na nową parę.</string>
+    <string name="shoes_fc_beyond">Wystarczą do końca planu (%1$s), zostanie ok. %2$s.</string>
+    <string name="shoes_fc_none">Brak daty wymiany: AI nie zaleciło tych butów do żadnego biegu z planu.</string>
+    <string name="shoes_fc_unrecorded">Prognoza dolicza %1$s z biegów bez przypisanych butów, według zaleceń AI.</string>
     <string name="pi_title">Czy tempa są dobre? (Pace Insights)</string>
     <string name="pi_ahead">Jesteś przed planem: możesz biegać szybciej</string>
     <string name="pi_review">Sprawdźmy Twoje tempa</string>

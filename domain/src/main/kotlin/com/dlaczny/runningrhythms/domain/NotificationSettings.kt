@@ -33,18 +33,23 @@ data class NotificationSettings(
     val weeklyTime: String = "08:00",
     /** Garmin wants a new sign-in, so runs no longer arrive. */
     val garminEnabled: Boolean = true,
+    /** A pair of shoes has fewer than [shoesKm] kilometres left to its replacement mileage; once per pair. */
+    val shoesEnabled: Boolean = true,
+    val shoesTime: String = "10:00",
+    val shoesKm: Int = 100,
     /** The suggested hour for a run, added to the workout reminders. */
     val bestTime: BestTimeSettings = BestTimeSettings(),
 ) {
     val anyEnabled: Boolean
-        get() = workoutEnabled || tomorrowEnabled || doneEnabled || missedEnabled || raceEnabled || weeklyEnabled || garminEnabled
+        get() = workoutEnabled || tomorrowEnabled || doneEnabled || missedEnabled || raceEnabled || weeklyEnabled || garminEnabled || shoesEnabled
 
     /** Null when the settings are valid, otherwise what is wrong. */
     fun problem(): String? {
-        for ((name, time) in listOf("workout" to workoutTime, "tomorrow" to tomorrowTime, "missed" to missedTime, "race" to raceTime, "weekly" to weeklyTime)) {
+        for ((name, time) in listOf("workout" to workoutTime, "tomorrow" to tomorrowTime, "missed" to missedTime, "race" to raceTime, "weekly" to weeklyTime, "shoes" to shoesTime)) {
             if (Notifications.parseTime(time) == null) return "$name time must be HH:mm (00:00–23:59)"
         }
         if (weeklyDay !in 0..6) return "weekly day must be 0 (Monday) to 6 (Sunday)"
+        if (shoesKm !in 1..1000) return "shoes km must be 1 to 1000"
         return bestTime.problem()
     }
 
@@ -72,6 +77,9 @@ data class LegacyNotificationSettings(
 
 /** A race the runner is told about today, [daysLeft] days ahead (7, 1 or 0). */
 data class RaceNotice(val race: Race, val daysLeft: Int)
+
+/** A pair of shoes to be replaced soon. */
+data class ShoeNotice(val shoe: Shoe, val forecast: ShoeForecast)
 
 object Notifications {
     /** Hours of the day in which the phone looks for a finished run in the background. */
@@ -131,6 +139,15 @@ object Notifications {
     /** Races to announce [today]: seven days ahead, the day before and on the day. Nearest first. */
     fun raceNotices(races: List<Race>, today: IsoDate): List<RaceNotice> =
         races.map { RaceNotice(it, Dates.daysBetween(today, it.date)) }.filter { it.daysLeft in RACE_DAYS }.sortedBy { it.daysLeft }
+
+    /**
+     * Shoes with fewer than [belowKm] kilometres left that were not [announced] yet, and what to remember as announced
+     * afterwards: the replacement mileage per shoe id. Another limit, or leaving the range, makes a shoe news again.
+     */
+    fun shoeNotices(data: ShoeData, activities: List<Activity>, plan: Plan?, today: IsoDate, belowKm: Int, announced: Map<String, Double>): Pair<List<ShoeNotice>, Map<String, Double>> {
+        val low = data.shoes.mapNotNull { s -> data.forecast(s, activities, plan, today)?.takeIf { it.kmLeft < belowKm }?.let { ShoeNotice(s, it) } }
+        return low.filter { announced[it.shoe.id] != it.shoe.retireAtKm } to low.associate { it.shoe.id to it.shoe.retireAtKm!! }
+    }
 
     /** Whether to look for a finished run now: in the daytime, while today's workout has none. */
     fun shouldCheckForRun(plan: Plan, now: LocalDateTime): Boolean {

@@ -395,6 +395,9 @@ class PlanTools(
             "get_shoes",
             "The runner's shoes: mileage (starting mileage + runs assigned to the shoe), notes, replacement mileage, and your recommendations for which shoe suits which kind of run. " +
                 "The app decides nothing about shoes: you know the shoes, so you set the notes and recommendations (save_shoe, set_shoe_recommendation, set_run_shoe). " +
+                "forecast (shoes with a replacement mileage): the planned workout on which the limit is reached (replaceDate), from the plan and your recommendations, so a shoe without a recommendation gets no date; " +
+                "several shoes advised for the same kind of run share it equally. Runs since the shoe was added that have no shoe recorded are expected in it by the same recommendations (unrecordedKm); recording them with set_run_shoe makes it exact. " +
+                "It follows every change of the plan, shoes and recommendations. " +
                 "unassignedRuns lists recent runs with no shoe yet.",
             schema(),
         ) { getShoes() },
@@ -505,7 +508,8 @@ class PlanTools(
                 "(tomorrowEnabled, tomorrowTime; the only one off by default), a summary once a run completes a workout (doneEnabled; on workout days the phone checks Garmin about hourly until 22:00), " +
                 "a button on a finished workout, in that notification and in the app, that copies the workout title and opens Strava for the runner to paste it (stravaTitle; shown only when Strava is installed), " +
                 "a missed workout the next day with buttons to move or skip it (missedEnabled, missedTime; needs Garmin), races 7 days before, 1 day before and on the day (raceEnabled, raceTime), " +
-                "an expired Garmin sign-in (garminEnabled) and the weekly plan check (weeklyEnabled, weeklyDay 0=Mon…6=Sun, weeklyTime). Times are HH:mm on the phone's clock. " +
+                "an expired Garmin sign-in (garminEnabled) the weekly plan check (weeklyEnabled, weeklyDay 0=Mon…6=Sun, weeklyTime) and shoes with fewer than shoesKm kilometres left to their replacement mileage, " +
+                "once per pair (shoesEnabled, shoesTime, shoesKm; the kilometres are those of the forecast in get_shoes). Times are HH:mm on the phone's clock. " +
                 "No workout reminders come while the runner is ill or away. " +
                 "Note: Android also needs the runner to allow notifications for the app once; only the runner can do that.",
             schema(),
@@ -528,6 +532,9 @@ class PlanTools(
                 "weekly_enabled" to prop("boolean", "Weekly plan check notification"),
                 "weekly_day" to prop("integer", "Weekday of the weekly check, 0=Mon … 6=Sun"),
                 "weekly_time" to prop("string", "Time of the weekly check, HH:mm"),
+                "shoes_enabled" to prop("boolean", "Shoes due for replacement soon"),
+                "shoes_time" to prop("string", "Time of the shoe notification, HH:mm"),
+                "shoes_km" to prop("integer", "Notify when fewer than this many km are left, 1 to 1000 (default 100)"),
             ),
         ) { setNotificationSettings(it) },
         read(
@@ -889,6 +896,7 @@ class PlanTools(
         put("raceEnabled", n.raceEnabled); put("raceTime", n.raceTime)
         put("garminEnabled", n.garminEnabled)
         put("weeklyEnabled", n.weeklyEnabled); put("weeklyDay", n.weeklyDay); put("weeklyTime", n.weeklyTime)
+        put("shoesEnabled", n.shoesEnabled); put("shoesTime", n.shoesTime); put("shoesKm", n.shoesKm)
     }
 
     private suspend fun setNotificationSettings(args: JsonObject): JsonElement = writeLock.withLock {
@@ -905,6 +913,9 @@ class PlanTools(
         flag("missed_enabled")?.let { n = n.copy(missedEnabled = it) }
         flag("race_enabled")?.let { n = n.copy(raceEnabled = it) }
         flag("garmin_enabled")?.let { n = n.copy(garminEnabled = it) }
+        flag("shoes_enabled")?.let { n = n.copy(shoesEnabled = it) }
+        args.opt("shoes_time")?.let { n = n.copy(shoesTime = it) }
+        args["shoes_km"]?.takeIf { it !is JsonNull }?.let { el -> n = n.copy(shoesKm = el.intOrNullSafe() ?: throw ToolException("shoes_km: a whole number, 1 to 1000")) }
         args.opt("tomorrow_time")?.let { n = n.copy(tomorrowTime = it) }
         args.opt("missed_time")?.let { n = n.copy(missedTime = it) }
         args.opt("race_time")?.let { n = n.copy(raceTime = it) }
@@ -1464,7 +1475,12 @@ class PlanTools(
 
     // ---------- shoes ----------
 
-    private fun shoeJson(sh: com.dlaczny.runningrhythms.domain.Shoe, d: com.dlaczny.runningrhythms.domain.ShoeData, runs: List<com.dlaczny.runningrhythms.domain.Activity>) = buildJsonObject {
+    private suspend fun shoeJson(sh: com.dlaczny.runningrhythms.domain.Shoe, d: com.dlaczny.runningrhythms.domain.ShoeData, runs: List<com.dlaczny.runningrhythms.domain.Activity>): JsonObject {
+        val forecast = d.forecast(sh, runs, access.plan(), guard.today())
+        return shoeJson(sh, d, runs, forecast)
+    }
+
+    private fun shoeJson(sh: com.dlaczny.runningrhythms.domain.Shoe, d: com.dlaczny.runningrhythms.domain.ShoeData, runs: List<com.dlaczny.runningrhythms.domain.Activity>, forecast: com.dlaczny.runningrhythms.domain.ShoeForecast?) = buildJsonObject {
         put("id", sh.id)
         put("name", sh.name)
         sh.brand?.let { put("brand", it) }
@@ -1475,6 +1491,20 @@ class PlanTools(
         put("assignedRuns", d.runShoes.count { it.value == sh.id })
         sh.retireAtKm?.let { put("retireAtKm", it); put("kmLeft", Math.round((it - km) * 10) / 10.0) }
         put("retired", sh.retired)
+        forecast?.let { f ->
+            fun r1(x: Double) = Math.round(x * 10) / 10.0
+            putJsonObject("forecast") {
+                put("km", r1(f.km)); put("unrecordedKm", r1(f.unrecordedKm)); put("kmLeft", r1(f.kmLeft)); put("plannedKm", r1(f.plannedKm))
+                f.replaceDate?.let { put("replaceDate", it) }
+                f.planEnd?.let { put("planEnd", it) }
+                put("status", when {
+                    f.worn -> "limit_reached"
+                    f.replaceDate != null -> "date_known"
+                    f.plannedKm > 0 -> "not_within_plan"
+                    else -> "no_planned_runs"
+                })
+            }
+        }
         d.recommendations.firstOrNull { it.shoeId == sh.id }?.let { r ->
             putJsonObject("recommendation") {
                 put("runTypes", buildJsonArray { if (r.types.isEmpty()) add(JsonPrimitive("all")) else r.types.forEach { add(HostJson.encodeToJsonElement(WorkoutType.serializer(), it)) } })

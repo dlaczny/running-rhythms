@@ -233,7 +233,7 @@
     <string name="set_host_sub">On demand, on your home Wi-Fi</string>
     <string name="rem_title">Notifications</string>
     <string name="rem_sub_off">Off</string>
-    <string name="rem_sub_on">On: %1$d of 7</string>
+    <string name="rem_sub_on">On: %1$d of 8</string>
     <string name="rem_workout">Today\'s workout</string>
     <string name="rem_workout_sub">Every day with a workout that is not done yet</string>
     <string name="rem_weekly">Weekly plan check</string>
@@ -252,6 +252,9 @@
     <string name="rem_race_sub">7 days before, the day before and on race day</string>
     <string name="rem_garmin">Garmin needs a sign-in</string>
     <string name="rem_garmin_sub">When the saved sign-in expires and runs stop arriving</string>
+    <string name="rem_shoes">Shoes to replace</string>
+    <string name="rem_shoes_sub">Once per pair, when fewer than %1$d km are left to its replacement mileage</string>
+    <string name="rem_shoes_km">How many km before</string>
     <string name="rem_time">Time</string>
     <string name="rem_day">Day</string>
     <string name="rem_blocked">Notifications are switched off for this app in the phone settings, so none will show.</string>
@@ -262,6 +265,7 @@
     <string name="notif_channel_missed">Missed workout</string>
     <string name="notif_channel_race">Races</string>
     <string name="notif_channel_garmin">Garmin sign-in</string>
+    <string name="notif_channel_shoes">Shoes to replace</string>
     <string name="notif_tomorrow_title">Tomorrow: %1$s</string>
     <string name="notif_done_title">Done: %1$s</string>
     <string name="notif_missed_title">No run for yesterday\'s workout</string>
@@ -275,6 +279,8 @@
     <string name="notif_race_no_goal">Good luck!</string>
     <string name="notif_garmin_title">Sign in to Garmin again</string>
     <string name="notif_garmin_text">Your sign-in expired, so your new runs are not arriving.</string>
+    <string name="notif_shoes_title">Replace soon: %1$s</string>
+    <string name="notif_shoes_left">About %1$s left of %2$s.</string>
     <string name="log_notif_move">Moved missed workout “%1$s” to %2$s</string>
     <string name="log_notif_skip">Skipped missed workout “%1$s”</string>
     <string name="log_notif_undo">Undid the change to missed workout “%1$s”</string>
@@ -777,6 +783,11 @@
     <string name="shoes_delete">Delete</string>
     <string name="shoes_unassigned">Runs without shoes, tap to assign</string>
     <string name="shoes_pick">Which shoes?</string>
+    <string name="shoes_fc_date">By your plan, to be replaced around %1$s.</string>
+    <string name="shoes_fc_worn">The replacement mileage is reached, time for a new pair.</string>
+    <string name="shoes_fc_beyond">Lasts to the end of the plan (%1$s), with about %2$s left.</string>
+    <string name="shoes_fc_none">No replacement date: the AI has not recommended these shoes for any planned run.</string>
+    <string name="shoes_fc_unrecorded">The forecast adds %1$s from runs with no shoes set, following the AI\'s advice.</string>
     <string name="pi_title">Are your paces right? (Pace Insights)</string>
     <string name="pi_ahead">Ahead: you can run faster</string>
     <string name="pi_review">Let\'s review your pace</string>

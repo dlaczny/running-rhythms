@@ -51,7 +51,7 @@ fun SettingsScreen(
                 }
             },
             { ListRow(stringResource(R.string.host_title), stringResource(R.string.set_host_sub), onClick = onHost) },
-            { ListRow(stringResource(R.string.rem_title), if (notif.anyEnabled) stringResource(R.string.rem_sub_on, listOf(notif.workoutEnabled, notif.tomorrowEnabled, notif.doneEnabled, notif.missedEnabled, notif.raceEnabled, notif.weeklyEnabled, notif.garminEnabled).count { it }) else stringResource(R.string.rem_sub_off), onClick = onReminders) },
+            { ListRow(stringResource(R.string.rem_title), if (notif.anyEnabled) stringResource(R.string.rem_sub_on, listOf(notif.workoutEnabled, notif.tomorrowEnabled, notif.doneEnabled, notif.missedEnabled, notif.raceEnabled, notif.weeklyEnabled, notif.garminEnabled, notif.shoesEnabled).count { it }) else stringResource(R.string.rem_sub_off), onClick = onReminders) },
             { ListRow(stringResource(R.string.set_backup), stringResource(R.string.set_backup_sub), onClick = onBackup) },
             { ListRow(stringResource(R.string.chg_title), stringResource(R.string.chg_sub), onClick = onChanges) },
         ))
