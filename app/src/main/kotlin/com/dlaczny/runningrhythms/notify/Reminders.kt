@@ -32,6 +32,7 @@ import com.dlaczny.runningrhythms.ui.fmtKm
 import com.dlaczny.runningrhythms.ui.fmtPaceSec
 import com.dlaczny.runningrhythms.ui.mainPace
 import com.dlaczny.runningrhythms.ui.raceLabel
+import com.dlaczny.runningrhythms.ui.shoeForecastText
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -50,7 +51,8 @@ object Reminders {
     const val ACTION_TOMORROW = "com.dlaczny.runningrhythms.REMIND_TOMORROW"
     const val ACTION_MISSED = "com.dlaczny.runningrhythms.REMIND_MISSED"
     const val ACTION_RACE = "com.dlaczny.runningrhythms.REMIND_RACE"
-    val ALARMS = setOf(ACTION_WORKOUT, ACTION_WEEKLY, ACTION_TOMORROW, ACTION_MISSED, ACTION_RACE)
+    const val ACTION_SHOES = "com.dlaczny.runningrhythms.REMIND_SHOES"
+    val ALARMS = setOf(ACTION_WORKOUT, ACTION_WEEKLY, ACTION_TOMORROW, ACTION_MISSED, ACTION_RACE, ACTION_SHOES)
 
     /** A kind of notification: its Android channel, its id, and the name shown in the phone's settings. */
     private enum class Kind(val channel: String, val id: Int, val label: Int) {
@@ -61,6 +63,7 @@ object Reminders {
         RACE("race", 5, R.string.notif_channel_race),
         DONE("done", 6, R.string.notif_channel_done),
         GARMIN("garmin", 7, R.string.notif_channel_garmin),
+        SHOES("shoes", 8, R.string.notif_channel_shoes),
     }
 
     /** Sets (or cancels) every alarm and the background run check from [s]. Safe to call any time. */
@@ -73,6 +76,7 @@ object Reminders {
         set(app, am, ACTION_TOMORROW, Kind.TOMORROW.id, Notifications.nextDaily(s.eveningCheck, s.tomorrowTime, now))
         set(app, am, ACTION_MISSED, Kind.MISSED.id, Notifications.nextDaily(s.missedEnabled, s.missedTime, now))
         set(app, am, ACTION_RACE, Kind.RACE.id, Notifications.nextDaily(s.raceEnabled, s.raceTime, now))
+        set(app, am, ACTION_SHOES, Kind.SHOES.id, Notifications.nextDaily(s.shoesEnabled, s.shoesTime, now))
         RunCheckWorker.schedule(app, s.doneEnabled)
     }
 
@@ -137,7 +141,25 @@ object Reminders {
             // Only worth a download when a workout looks missed.
             ACTION_MISSED -> if (repo.plan()?.let { Notifications.missedYesterday(it, today) } != null) MissedWorker.enqueue(app)
             ACTION_WEEKLY -> weekly(app)
+            ACTION_SHOES -> shoes(app, s, today)
         }
+    }
+
+    /** Tells once about each pair that has few kilometres left. */
+    private suspend fun shoes(app: RrApp, s: NotificationSettings, today: String) {
+        // Not marked as announced while Android would hide it.
+        if (!allowed(app)) return
+        val repo = app.repository
+        val announced = repo.shoesAnnounced()
+        val (due, now) = Notifications.shoeNotices(repo.loadShoes(), repo.activities(), repo.plan(), today, s.shoesKm, announced)
+        due.forEach { n ->
+            post(app, Kind.SHOES, Txt.s(R.string.notif_shoes_title, n.shoe.name),
+                listOfNotNull(
+                    if (n.forecast.worn) null else Txt.s(R.string.notif_shoes_left, fmtKm(kotlin.math.ceil(n.forecast.kmLeft)), fmtKm(n.shoe.retireAtKm ?: 0.0)),
+                    shoeForecastText(n.forecast),
+                ).joinToString(" "), MainActivity.OPEN_SHOES, tag = n.shoe.id)
+        }
+        if (now != announced) repo.setShoesAnnounced(now)
     }
 
     private suspend fun weekly(app: RrApp) {

@@ -19,8 +19,13 @@ import com.dlaczny.runningrhythms.domain.Snapshot
 import com.dlaczny.runningrhythms.domain.Race
 import com.dlaczny.runningrhythms.domain.ShoeData
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import com.dlaczny.runningrhythms.domain.Workout
 import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
@@ -286,12 +291,24 @@ class Repository(private val db: RrDatabase, private val now: () -> Instant = In
     /** The shoe data as it changes, whoever changes it. Null until first read. */
     val shoesFlow: StateFlow<ShoeData?> get() = shoeData
 
-    suspend fun loadShoes(): ShoeData = shoes().also { shoeData.value = it }
+    suspend fun loadShoes(): ShoeData {
+        // Shoes stored by a version before the forecast: their mileage counts as right from now on.
+        if (shoes().shoes.any { it.countFrom == null }) saveShoes(shoes())
+        return shoes().also { shoeData.value = it }
+    }
 
-    suspend fun saveShoes(data: ShoeData) {
+    suspend fun saveShoes(shoes: ShoeData) {
+        val data = shoes.stamped(shoes(), LocalDateTime.ofInstant(now(), ZoneId.systemDefault()).format(START_LOCAL))
         settings.put(SettingRow(SHOES, RrJson.encodeToString(ShoeData.serializer(), data)))
         shoeData.value = data
     }
+
+    /** Shoes the runner was already told to replace: the replacement mileage at that time, by shoe id. */
+    suspend fun shoesAnnounced(): Map<String, Double> =
+        settings.get(SHOES_ANNOUNCED)?.let { runCatching { RrJson.decodeFromString(MapSerializer(String.serializer(), Double.serializer()), it) }.getOrNull() }.orEmpty()
+
+    suspend fun setShoesAnnounced(limits: Map<String, Double>) =
+        settings.put(SettingRow(SHOES_ANNOUNCED, RrJson.encodeToString(MapSerializer(String.serializer(), Double.serializer()), limits)))
 
     // ---------- Pace Insights ----------
 
@@ -321,6 +338,9 @@ class Repository(private val db: RrDatabase, private val now: () -> Instant = In
         /** Up to 1.0.0: two reminders, off by default. */
         const val NOTIFICATIONS_LEGACY = "notifications"
         const val SHOES = "shoes"
+        const val SHOES_ANNOUNCED = "shoesAnnounced"
+        /** How Garmin writes a run's local start time. */
+        val START_LOCAL: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
         const val INSIGHTS = "paceInsights"
         const val SHRINK = "shrinkDatabase"
         const val WATCH = "watchSettings"

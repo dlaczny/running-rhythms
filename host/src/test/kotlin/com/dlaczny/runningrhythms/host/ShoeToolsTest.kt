@@ -36,6 +36,21 @@ class ShoeToolsTest {
     }
 
     @Test
+    fun `get_shoes says when the plan takes a shoe to its limit`() {
+        call("save_shoe", "name" to "Daily", "start_km" to "500", "retire_at_km" to "600", "reason" to "x")
+        fun forecast() = call("get_shoes").jsonObject["shoes"]!!.jsonArray.single().jsonObject["forecast"]!!.jsonObject.mapValues { it.value.jsonPrimitive.content }
+        assertEquals("no_planned_runs", forecast()["status"])
+        call("set_shoe_recommendation", "shoe_id" to "s1", "run_types" to "[\"all\"]", "reason" to "x")
+        val f = forecast()
+        assertEquals("date_known", f["status"])
+        var sum = 500.0
+        val expected = access.plan!!.workouts.filter { it.date >= TODAY }.sortedBy { it.date }.first { sum += it.plannedKm; sum >= 600 }.date
+        assertEquals(expected, f["replaceDate"])
+        call("save_shoe", "id" to "s1", "retire_at_km" to "0", "reason" to "x")
+        assertTrue("forecast" !in call("get_shoes").jsonObject["shoes"]!!.jsonArray.single().jsonObject)
+    }
+
+    @Test
     fun `workouts show the shoes recommended for their kind of run`() {
         for (name in listOf("Daily", "Fast", "Old")) call("save_shoe", "name" to name, "reason" to "x")
         call("set_shoe_recommendation", "shoe_id" to "s1", "run_types" to "[\"all\"]", "reason" to "for everything")
