@@ -19,6 +19,8 @@ data class NotificationSettings(
     val tomorrowTime: String = "20:00",
     /** A summary when a synced run completes a planned workout. */
     val doneEnabled: Boolean = true,
+    /** On a finished workout, a button that copies its title and opens Strava (only when Strava is installed). */
+    val stravaTitle: Boolean = true,
     /** Yesterday's workout has no run: move it or skip it. */
     val missedEnabled: Boolean = true,
     val missedTime: String = "09:00",

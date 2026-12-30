@@ -40,6 +40,15 @@ data class ShoeData(
         return shoe.startKm + activities.filter { it.id.toString() in ids }.sumOf { it.distanceM } / 1000.0
     }
 
+    /**
+     * The AI's advice for one kind of run, as stored: the shoes recommended for exactly this kind, or else
+     * those recommended for every run. Retired shoes are left out.
+     */
+    fun recommendedFor(type: WorkoutType): List<Pair<Shoe, ShoeRecommendation>> {
+        val usable = recommendations.mapNotNull { r -> shoes.firstOrNull { it.id == r.shoeId && !it.retired }?.let { it to r } }
+        return usable.filter { type in it.second.types }.ifEmpty { usable.filter { it.second.types.isEmpty() } }
+    }
+
     /** Removes a shoe together with its recommendations and run assignments. */
     fun without(shoeId: String) = copy(
         shoes = shoes.filter { it.id != shoeId },

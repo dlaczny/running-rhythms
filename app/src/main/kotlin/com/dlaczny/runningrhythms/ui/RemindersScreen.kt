@@ -62,6 +62,7 @@ fun RemindersScreen(model: AppModel, onBack: () -> Unit, onBestTime: () -> Unit 
         ReminderCard(stringResource(R.string.rem_tomorrow), stringResource(R.string.rem_tomorrow_sub), s.tomorrowEnabled, { change(s.copy(tomorrowEnabled = it)) },
             s.tomorrowTime, { pickTime(s.tomorrowTime) { change(s.copy(tomorrowTime = it)) } })
         ReminderCard(stringResource(R.string.rem_done), stringResource(R.string.rem_done_sub), s.doneEnabled, { change(s.copy(doneEnabled = it)) })
+        ReminderCard(stringResource(R.string.strava_setting), stringResource(R.string.strava_setting_sub), s.stravaTitle, { change(s.copy(stravaTitle = it)) })
         ReminderCard(stringResource(R.string.rem_missed), stringResource(R.string.rem_missed_sub), s.missedEnabled, { change(s.copy(missedEnabled = it)) },
             s.missedTime, { pickTime(s.missedTime) { change(s.copy(missedTime = it)) } })
         ReminderCard(stringResource(R.string.rem_race), stringResource(R.string.rem_race_sub), s.raceEnabled, { change(s.copy(raceEnabled = it)) },

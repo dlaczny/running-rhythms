@@ -11,6 +11,7 @@ import android.content.Intent
 import com.dlaczny.runningrhythms.MainActivity
 import com.dlaczny.runningrhythms.R
 import com.dlaczny.runningrhythms.RrApp
+import com.dlaczny.runningrhythms.StravaTitle
 import com.dlaczny.runningrhythms.SyncOutcome
 import com.dlaczny.runningrhythms.Txt
 import com.dlaczny.runningrhythms.currentLang
@@ -168,17 +169,25 @@ object Reminders {
         post(app, Kind.GARMIN, Txt.s(R.string.notif_garmin_title), Txt.s(R.string.notif_garmin_text), MainActivity.OPEN_GARMIN)
     }
 
+    private fun stravaButton(app: Context, w: Workout): Notification.Action {
+        val pi = PendingIntent.getActivity(app, 0, StravaTitle.intent(app, w.title, w.id, Kind.DONE.id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return Notification.Action.Builder(null, Txt.s(R.string.strava_button), pi).build()
+    }
+
     /** Downloads runs with no screen open and announces the workouts they complete. */
     suspend fun syncAndAnnounce(app: RrApp, maxAge: Duration = AutoSync.INTERVAL, timeoutMs: Long = 8_000): SyncOutcome {
         val before = app.repository.plan()
         val outcome = app.syncInBackground(maxAge, timeoutMs)
         val after = app.repository.plan()
-        if (before == null || after == null || outcome !is SyncOutcome.Synced || !app.repository.notificationSettings().doneEnabled) return outcome
+        if (before == null || after == null || outcome !is SyncOutcome.Synced) return outcome
+        val s = app.repository.notificationSettings()
+        if (!s.doneEnabled) return outcome
         val done = Notifications.newlyDone(before, after, Dates.today())
         val runs = if (done.isEmpty()) emptyMap() else app.repository.activities().associateBy { it.id }
         for (w in done) {
             val run = w.run(runs) ?: continue
-            post(app, Kind.DONE, Txt.s(R.string.notif_done_title, w.title), Compare.compare(w, run, currentLang()).summary, toWorkout(w), tag = w.id)
+            post(app, Kind.DONE, Txt.s(R.string.notif_done_title, w.title), Compare.compare(w, run, currentLang()).summary, toWorkout(w), tag = w.id,
+                actions = if (s.stravaTitle && StravaTitle.installed(app)) listOf(stravaButton(app, w)) else emptyList())
         }
         // The reminder of a workout that is done has served its purpose.
         if (done.any { it.date == Dates.today() }) app.getSystemService(NotificationManager::class.java)?.cancel(Kind.WORKOUT.id)

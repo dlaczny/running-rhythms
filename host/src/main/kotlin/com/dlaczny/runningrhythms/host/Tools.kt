@@ -136,14 +136,14 @@ class PlanTools(
         ) { getGuide(it) },
         read(
             "get_workouts",
-            "List of workouts (without steps). From today by default. The editable field says whether the workout can be changed.",
+            "List of workouts (without steps). From today by default. The editable field says whether the workout can be changed; recommendedShoes are the shoes you recommended for that kind of run (set_shoe_recommendation).",
             schema(
                 "from" to prop("string", "Start date YYYY-MM-DD (default today)"),
                 "to" to prop("string", "End date YYYY-MM-DD, inclusive"),
             ),
         ) { getWorkouts(it) },
         read("get_workout", "The full workout with all its steps. Workouts with uphill reps also have hill: the hill to look for on a map (gradient in %, minimum and ideal length and climb in metres), " +
-            "worked out from the longest uphill rep and the runner's paces, so it follows the steps when they change.", schema("id" to prop("string", "Workout id"), required = listOf("id"))) { getWorkout(it) },
+            "worked out from the longest uphill rep and the runner's paces, so it follows the steps when they change. recommendedShoes: the shoes you recommended for this kind of run, as the runner sees them on the workout.", schema("id" to prop("string", "Workout id"), required = listOf("id"))) { getWorkout(it) },
         read(
             "get_activities",
             "Completed runs from Garmin (newest first): distance, time, heart rate, best segments. Read-only.",
@@ -503,6 +503,7 @@ class PlanTools(
             "get_notification_settings",
             "The phone's notifications, each with its own switch: today's workout (workoutEnabled, workoutTime), tomorrow's workout the evening before " +
                 "(tomorrowEnabled, tomorrowTime; the only one off by default), a summary once a run completes a workout (doneEnabled; on workout days the phone checks Garmin about hourly until 22:00), " +
+                "a button on a finished workout, in that notification and in the app, that copies the workout title and opens Strava for the runner to paste it (stravaTitle; shown only when Strava is installed), " +
                 "a missed workout the next day with buttons to move or skip it (missedEnabled, missedTime; needs Garmin), races 7 days before, 1 day before and on the day (raceEnabled, raceTime), " +
                 "an expired Garmin sign-in (garminEnabled) and the weekly plan check (weeklyEnabled, weeklyDay 0=Mon…6=Sun, weeklyTime). Times are HH:mm on the phone's clock. " +
                 "No workout reminders come while the runner is ill or away. " +
@@ -518,6 +519,7 @@ class PlanTools(
                 "tomorrow_enabled" to prop("boolean", "Reminder of tomorrow's workout, the evening before"),
                 "tomorrow_time" to prop("string", "Time of tomorrow's workout reminder, HH:mm"),
                 "done_enabled" to prop("boolean", "Summary once a run completes a planned workout"),
+                "strava_title" to prop("boolean", "Button on a finished workout that copies its title and opens Strava"),
                 "missed_enabled" to prop("boolean", "Missed workout, the next day"),
                 "missed_time" to prop("string", "Time of the missed workout notification, HH:mm"),
                 "race_enabled" to prop("boolean", "Races: 7 days before, 1 day before and on the day"),
@@ -770,10 +772,11 @@ class PlanTools(
         val from = optDate(args, "from") ?: guard.today()
         val to = optDate(args, "to")
         val list = plan.workouts.filter { it.date >= from && (to == null || it.date <= to) }.sortedBy { it.date }
-        return buildJsonArray { for (w in list) add(summary(w)) }
+        val shoes = access.shoes()
+        return buildJsonArray { for (w in list) add(summary(w, shoes)) }
     }
 
-    private fun summary(w: Workout) = buildJsonObject {
+    private fun summary(w: Workout, shoes: com.dlaczny.runningrhythms.domain.ShoeData? = null) = buildJsonObject {
         put("id", w.id)
         put("date", w.date)
         put("weekday", WEEKDAYS[Dates.weekday(w.date)])
@@ -796,15 +799,25 @@ class PlanTools(
         if (w.skipped != null) put("skipped", w.skipped)
         if (w.raceId != null) put("race", true)
         if (w.garmin != null) { put("onWatch", true); if (Watch.state(w) == WatchState.OUTDATED) put("watchOutdated", true) }
+        shoes?.let { putShoes(w, it) }
         put("editable", editLock(w) == null)
+    }
+
+    private fun JsonObjectBuilder.putShoes(w: Workout, shoes: com.dlaczny.runningrhythms.domain.ShoeData) {
+        val advised = if (w.completedActivityId == null) shoes.recommendedFor(w.type) else emptyList()
+        if (advised.isNotEmpty()) putJsonArray("recommendedShoes") {
+            advised.forEach { (shoe, advice) -> add(buildJsonObject { put("id", shoe.id); put("name", shoe.name); put("reason", advice.reason) }) }
+        }
     }
 
     private suspend fun getWorkout(args: JsonObject): JsonElement {
         val plan = requirePlan()
         val w = find(plan, str(args, "id"))
+        val shoes = access.shoes()
         return buildJsonObject {
             put("workout", HostJson.encodeToJsonElement(Workout.serializer(), w))
             putHill(w, plan)
+            putShoes(w, shoes)
             put("editable", editLock(w) == null)
             editLock(w)?.let { put("lockedBecause", it) }
         }
@@ -871,7 +884,7 @@ class PlanTools(
     private fun notifJson(n: com.dlaczny.runningrhythms.domain.NotificationSettings) = buildJsonObject {
         put("workoutEnabled", n.workoutEnabled); put("workoutTime", n.workoutTime)
         put("tomorrowEnabled", n.tomorrowEnabled); put("tomorrowTime", n.tomorrowTime)
-        put("doneEnabled", n.doneEnabled)
+        put("doneEnabled", n.doneEnabled); put("stravaTitle", n.stravaTitle)
         put("missedEnabled", n.missedEnabled); put("missedTime", n.missedTime)
         put("raceEnabled", n.raceEnabled); put("raceTime", n.raceTime)
         put("garminEnabled", n.garminEnabled)
@@ -888,6 +901,7 @@ class PlanTools(
         flag("weekly_enabled")?.let { n = n.copy(weeklyEnabled = it) }
         flag("tomorrow_enabled")?.let { n = n.copy(tomorrowEnabled = it) }
         flag("done_enabled")?.let { n = n.copy(doneEnabled = it) }
+        flag("strava_title")?.let { n = n.copy(stravaTitle = it) }
         flag("missed_enabled")?.let { n = n.copy(missedEnabled = it) }
         flag("race_enabled")?.let { n = n.copy(raceEnabled = it) }
         flag("garmin_enabled")?.let { n = n.copy(garminEnabled = it) }

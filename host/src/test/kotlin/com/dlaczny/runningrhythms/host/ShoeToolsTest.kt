@@ -36,6 +36,21 @@ class ShoeToolsTest {
     }
 
     @Test
+    fun `workouts show the shoes recommended for their kind of run`() {
+        for (name in listOf("Daily", "Fast", "Old")) call("save_shoe", "name" to name, "reason" to "x")
+        call("set_shoe_recommendation", "shoe_id" to "s1", "run_types" to "[\"all\"]", "reason" to "for everything")
+        call("set_shoe_recommendation", "shoe_id" to "s2", "run_types" to "[\"long\"]", "reason" to "carbon")
+        call("set_shoe_recommendation", "shoe_id" to "s3", "run_types" to "[\"long\"]", "reason" to "worn")
+        call("save_shoe", "id" to "s3", "retired" to "true", "reason" to "worn out")
+        fun names(o: kotlinx.serialization.json.JsonObject) = o["recommendedShoes"]!!.jsonArray.map { it.jsonObject["name"]!!.jsonPrimitive.content }
+        val listed = call("get_workouts").jsonArray.map { it.jsonObject }
+        val byType = listed.groupBy { it["type"]!!.jsonPrimitive.content }
+        assertTrue(byType.keys.containsAll(listOf("easy", "long")))
+        byType.forEach { (type, ws) -> ws.forEach { assertEquals(listOf(if (type == "long") "Fast" else "Daily"), names(it)) } }
+        assertEquals(listOf("Fast"), names(call("get_workout", "id" to byType["long"]!!.first()["id"]!!.jsonPrimitive.content).jsonObject))
+    }
+
+    @Test
     fun `deleting a shoe drops its recommendation and run assignments`() {
         call("save_shoe", "name" to "A", "reason" to "x")
         call("set_run_shoe", "shoe_id" to "s1", "activity_ids" to "[77]", "reason" to "x")

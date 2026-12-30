@@ -11,6 +11,9 @@
     <!-- Best hour for a run: busy times only, and only when the runner turns the calendar on. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
+    <!-- To see whether Strava is installed, for the button that copies a title and opens it. -->
+    <queries><package android:name="com.strava" /></queries>
+
     <application
         android:name=".RrApp"
         android:allowBackup="true"
@@ -30,6 +33,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The button in the workout-done notification: copies the title and opens Strava -->
+        <activity
+            android:name=".StravaTitleActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <!-- Shares the exported plan PDF with other apps -->
         <provider

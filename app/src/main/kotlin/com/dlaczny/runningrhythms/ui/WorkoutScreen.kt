@@ -2,9 +2,11 @@ package com.dlaczny.runningrhythms.ui
 
 import com.dlaczny.runningrhythms.currentLang
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.dlaczny.runningrhythms.R
+import com.dlaczny.runningrhythms.StravaTitle
 import com.dlaczny.runningrhythms.Txt
 
 import androidx.compose.foundation.background
@@ -89,6 +91,18 @@ private fun HillCard(h: com.dlaczny.runningrhythms.domain.HillAdvice) {
     }
 }
 
+/** The shoes the AI recommends for this kind of run, with its reason. */
+@Composable
+private fun ShoeAdvice(advised: List<Pair<com.dlaczny.runningrhythms.domain.Shoe, com.dlaczny.runningrhythms.domain.ShoeRecommendation>>) {
+    Label(stringResource(R.string.wk_shoes))
+    RrCard {
+        advised.forEach { (shoe, advice) ->
+            Text(shoe.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
+            Body(advice.reason, size = 14.sp)
+        }
+    }
+}
+
 /** One workout: its steps with paces, why it is in the plan, and sending it to the watch. */
 @Composable
 fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: AppModel, busy: String?, onBack: () -> Unit) {
@@ -145,6 +159,11 @@ fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: A
                     fontSize = 14.sp, color = C.Text,
                 )
             }
+            val context = LocalContext.current
+            val notifications by model.notifications.collectAsState()
+            if (notifications.stravaTitle && remember { StravaTitle.installed(context) }) {
+                SecondaryButton(stringResource(R.string.strava_button), { StravaTitle.copyAndOpen(context, w.title) }, height = 48.dp)
+            }
         }
 
         if (activity != null) {
@@ -173,6 +192,9 @@ fun WorkoutScreen(w: Workout, activity: Activity?, garmin: GarminState, model: A
         }
 
         if (activity == null) plan?.let { p -> remember(w, p) { com.dlaczny.runningrhythms.domain.Hills.advice(w, p) } }?.let { HillCard(it) }
+
+        val shoes by model.shoes.collectAsState()
+        if (activity == null) shoes.recommendedFor(w.type).takeIf { it.isNotEmpty() }?.let { ShoeAdvice(it) }
 
         Label(stringResource(R.string.wk_steps))
         RrCard(padding = 12.dp) {
